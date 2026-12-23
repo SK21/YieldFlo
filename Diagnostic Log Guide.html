@@ -123,7 +123,9 @@ All clean and the yield is still wrong?
 
 <pre><code>PCTime,Sensor1,Noise,Rpm,Moisture,PaddleHz,MinCycleMs,FlowRate,PaddlesPerS,FlowRejects,SpeedKmh,YieldRate,JobId,Sections,PipelineCount,Tail</code></pre>
 
-<p>Columns 1–7 and the last four are the same on both. Between them they differ, and Method2 has one extra column — so <strong>from column 8 onward, position 8 means a different thing on each build and everything after column 9 is shifted by one.</strong> Never parse these files by index without checking the header.</p>
+<p>Columns 1–7 and the four from <code>JobId</code> to <code>Tail</code> are the same on both. Between them they differ, and Method2 has one extra column — so <strong>from column 8 onward, position 8 means a different thing on each build and everything after column 9 is shifted by one.</strong> Never parse these files by index without checking the header.</p>
+
+<p>Newer app versions add three columns after <code>Tail</code>: <code>S1Valid</code>, <code>SensorFault</code> and <code>NewFrac</code>. Older logs don't have them.</p>
 
 <p>Common to both builds:</p>
 
@@ -142,6 +144,9 @@ All clean and the yield is still wrong?
 <tr><td><code>Sections</code></td><td>app</td><td>1 = crop entering the machine, 0 = header out</td></tr>
 <tr><td><code>PipelineCount</code></td><td>app</td><td>Positions buffered waiting for their grain to reach the sensor</td></tr>
 <tr><td><code>Tail</code></td><td>app</td><td>1 while grain leaving the machine after a pass end is still being counted</td></tr>
+<tr><td><code>S1Valid</code></td><td>5 Hz packet</td><td>1 = the module's sensor reading is good. 0 = the <code>Sensor1</code> value was not measured</td></tr>
+<tr><td><code>SensorFault</code></td><td>app</td><td>1 while recording is held off because the sensor can't be trusted</td></tr>
+<tr><td><code>NewFrac</code></td><td>app</td><td>Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of <code>YieldRate</code> by the processing delay</td></tr>
 </table>
 
 <p>Method3 only:</p>

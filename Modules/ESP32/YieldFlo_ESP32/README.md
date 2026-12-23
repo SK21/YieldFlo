@@ -27,12 +27,12 @@ Portal settings:
 |---|---|
 | Comm mode | WiFi UDP, CAN bus, or Ethernet UDP (W5500) |
 | Ethernet subnet | First three octets of the wired network (default `192.168.1`). Module IP is `subnet.(50 + ID)`, /24, broadcast to `subnet.255`. In Ethernet mode the portal shows W5500/link status |
-| Signals | *Main + Comp* noise rejection, or *Main only* (e.g. FarmTrx tap — Comp not wired) |
-| Network / Password + Connect | Optional station mode: also join an existing WiFi network (default `Tractor`). After repeated failures the module reverts to AP-only and restarts |
+| Signals | *Main only* (default), or *Main + Comp* noise rejection — only with Comp wired, without it nothing is recorded |
+| Network / Password + Connect | Optional station mode: also join an existing WiFi network (default `Tractor`). If the network is out of reach the module keeps retrying, and its own hotspot stays on |
 | AP password | Password for the module's own access point |
 
-Settings are validated against an EEPROM layout version (`StructVersion`) —
-bumping it in the source wipes stored settings back to defaults.
+Settings are validated against an EEPROM layout version (`StructVersion`, now 6).
+Settings from versions 4 and 5 are imported; any other version resets to defaults.
 
 ## Hardware / pins (defaults)
 

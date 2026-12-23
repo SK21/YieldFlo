@@ -81,8 +81,8 @@ li { margin: 2px 0; }
 <ul>
 <li>YieldFlo module (based on ESP32) mounted on the combine</li>
 <li>Connected to the clean-grain elevator optical sensor</li>
-<li>Connected to the capacitance moisture sensor (optional)</li>
-<li>Communicates with the PC via WiFi or CAN bus</li>
+<li>Connected to the capacitance moisture sensor (optional). With no temperature sensor, connect J7 pin 4 to ground. Left open, the app shows a false temperature.</li>
+<li>Communicates with the PC via WiFi, wired Ethernet or CAN bus</li>
 </ul>
 
 <h3>Network</h3>
@@ -151,8 +151,8 @@ li { margin: 2px 0; }
 <table>
 <tr><th>Indicator</th><th>Green</th><th>Orange</th><th>Red / Silver</th></tr>
 <tr><td><strong>GPS</strong></td><td>AOG connected and sending position</td><td>—</td><td>No AOG data</td></tr>
-<tr><td><strong>Module</strong></td><td>Module data received within 5 s</td><td>Module connected but the sensor is not reading — shows <code>MODULE - NO SENSOR</code></td><td>No module data</td></tr>
-<tr><td><strong>Job name</strong></td><td>Job recording (active)</td><td>Job paused</td><td>No active job (silver)</td></tr>
+<tr><td><strong>Module</strong></td><td>Module data received within 5 s</td><td>—</td><td>No module data</td></tr>
+<tr><td><strong>Job name</strong></td><td>Job recording (active)</td><td>Job paused. Alternates with <code>NO SENSOR</code> or <code>NO COMP</code> when there is a sensor problem</td><td>No active job (silver)</td></tr>
 </table>
 
 <p>When YieldFlo displays a notification (e.g. export complete, error), a full-width message overlays the status bar for 10 seconds then clears automatically. Yellow text = informational; red text = error.</p>
@@ -183,7 +183,7 @@ li { margin: 2px 0; }
 <li>Press <strong>Save</strong> — this creates the job and starts it immediately (prompts for confirmation if another job is currently active)</li>
 </ol>
 
-<p>Recording begins automatically when harvesting conditions are met (speed &gt; 0.5 km/h and AOG sections are on).</p>
+<p>Recording begins automatically when AOG sections are on.</p>
 
 <h3>Managing jobs</h3>
 
@@ -199,17 +199,15 @@ li { margin: 2px 0; }
 
 <h3>Auto-pause</h3>
 
-<p>The job automatically pauses when harvesting stops:</p>
-<ul>
-<li>Machine speed falls below 0.5 km/h, <strong>or</strong></li>
-<li>AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground)</li>
-</ul>
+<p>The job automatically pauses when AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground).</p>
 
-<p>When auto-paused the job name turns orange in the status bar. Recording resumes automatically when harvesting conditions return.</p>
+<p>When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.</p>
 
 <h3>Sensor fault pause</h3>
 
-<p>Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. The Module indicator turns orange and shows <code>NO SENSOR</code>, and a red message appears if this interrupts a pass.</p>
+<p>Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. <code>NO SENSOR</code> flashes in the job field, and a red message appears if this interrupts a pass.</p>
+
+<p><code>NO COMP</code> means the module is set to Main + Comp but the comp wire has no signal. Set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal.</p>
 
 <p>Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.</p>
 
@@ -840,7 +838,7 @@ li { margin: 2px 0; }
 <tr><th>Setting</th><th>Description</th></tr>
 <tr><td><strong>Communication &mdash; Mode</strong></td><td>WiFi (UDP), CAN bus, or Ethernet (UDP over a wired W5500 board). WiFi/Ethernet and CAN must match the tab enabled on the app's <a href="#13-comm">Comm</a> page &mdash; the app treats WiFi and Ethernet identically.</td></tr>
 <tr><td><strong>Communication &mdash; Ethernet subnet</strong></td><td>First three octets of the wired network (default <code>192.168.1</code>). The module takes IP <code>subnet.(50 + module ID)</code>; give the PC's wired adapter a static IP on the same subnet (e.g. <code>192.168.1.10</code>). In Ethernet mode the portal shows whether the W5500 board and cable link are detected.</td></tr>
-<tr><td><strong>Optical Sensor &mdash; Signals</strong></td><td><strong>Main + Comp</strong> (default): both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. <strong>Main only</strong>: only the main signal wire is connected &mdash; for example, when sharing the elevator sensor with another yield monitor through a harness that does not carry the complementary wire. Noise rejection is disabled in this mode.</td></tr>
+<tr><td><strong>Optical Sensor &mdash; Signals</strong></td><td><strong>Main only</strong> (default): only the main signal wire is used. Short glitches are still filtered; only the comparison with the comp wire is off. <strong>Main + Comp</strong>: both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. Use only if the comp wire is connected. Without it nothing is recorded.</td></tr>
 <tr><td><strong>Optical Sensor &mdash; Polarity</strong></td><td><strong>PNP</strong> (default &mdash; output HIGH with beam clear, the common choice for this kind of sensor) or <strong>NPN</strong> (inverted logic). Select NPN if flow reads high with no grain and low with grain.</td></tr>
 </table>
 
@@ -878,7 +876,7 @@ li { margin: 2px 0; }
 
 <p>The <strong>Update Firmware</strong> link at the bottom of the portal opens the over-the-air update page. Select the compiled firmware file (<code>.bin</code>) and upload it &mdash; the module flashes itself and restarts. The installed firmware version is shown at the top of the portal page.</p>
 
-<blockquote><strong>Note:</strong> A firmware update that changes the stored settings layout resets the module to factory defaults. Reopen the portal afterwards and re-enter your settings.</blockquote>
+<blockquote><strong>Note:</strong> Updates normally keep the module's settings. Check them in the portal afterwards.</blockquote>
 
 <p class="back-link"><a href="#table-of-contents">&#8593; Contents</a></p>
 <div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
@@ -921,7 +919,7 @@ li { margin: 2px 0; }
 <li>Check the elevator optical sensor alignment and wiring</li>
 <li>Verify the Sensor Baseline is set correctly (set with elevator running empty)</li>
 <li>Confirm the processing delay is appropriate for your combine</li>
-<li>If the sensor's complementary wire is not connected, set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal &mdash; in Main + Comp mode a missing complementary signal causes erratic, low readings</li>
+<li>If the sensor's complementary wire is not connected, set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal &mdash; in Main + Comp mode without it, nothing is recorded and the app shows <code>NO COMP</code></li>
 </ul>
 
 <h3>Moisture reads incorrectly</h3>

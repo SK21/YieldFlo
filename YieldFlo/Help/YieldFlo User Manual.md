@@ -43,8 +43,8 @@ YieldFlo receives GPS and section control data from AOG over a local network (UD
 
 - YieldFlo module (based on ESP32) mounted on the combine
 - Connected to the clean-grain elevator optical sensor
-- Connected to the capacitance moisture sensor (optional)
-- Communicates with the PC via WiFi or CAN bus
+- Connected to the capacitance moisture sensor (optional). With no temperature sensor, connect J7 pin 4 to ground. Left open, the app shows a false temperature.
+- Communicates with the PC via WiFi, wired Ethernet or CAN bus
 
 ### Network
 
@@ -103,8 +103,8 @@ Two horizontal bar gauges below the data panels:
 | Indicator | Green | Orange | Red / Silver |
 |-----------|-------|--------|---------------|
 | **GPS** | AOG connected and sending position | — | No AOG data |
-| **Module** | Module data received within 5 s | Module connected but the sensor is not reading — shows `MODULE - NO SENSOR` | No module data |
-| **Job name** | Job recording (active) | Job paused | No active job (silver) |
+| **Module** | Module data received within 5 s | — | No module data |
+| **Job name** | Job recording (active) | Job paused. Alternates with `NO SENSOR` or `NO COMP` when there is a sensor problem | No active job (silver) |
 
 When YieldFlo displays a notification (e.g. export complete, error), a full-width message overlays the status bar for 10 seconds then clears automatically. Yellow text = informational; red text = error.
 
@@ -131,7 +131,7 @@ A job records yield, moisture, GPS position, and area for a single harvest sessi
 5. Enter any **Notes** for the job (optional)
 6. Press **Save** — this creates the job and starts it immediately (prompts for confirmation if another job is currently active)
 
-Recording begins automatically when harvesting conditions are met (speed > 0.5 km/h and AOG sections are on).
+Recording begins automatically when AOG sections are on.
 
 ### Managing jobs
 
@@ -146,16 +146,15 @@ Only one job can be active at a time.
 
 ### Auto-pause
 
-The job automatically pauses when harvesting stops:
+The job automatically pauses when AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground).
 
-- Machine speed falls below 0.5 km/h, **or**
-- AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground)
-
-When auto-paused the job name turns orange in the status bar. Recording resumes automatically when harvesting conditions return.
+When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.
 
 ### Sensor fault pause
 
-Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. The Module indicator turns orange and shows `NO SENSOR`, and a red message appears if this interrupts a pass.
+Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. `NO SENSOR` flashes in the job field, and a red message appears if this interrupts a pass.
+
+`NO COMP` means the module is set to Main + Comp but the comp wire has no signal. Set **Signals** to **Main only** in the module web portal.
 
 Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.
 
@@ -724,7 +723,7 @@ The YieldFlo module has a built-in settings page served from its own WiFi hotspo
 |---------|-------------|
 | **Communication — Mode** | WiFi (UDP), CAN bus, or Ethernet (UDP over a wired W5500 board). WiFi/Ethernet and CAN must match the tab enabled on the app's [Comm](#13-comm) page — the app treats WiFi and Ethernet identically. |
 | **Communication — Ethernet subnet** | First three octets of the wired network (default `192.168.1`). The module takes IP `subnet.(50 + module ID)`; give the PC's wired adapter a static IP on the same subnet (e.g. `192.168.1.10`). In Ethernet mode the portal shows whether the W5500 board and cable link are detected. |
-| **Optical Sensor — Signals** | **Main + Comp** (default): both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. **Main only**: only the main signal wire is connected — for example, when sharing the elevator sensor with another yield monitor through a harness that does not carry the complementary wire. Noise rejection is disabled in this mode. |
+| **Optical Sensor — Signals** | **Main only** (default): only the main signal wire is used. Short glitches are still filtered; only the comparison with the comp wire is off. **Main + Comp**: both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. Use only if the comp wire is connected. Without it nothing is recorded. |
 | **Optical Sensor — Polarity** | **PNP** (default — output HIGH with beam clear, the common choice for this kind of sensor) or **NPN** (inverted logic). Select NPN if flow reads high with no grain and low with grain. |
 
 Press **Save / Restart** to store the settings in the module and restart it.
@@ -758,7 +757,7 @@ If the module cannot join, it keeps trying in the background and the page shows 
 
 The **Update Firmware** link at the bottom of the portal opens the over-the-air update page. Select the compiled firmware file (`.bin`) and upload it — the module flashes itself and restarts. The installed firmware version is shown at the top of the portal page.
 
-> **Note:** A firmware update that changes the stored settings layout resets the module to factory defaults. Reopen the portal afterwards and re-enter your settings.
+> **Note:** Updates normally keep the module's settings. Check them in the portal afterwards.
 
 ---
 
@@ -796,7 +795,7 @@ The **Update Firmware** link at the bottom of the portal opens the over-the-air 
 - Check the elevator optical sensor alignment and wiring
 - Verify the Sensor Baseline is set correctly (set with elevator running empty)
 - Confirm the processing delay is appropriate for your combine
-- If the sensor's complementary wire is not connected, set **Signals** to **Main only** in the module web portal — in Main + Comp mode a missing complementary signal causes erratic, low readings
+- If the sensor's complementary wire is not connected, set **Signals** to **Main only** in the module web portal — in Main + Comp mode without it, nothing is recorded and the app shows `NO COMP`
 
 ### Moisture reads incorrectly
 
