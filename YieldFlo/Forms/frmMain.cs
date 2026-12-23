@@ -19,6 +19,7 @@ namespace YieldFlo.Forms
         public frmMain()
         {
             InitializeComponent();
+            Core.Tls.FitText(pnlSensors);
         }
 
         // ── Startup / Shutdown ────────────────────────────────────────────────

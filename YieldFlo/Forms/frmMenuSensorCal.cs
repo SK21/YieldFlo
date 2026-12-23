@@ -21,6 +21,7 @@ namespace YieldFlo.Forms
         public frmMenuSensorCal()
         {
             InitializeComponent();
+            Core.Tls.FitText(this);
         }
 
         private void frmMenuSensorCal_Load(object sender, EventArgs e)

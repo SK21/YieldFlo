@@ -70,6 +70,7 @@ namespace YieldFlo.Forms
         public frmYieldMap()
         {
             InitializeComponent();
+            Core.Tls.FitText(this);
         }
 
         // ── Load ──────────────────────────────────────────────────────────────

@@ -17,6 +17,7 @@ namespace YieldFlo.Forms
         public frmMenuHeaders()
         {
             InitializeComponent();
+            Core.Tls.FitText(this);
         }
 
         private void frmMenuHeaders_Load(object sender, EventArgs e)

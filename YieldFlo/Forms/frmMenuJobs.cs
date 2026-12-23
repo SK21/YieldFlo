@@ -29,6 +29,7 @@ namespace YieldFlo.Forms
         public frmMenuJobs()
         {
             InitializeComponent();
+            Core.Tls.FitText(this);
         }
 
         private void frmMenuJobs_Load(object sender, EventArgs e)

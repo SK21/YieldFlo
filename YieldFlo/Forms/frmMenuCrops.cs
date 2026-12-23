@@ -18,6 +18,7 @@ namespace YieldFlo.Forms
         public frmMenuCrops()
         {
             InitializeComponent();
+            Core.Tls.FitText(this);
         }
 
         private void frmMenuCrops_Load(object sender, EventArgs e)

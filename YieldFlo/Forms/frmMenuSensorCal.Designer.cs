@@ -206,9 +206,9 @@ namespace YieldFlo.Forms
             // lblMoistMeter
             // 
             this.lblMoistMeter.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.lblMoistMeter.Location = new System.Drawing.Point(204, 138);
+            this.lblMoistMeter.Location = new System.Drawing.Point(196, 138);
             this.lblMoistMeter.Name = "lblMoistMeter";
-            this.lblMoistMeter.Size = new System.Drawing.Size(70, 32);
+            this.lblMoistMeter.Size = new System.Drawing.Size(82, 32);
             this.lblMoistMeter.TabIndex = 8;
             this.lblMoistMeter.Text = Lang.lgMeter;
             // 
@@ -383,9 +383,9 @@ namespace YieldFlo.Forms
             // lblTempThermo
             // 
             this.lblTempThermo.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.lblTempThermo.Location = new System.Drawing.Point(204, 312);
+            this.lblTempThermo.Location = new System.Drawing.Point(196, 312);
             this.lblTempThermo.Name = "lblTempThermo";
-            this.lblTempThermo.Size = new System.Drawing.Size(70, 32);
+            this.lblTempThermo.Size = new System.Drawing.Size(82, 32);
             this.lblTempThermo.TabIndex = 22;
             this.lblTempThermo.Text = Lang.lgMeter;
             // 

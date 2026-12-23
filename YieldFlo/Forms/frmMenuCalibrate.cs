@@ -62,6 +62,7 @@ namespace YieldFlo.Forms
         public frmMenuCalibrate()
         {
             InitializeComponent();
+            Core.Tls.FitText(this);
         }
 
         private void frmMenuCalibrate_Load(object sender, EventArgs e)

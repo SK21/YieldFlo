@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace YieldFlo.Classes
 {
@@ -14,6 +15,29 @@ namespace YieldFlo.Classes
         public clsTools()
         {
             _ = InitializeAsync();
+        }
+
+        // Shrinks text that is too big for its fixed-size label or button, so
+        // translations aren't cut off. Text that already fits is unchanged.
+        public void FitText(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (!c.AutoSize && c.Text.Length > 0 && (c is Label || c is Button))
+                {
+                    int border = c is Button ? 6 : 0;
+                    Size room = new Size(c.Width - border, c.Height - border);
+                    while (c.Font.Size > 8 && !Fits(c.Text, c.Font, room))
+                        c.Font = new Font(c.Font.FontFamily, c.Font.Size - 0.5f, c.Font.Style);
+                }
+                FitText(c);
+            }
+        }
+
+        private static bool Fits(string text, Font font, Size room)
+        {
+            Size need = TextRenderer.MeasureText(text, font, new Size(room.Width, 1000), TextFormatFlags.WordBreak);
+            return need.Width <= room.Width && need.Height <= room.Height;
         }
 
         public byte BitClear(byte b, int pos)
