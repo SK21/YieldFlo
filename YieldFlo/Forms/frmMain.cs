@@ -73,10 +73,25 @@ namespace YieldFlo.Forms
             {
                 if (s.WorkingArea.Contains(pt))
                 {
-                    this.Location = pt;
+                    // Keep the whole window on screen, not just its corner.
+                    var wa = s.WorkingArea;
+                    this.Location = new System.Drawing.Point(
+                        Math.Max(wa.Left, Math.Min(x, wa.Right - this.Width)),
+                        Math.Max(wa.Top, Math.Min(y, wa.Bottom - this.Height)));
                     return;
                 }
             }
+        }
+
+        /// <summary>
+        /// The layout is fixed-size, so never stay maximized. Windows can maximize
+        /// the window itself (tablet mode, or a shortcut set to run maximized).
+        /// </summary>
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (WindowState == FormWindowState.Maximized && IsHandleCreated)
+                BeginInvoke((Action)(() => WindowState = FormWindowState.Normal));
         }
 
         // ── Theme ─────────────────────────────────────────────────────────────
