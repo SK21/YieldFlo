@@ -81,7 +81,7 @@ namespace YieldFlo
         {
             try
             {
-                string[] valid = { "en", "de", "hu", "nl", "pl", "ru", "fr", "lt" };
+                string[] valid = { "en", "bg", "de", "hu", "nl", "pl", "ru", "fr", "lt" };
                 using (var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\AgOpenGPS"))
                 {
                     string lang = key?.GetValue("Language") as string;

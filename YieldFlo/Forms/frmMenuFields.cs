@@ -31,7 +31,7 @@ namespace YieldFlo.Forms
                 c.MouseUp   += (s, ev) => _dragging = false;
             }
             LoadList();
-            this.Shown += (s, ev) => KeyboardHelper.Wire(this, txtName, "Field Name");
+            this.Shown += (s, ev) => KeyboardHelper.Wire(this, txtName, Lang.lgKbFieldName);
         }
 
         private void ApplyTheme()

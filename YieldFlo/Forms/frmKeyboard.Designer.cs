@@ -156,7 +156,7 @@ namespace YieldFlo.Forms
             this.ShowInTaskbar   = false;
             this.StartPosition   = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Name            = "frmKeyboard";
-            this.Text            = "Enter Text";
+            this.Text            = global::YieldFlo.Language.Lang.lgEnterText;
             this.Controls.Add(this.pnlContent);
 
             this.ResumeLayout(false);

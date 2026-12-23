@@ -109,7 +109,7 @@ namespace YieldFlo.Forms
             this.StartPosition   = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Font            = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
             this.Name            = "frmMenuProfiles";
-            this.Text            = "Profiles";
+            this.Text            = Lang.lgTitleProfiles;
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTitle);
             this.Load += new System.EventHandler(this.frmMenuProfiles_Load);

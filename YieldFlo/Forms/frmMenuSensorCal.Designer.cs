@@ -82,7 +82,7 @@ namespace YieldFlo.Forms
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(580, 48);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Moisture Cal";
+            this.lblTitle.Text = Lang.lgTitleMoistureCal;
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pnlContent
@@ -135,7 +135,7 @@ namespace YieldFlo.Forms
             this.lblCropLbl.Name = "lblCropLbl";
             this.lblCropLbl.Size = new System.Drawing.Size(130, 32);
             this.lblCropLbl.TabIndex = 0;
-            this.lblCropLbl.Text = "Crop:";
+            this.lblCropLbl.Text = Lang.lgCrop;
             // 
             // cboCrop
             // 
@@ -154,7 +154,7 @@ namespace YieldFlo.Forms
             this.lblProfileLbl.Name = "lblProfileLbl";
             this.lblProfileLbl.Size = new System.Drawing.Size(130, 32);
             this.lblProfileLbl.TabIndex = 2;
-            this.lblProfileLbl.Text = "Profile:";
+            this.lblProfileLbl.Text = Lang.lgProfile;
             // 
             // cboProfile
             // 
@@ -182,7 +182,7 @@ namespace YieldFlo.Forms
             this.lblMoistSection.Name = "lblMoistSection";
             this.lblMoistSection.Size = new System.Drawing.Size(90, 24);
             this.lblMoistSection.TabIndex = 5;
-            this.lblMoistSection.Text = "Moisture";
+            this.lblMoistSection.Text = Lang.lgMoistureSection;
             // 
             // lblMoistApp
             // 
@@ -191,7 +191,7 @@ namespace YieldFlo.Forms
             this.lblMoistApp.Name = "lblMoistApp";
             this.lblMoistApp.Size = new System.Drawing.Size(110, 32);
             this.lblMoistApp.TabIndex = 6;
-            this.lblMoistApp.Text = "App reads:";
+            this.lblMoistApp.Text = Lang.lgAppReads;
             // 
             // lblMoistLive
             // 
@@ -210,7 +210,7 @@ namespace YieldFlo.Forms
             this.lblMoistMeter.Name = "lblMoistMeter";
             this.lblMoistMeter.Size = new System.Drawing.Size(70, 32);
             this.lblMoistMeter.TabIndex = 8;
-            this.lblMoistMeter.Text = "Meter:";
+            this.lblMoistMeter.Text = Lang.lgMeter;
             // 
             // numCalMeter
             // 
@@ -259,7 +259,7 @@ namespace YieldFlo.Forms
             this.lblMoistOffset.Name = "lblMoistOffset";
             this.lblMoistOffset.Size = new System.Drawing.Size(130, 32);
             this.lblMoistOffset.TabIndex = 12;
-            this.lblMoistOffset.Text = "Offset:";
+            this.lblMoistOffset.Text = Lang.lgOffset;
             // 
             // numMoistOffset
             // 
@@ -293,7 +293,7 @@ namespace YieldFlo.Forms
             this.lblMoistOffUnit.Name = "lblMoistOffUnit";
             this.lblMoistOffUnit.Size = new System.Drawing.Size(125, 18);
             this.lblMoistOffUnit.TabIndex = 14;
-            this.lblMoistOffUnit.Text = "% (saved to crop)";
+            this.lblMoistOffUnit.Text = Lang.lgPercentSavedToCrop;
             // 
             // lblMoistScale
             // 
@@ -302,7 +302,7 @@ namespace YieldFlo.Forms
             this.lblMoistScale.Name = "lblMoistScale";
             this.lblMoistScale.Size = new System.Drawing.Size(130, 32);
             this.lblMoistScale.TabIndex = 15;
-            this.lblMoistScale.Text = "Scale:";
+            this.lblMoistScale.Text = Lang.lgScale;
             // 
             // numMoistScale
             // 
@@ -341,7 +341,7 @@ namespace YieldFlo.Forms
             this.lblMoistScaleUnit.Name = "lblMoistScaleUnit";
             this.lblMoistScaleUnit.Size = new System.Drawing.Size(176, 18);
             this.lblMoistScaleUnit.TabIndex = 17;
-            this.lblMoistScaleUnit.Text = "%/count (saved to profile)";
+            this.lblMoistScaleUnit.Text = Lang.lgPercentPerCount;
             // 
             // pnlSep2
             // 
@@ -359,7 +359,7 @@ namespace YieldFlo.Forms
             this.lblTempSection.Name = "lblTempSection";
             this.lblTempSection.Size = new System.Drawing.Size(130, 24);
             this.lblTempSection.TabIndex = 19;
-            this.lblTempSection.Text = "Temperature";
+            this.lblTempSection.Text = Lang.lgTemperatureSection;
             // 
             // lblTempApp
             // 
@@ -368,7 +368,7 @@ namespace YieldFlo.Forms
             this.lblTempApp.Name = "lblTempApp";
             this.lblTempApp.Size = new System.Drawing.Size(110, 32);
             this.lblTempApp.TabIndex = 20;
-            this.lblTempApp.Text = "App reads:";
+            this.lblTempApp.Text = Lang.lgAppReads;
             // 
             // lblTempLive
             // 
@@ -387,7 +387,7 @@ namespace YieldFlo.Forms
             this.lblTempThermo.Name = "lblTempThermo";
             this.lblTempThermo.Size = new System.Drawing.Size(70, 32);
             this.lblTempThermo.TabIndex = 22;
-            this.lblTempThermo.Text = "Meter:";
+            this.lblTempThermo.Text = Lang.lgMeter;
             // 
             // numCalThermo
             // 
@@ -446,7 +446,7 @@ namespace YieldFlo.Forms
             this.lblTempOffset.Name = "lblTempOffset";
             this.lblTempOffset.Size = new System.Drawing.Size(130, 32);
             this.lblTempOffset.TabIndex = 26;
-            this.lblTempOffset.Text = "Offset:";
+            this.lblTempOffset.Text = Lang.lgOffset;
             // 
             // numTempOffset
             // 
@@ -480,7 +480,7 @@ namespace YieldFlo.Forms
             this.lblTempOffUnit.Name = "lblTempOffUnit";
             this.lblTempOffUnit.Size = new System.Drawing.Size(139, 18);
             this.lblTempOffUnit.TabIndex = 28;
-            this.lblTempOffUnit.Text = "°C (saved to profile)";
+            this.lblTempOffUnit.Text = Lang.lgDegCSavedToProfile;
             // 
             // lblTempScale
             // 
@@ -489,7 +489,7 @@ namespace YieldFlo.Forms
             this.lblTempScale.Name = "lblTempScale";
             this.lblTempScale.Size = new System.Drawing.Size(130, 32);
             this.lblTempScale.TabIndex = 29;
-            this.lblTempScale.Text = "Scale:";
+            this.lblTempScale.Text = Lang.lgScale;
             // 
             // numTempScale
             // 
@@ -528,7 +528,7 @@ namespace YieldFlo.Forms
             this.lblTempScaleUnit.Name = "lblTempScaleUnit";
             this.lblTempScaleUnit.Size = new System.Drawing.Size(180, 18);
             this.lblTempScaleUnit.TabIndex = 31;
-            this.lblTempScaleUnit.Text = "°C/count (saved to profile)";
+            this.lblTempScaleUnit.Text = Lang.lgDegCPerCount;
             // 
             // pnlSep3
             // 
@@ -579,7 +579,7 @@ namespace YieldFlo.Forms
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Moisture Cal";
+            this.Text = Lang.lgTitleMoistureCal;
             this.TopMost = true;
             this.Load += new System.EventHandler(this.frmMenuSensorCal_Load);
             this.pnlTitle.ResumeLayout(false);

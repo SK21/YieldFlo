@@ -29,11 +29,11 @@ namespace YieldFlo.Forms
         private const int MsgSidePad = 10;
         private const int ButtonGap = 16;
 
-        public frmMsgBox(string message, string title = "Confirm", bool okOnly = false)
+        public frmMsgBox(string message, string title = null, bool okOnly = false)
         {
             TopMost = true;
             InitializeComponent();
-            lblTitle.Text = title;
+            lblTitle.Text = title ?? Lang.lgConfirm;
             lblMsg.Text   = message;
             btnYes.Text   = okOnly ? "OK" : Lang.lgYes;
             btnNo.Text    = Lang.lgNo;
@@ -52,7 +52,7 @@ namespace YieldFlo.Forms
         }
 
         /// <summary>Yes/No question. True for Yes.</summary>
-        public static bool Ask(IWin32Window owner, string message, string title = "Confirm")
+        public static bool Ask(IWin32Window owner, string message, string title = null)
         {
             using (var dlg = new frmMsgBox(message, title))
             {

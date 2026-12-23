@@ -175,7 +175,7 @@ namespace YieldFlo.Forms
             this.ShowInTaskbar   = false;
             this.StartPosition   = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Name            = "frmYieldMap";
-            this.Text            = "Yield Map";
+            this.Text            = Lang.lgTitleYieldMap;
             this.Controls.AddRange(new System.Windows.Forms.Control[] {
                 gmap, pnlMiniBar, pnlToolbar, pnlLegend });
             this.Load += new System.EventHandler(this.frmYieldMap_Load);

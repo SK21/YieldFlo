@@ -2,6 +2,7 @@ using System;
 using System.Drawing.Printing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using YieldFlo.Language;
 
 namespace YieldFlo.Printing
 {
@@ -34,7 +35,7 @@ namespace YieldFlo.Printing
             if (isPdf || isXps)
             {
                 string ext    = isXps ? "xps" : "pdf";
-                string filter = isXps ? "XPS Document (*.xps)|*.xps" : "PDF Document (*.pdf)|*.pdf";
+                string filter = isXps ? Lang.lgXpsFilter : Lang.lgPdfFilter;
                 using var sfd = new SaveFileDialog
                 {
                     FileName   = documentName ?? "report",

@@ -103,7 +103,7 @@ namespace YieldFlo.Forms
             this.lblReportField.Name = "lblReportField";
             this.lblReportField.Size = new System.Drawing.Size(544, 28);
             this.lblReportField.TabIndex = 2;
-            this.lblReportField.Text = "Field: --";
+            this.lblReportField.Text = Lang.lgFieldColon + " --";
             //
             // lblReportCrop
             //
@@ -112,7 +112,7 @@ namespace YieldFlo.Forms
             this.lblReportCrop.Name = "lblReportCrop";
             this.lblReportCrop.Size = new System.Drawing.Size(544, 28);
             this.lblReportCrop.TabIndex = 13;
-            this.lblReportCrop.Text = "Crop: --";
+            this.lblReportCrop.Text = Lang.lgCrop + " --";
             //
             // lblReportArea
             //
@@ -121,7 +121,7 @@ namespace YieldFlo.Forms
             this.lblReportArea.Name = "lblReportArea";
             this.lblReportArea.Size = new System.Drawing.Size(544, 28);
             this.lblReportArea.TabIndex = 3;
-            this.lblReportArea.Text = "Area: --";
+            this.lblReportArea.Text = Lang.lgAreaColon + " --";
             //
             // lblReportTotal
             //
@@ -130,7 +130,7 @@ namespace YieldFlo.Forms
             this.lblReportTotal.Name = "lblReportTotal";
             this.lblReportTotal.Size = new System.Drawing.Size(544, 28);
             this.lblReportTotal.TabIndex = 4;
-            this.lblReportTotal.Text = "Total: --";
+            this.lblReportTotal.Text = Lang.lgTotalColon + " --";
             //
             // lblReportAvgYield
             //
@@ -139,7 +139,7 @@ namespace YieldFlo.Forms
             this.lblReportAvgYield.Name = "lblReportAvgYield";
             this.lblReportAvgYield.Size = new System.Drawing.Size(544, 28);
             this.lblReportAvgYield.TabIndex = 5;
-            this.lblReportAvgYield.Text = "Avg Yield: --";
+            this.lblReportAvgYield.Text = Lang.lgAvgYield + " --";
             //
             // lblReportAvgMoist
             //
@@ -148,7 +148,7 @@ namespace YieldFlo.Forms
             this.lblReportAvgMoist.Name = "lblReportAvgMoist";
             this.lblReportAvgMoist.Size = new System.Drawing.Size(544, 28);
             this.lblReportAvgMoist.TabIndex = 6;
-            this.lblReportAvgMoist.Text = "Avg Moisture: --";
+            this.lblReportAvgMoist.Text = Lang.lgAvgMoisture + " --";
             //
             // lblReportPoints
             //
@@ -157,7 +157,7 @@ namespace YieldFlo.Forms
             this.lblReportPoints.Name = "lblReportPoints";
             this.lblReportPoints.Size = new System.Drawing.Size(544, 28);
             this.lblReportPoints.TabIndex = 7;
-            this.lblReportPoints.Text = "Data Points: --";
+            this.lblReportPoints.Text = Lang.lgDataPoints + " --";
             //
             // lblReportNotesTitle
             //
@@ -166,7 +166,7 @@ namespace YieldFlo.Forms
             this.lblReportNotesTitle.Name = "lblReportNotesTitle";
             this.lblReportNotesTitle.Size = new System.Drawing.Size(544, 28);
             this.lblReportNotesTitle.TabIndex = 12;
-            this.lblReportNotesTitle.Text = "Notes:";
+            this.lblReportNotesTitle.Text = Lang.lgNotes;
             //
             // lblReportNotes
             //
@@ -221,7 +221,7 @@ namespace YieldFlo.Forms
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Job Report";
+            this.Text = Lang.lgTitleJobReport;
             this.TopMost = true;
             this.Load += new System.EventHandler(this.frmJobReport_Load);
             this.pnlTitle.ResumeLayout(false);

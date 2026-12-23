@@ -690,7 +690,7 @@ namespace YieldFlo.Forms
             using (var sfd = new SaveFileDialog())
             {
                 sfd.Title            = Lang.lgPrint;
-                sfd.Filter           = "PNG image (*.png)|*.png";
+                sfd.Filter           = Lang.lgPngFilter;
                 sfd.InitialDirectory = lastFolder;
                 sfd.FileName         = safeName + ".png";
 

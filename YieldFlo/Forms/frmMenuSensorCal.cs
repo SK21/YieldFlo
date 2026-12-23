@@ -42,12 +42,12 @@ namespace YieldFlo.Forms
 
         private void frmMenuSensorCal_Shown(object sender, EventArgs e)
         {
-            NumpadHelper.Wire(this, numCalMeter,    0,  40, 1, "Meter Reading (%)");
-            NumpadHelper.Wire(this, numMoistOffset, -25,   25,    1, "Moisture Offset (%)");
-            NumpadHelper.Wire(this, numMoistScale,  0.0001, 0.01, 4, "Scale (%/count)");
-            NumpadHelper.Wire(this, numCalThermo,  -20,   60,    1, "Meter (°C)");
-            NumpadHelper.Wire(this, numTempOffset, -10,   10,    1, "Temp Offset (°C)");
-            NumpadHelper.Wire(this, numTempScale,  0.001, 0.1, 4, "Scale (°C/count)");
+            NumpadHelper.Wire(this, numCalMeter,    0,  40, 1, Lang.lgNumMeterReading);
+            NumpadHelper.Wire(this, numMoistOffset, -25,   25,    1, Lang.lgNumMoistOffset);
+            NumpadHelper.Wire(this, numMoistScale,  0.0001, 0.01, 4, Lang.lgNumMoistScale);
+            NumpadHelper.Wire(this, numCalThermo,  -20,   60,    1, Lang.lgNumMeterTemp);
+            NumpadHelper.Wire(this, numTempOffset, -10,   10,    1, Lang.lgNumTempOffset);
+            NumpadHelper.Wire(this, numTempScale,  0.001, 0.1, 4, Lang.lgNumTempScale);
             tmrLive.Start();
         }
 

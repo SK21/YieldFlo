@@ -262,7 +262,7 @@ namespace YieldFlo.Forms
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "YieldFlo Menu";
+            this.Text = Lang.lgTitleMenu;
             this.TopMost = true;
             this.Load += new System.EventHandler(this.frmMenu_Load);
             this.pnlTitle.ResumeLayout(false);

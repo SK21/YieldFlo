@@ -347,7 +347,7 @@ namespace YieldFlo.Forms
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Enter Value";
+            this.Text = global::YieldFlo.Language.Lang.lgEnterValue;
             this.TopMost = true;
             this.pnlContent.ResumeLayout(false);
             this.pnlContent.PerformLayout();

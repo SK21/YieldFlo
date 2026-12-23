@@ -212,7 +212,7 @@ namespace YieldFlo.Forms
             // settings), not whatever is selected in the combo boxes — those only take
             // effect after Save + restart.
             bool connected = Core.CanModule != null && Core.CanModule.AdapterConnected;
-            lblCanStatus.Text = "Adapter: " + (connected ? "Connected" : "Not Connected");
+            lblCanStatus.Text = Lang.lgAdapterColon + " " + (connected ? Lang.lgConnected : Lang.lgNotConnected);
             lblCanStatus.ForeColor = connected ? OkabeIto.BluishGreen : OkabeIto.Vermillion;
 
             UpdateHotspotStatus();
@@ -349,7 +349,7 @@ namespace YieldFlo.Forms
 
             if (commChanged)
             {
-                if (frmMsgBox.Ask(this, "Comm settings changed. Restart now to apply?", "Restart Required"))
+                if (frmMsgBox.Ask(this, Lang.lgCommChangedRestart, Lang.lgRestartRequired))
                     Core.RequestRestart();
                 else
                     _originalCommType = _originalCanDriver = _originalCanPort = null;

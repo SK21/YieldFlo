@@ -72,7 +72,7 @@ namespace YieldFlo.Forms
             this.lblCategory.Text = Lang.lgCategoryLabel; this.lblCategory.Font = lf; this.lblCategory.Location = new System.Drawing.Point(8, 44); this.lblCategory.AutoSize = false; this.lblCategory.Size = new System.Drawing.Size(220, 32);
             this.cboCropCategory.Font = vf; this.cboCropCategory.Location = new System.Drawing.Point(236, 44); this.cboCropCategory.Width = 180;
             this.cboCropCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboCropCategory.Items.AddRange(new object[] { "Cereal", "OilSeed", "Corn", "Pulse", "Other" });
+            this.cboCropCategory.Items.AddRange(LangCodes.CropCategoryItems());
             this.cboCropCategory.SelectedIndex = 0;
             pnlEdit.Controls.Add(this.lblCategory); pnlEdit.Controls.Add(this.cboCropCategory);
             // Test Weight
@@ -113,7 +113,7 @@ namespace YieldFlo.Forms
             this.StartPosition   = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Font            = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
             this.Name            = "frmMenuCrops";
-            this.Text            = "Crops";
+            this.Text            = Lang.lgTitleCrops;
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTitle);
             this.Load += new System.EventHandler(this.frmMenuCrops_Load);

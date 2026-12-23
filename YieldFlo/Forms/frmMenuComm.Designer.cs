@@ -68,7 +68,7 @@ namespace YieldFlo.Forms
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(560, 48);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Module Communication";
+            this.lblTitle.Text = Lang.lgModuleComm;
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // pnlContent
@@ -263,7 +263,7 @@ namespace YieldFlo.Forms
             this.lblCanDriver.Name = "lblCanDriver";
             this.lblCanDriver.Size = new System.Drawing.Size(260, 26);
             this.lblCanDriver.TabIndex = 1;
-            this.lblCanDriver.Text = "CAN Driver";
+            this.lblCanDriver.Text = Lang.lgCanDriver;
             //
             // cbCanDriver
             //
@@ -286,7 +286,7 @@ namespace YieldFlo.Forms
             this.lblCanPort.Name = "lblCanPort";
             this.lblCanPort.Size = new System.Drawing.Size(260, 26);
             this.lblCanPort.TabIndex = 3;
-            this.lblCanPort.Text = "COM Port";
+            this.lblCanPort.Text = Lang.lgComPort;
             //
             // cbCanPort
             //
@@ -321,7 +321,7 @@ namespace YieldFlo.Forms
             this.lblCanStatus.Name = "lblCanStatus";
             this.lblCanStatus.Size = new System.Drawing.Size(528, 20);
             this.lblCanStatus.TabIndex = 6;
-            this.lblCanStatus.Text = "Adapter: --";
+            this.lblCanStatus.Text = Lang.lgAdapterColon + " --";
             //
             // btnSave
             //
@@ -369,7 +369,7 @@ namespace YieldFlo.Forms
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Module Communication";
+            this.Text = Lang.lgModuleComm;
             this.TopMost = true;
             this.Load += new System.EventHandler(this.frmMenuComm_Load);
             this.pnlTitle.ResumeLayout(false);

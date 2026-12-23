@@ -304,4 +304,98 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <data name="lgHigh" xml:space="preserve"><value>High</value></data>
   <data name="lgNoJobs" xml:space="preserve"><value>No jobs</value></data>
 
+  <!-- ── Texts that were hard-coded in the forms ── -->
+  <!-- Common -->
+  <data name="lgConfirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="lgInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="lgEnterValue" xml:space="preserve"><value>Enter Value</value></data>
+  <data name="lgEnterText" xml:space="preserve"><value>Enter Text</value></data>
+  <data name="lgMinMax" xml:space="preserve"><value>Min: {0}   Max: {1}</value></data>
+  <data name="lgCsvFilter" xml:space="preserve"><value>CSV files (*.csv)|*.csv</value></data>
+  <data name="lgPngFilter" xml:space="preserve"><value>PNG image (*.png)|*.png</value></data>
+  <data name="lgPdfFilter" xml:space="preserve"><value>PDF Document (*.pdf)|*.pdf</value></data>
+  <data name="lgXpsFilter" xml:space="preserve"><value>XPS Document (*.xps)|*.xps</value></data>
+  <data name="lgPerHour" xml:space="preserve"><value>/hr</value></data>
+  <data name="lgPerSecond" xml:space="preserve"><value>/s</value></data>
+  <!-- Startup -->
+  <data name="lgModuleUdpFailed" xml:space="preserve"><value>Module UDP failed to start.</value></data>
+  <data name="lgAogUdpFailed" xml:space="preserve"><value>AOG UDP failed to start.</value></data>
+  <data name="lgCouldNotStart" xml:space="preserve"><value>Could not start: </value></data>
+  <data name="lgFatalError" xml:space="preserve"><value>Fatal Error</value></data>
+  <data name="lgConfirmExit" xml:space="preserve"><value>Confirm Exit?</value></data>
+  <data name="lgCanFailed" xml:space="preserve"><value>CAN failed to start. Check driver and COM port.</value></data>
+  <!-- Default data -->
+  <data name="lgDefaultProfile" xml:space="preserve"><value>Default</value></data>
+  <data name="lgDefaultCombine" xml:space="preserve"><value>Combine 1</value></data>
+  <data name="lgDefaultHeader" xml:space="preserve"><value>30ft Draper</value></data>
+  <data name="lgCropWheat" xml:space="preserve"><value>Wheat</value></data>
+  <data name="lgCropCanola" xml:space="preserve"><value>Canola</value></data>
+  <data name="lgCropCorn" xml:space="preserve"><value>Corn</value></data>
+  <data name="lgCropBarley" xml:space="preserve"><value>Barley</value></data>
+  <data name="lgCropFlax" xml:space="preserve"><value>Flax</value></data>
+  <data name="lgCropLentils" xml:space="preserve"><value>Lentils</value></data>
+  <data name="lgCropOats" xml:space="preserve"><value>Oats</value></data>
+  <data name="lgCropPeas" xml:space="preserve"><value>Peas</value></data>
+  <data name="lgCropSorghum" xml:space="preserve"><value>Sorghum</value></data>
+  <data name="lgCropSoybeans" xml:space="preserve"><value>Soybeans</value></data>
+  <!-- Codes -->
+  <data name="lgCatCereal" xml:space="preserve"><value>Cereal</value></data>
+  <data name="lgCatOilSeed" xml:space="preserve"><value>OilSeed</value></data>
+  <data name="lgCatCorn" xml:space="preserve"><value>Corn</value></data>
+  <data name="lgCatPulse" xml:space="preserve"><value>Pulse</value></data>
+  <data name="lgCatOther" xml:space="preserve"><value>Other</value></data>
+  <data name="lgHdrDraper" xml:space="preserve"><value>Draper</value></data>
+  <data name="lgHdrAuger" xml:space="preserve"><value>Auger</value></data>
+  <data name="lgHdrCorn" xml:space="preserve"><value>Corn</value></data>
+  <data name="lgStatusNew" xml:space="preserve"><value>New</value></data>
+  <data name="lgStatusActive" xml:space="preserve"><value>Active</value></data>
+  <data name="lgStatusComplete" xml:space="preserve"><value>Complete</value></data>
+  <!-- Main -->
+  <data name="lgActiveJob" xml:space="preserve"><value>Active Job</value></data>
+  <!-- Settings -->
+  <data name="lgAdapterColon" xml:space="preserve"><value>Adapter:</value></data>
+  <data name="lgConnected" xml:space="preserve"><value>Connected</value></data>
+  <data name="lgNotConnected" xml:space="preserve"><value>Not Connected</value></data>
+  <data name="lgCommChangedRestart" xml:space="preserve"><value>Comm settings changed. Restart now to apply?</value></data>
+  <data name="lgRestartRequired" xml:space="preserve"><value>Restart Required</value></data>
+  <!-- Yield Calibration -->
+  <data name="lgCalibrationHint" xml:space="preserve"><value>Tip: Run the elevator empty for a few seconds, then press Set Baseline (5 s sample).</value></data>
+  <data name="lgCalibrationRunShort" xml:space="preserve"><value>─── Calibration Run ───</value></data>
+  <data name="lgNumProcessingDelay" xml:space="preserve"><value>Processing Delay (s)</value></data>
+  <data name="lgNumSensorBaseline" xml:space="preserve"><value>Sensor Baseline</value></data>
+  <data name="lgNumYieldFactor" xml:space="preserve"><value>Yield Factor</value></data>
+  <data name="lgNumActualWeight" xml:space="preserve"><value>Actual Weight</value></data>
+  <!-- Moisture Calibration -->
+  <data name="lgNumMeterReading" xml:space="preserve"><value>Meter Reading (%)</value></data>
+  <data name="lgNumMoistOffset" xml:space="preserve"><value>Moisture Offset (%)</value></data>
+  <data name="lgNumMoistScale" xml:space="preserve"><value>Scale (%/count)</value></data>
+  <data name="lgNumMeterTemp" xml:space="preserve"><value>Meter (°C)</value></data>
+  <data name="lgNumTempOffset" xml:space="preserve"><value>Temp Offset (°C)</value></data>
+  <data name="lgNumTempScale" xml:space="preserve"><value>Scale (°C/count)</value></data>
+  <!-- Edit forms -->
+  <data name="lgKbCropName" xml:space="preserve"><value>Crop Name</value></data>
+  <data name="lgNumTestWeight" xml:space="preserve"><value>Test Weight ({0})</value></data>
+  <data name="lgNumMarketMoisture" xml:space="preserve"><value>Market Moisture (%)</value></data>
+  <data name="lgKbFieldName" xml:space="preserve"><value>Field Name</value></data>
+  <data name="lgKbHeaderName" xml:space="preserve"><value>Header Name</value></data>
+  <data name="lgNumHeaderWidth" xml:space="preserve"><value>Header Width ({0})</value></data>
+  <data name="lgNumAheadOfPivot" xml:space="preserve"><value>Ahead of Pivot ({0})</value></data>
+  <data name="lgKbJobName" xml:space="preserve"><value>Job Name</value></data>
+  <data name="lgKbNotes" xml:space="preserve"><value>Notes</value></data>
+  <data name="lgJobNamePrefix" xml:space="preserve"><value>Job </value></data>
+  <data name="lgKbProfileName" xml:space="preserve"><value>Profile Name</value></data>
+  <data name="lgKbCombineId" xml:space="preserve"><value>Combine ID</value></data>
+  <!-- Job Report -->
+  <data name="lgJobColon" xml:space="preserve"><value>Job:</value></data>
+  <data name="lgDateColon" xml:space="preserve"><value>Date:</value></data>
+
+  <!-- Metric unit symbols (imperial units stay as bu, ac, lbs, ft, mph) -->
+  <data name="lgUnitHa" xml:space="preserve"><value>ha</value></data>
+  <data name="lgUnitT" xml:space="preserve"><value>t</value></data>
+  <data name="lgUnitTHa" xml:space="preserve"><value>t/ha</value></data>
+  <data name="lgUnitKmh" xml:space="preserve"><value>km/h</value></data>
+  <data name="lgUnitKgHl" xml:space="preserve"><value>kg/hL</value></data>
+  <data name="lgUnitKg" xml:space="preserve"><value>kg</value></data>
+  <data name="lgUnitM" xml:space="preserve"><value>m</value></data>
+
 </root>

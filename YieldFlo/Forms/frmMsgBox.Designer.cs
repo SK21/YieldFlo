@@ -47,7 +47,7 @@ namespace YieldFlo.Forms
             this.lblMsg.Text      = "";
 
             // ── Buttons ───────────────────────────────────────────────────────
-            this.btnYes.Text      = "Yes";
+            this.btnYes.Text      = global::YieldFlo.Language.Lang.lgYes;
             this.btnYes.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnYes.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnYes.BackColor = System.Drawing.Color.FromArgb(0, 100, 0);
@@ -57,7 +57,7 @@ namespace YieldFlo.Forms
             this.btnYes.TabStop   = false;
             this.btnYes.Click    += new System.EventHandler(this.btnYes_Click);
 
-            this.btnNo.Text      = "No";
+            this.btnNo.Text      = global::YieldFlo.Language.Lang.lgNo;
             this.btnNo.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnNo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNo.BackColor = System.Drawing.Color.FromArgb(80, 30, 30);

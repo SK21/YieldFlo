@@ -83,7 +83,7 @@ namespace YieldFlo.Forms
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(580, 48);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Yield Cal";
+            this.lblTitle.Text = Lang.lgTitleYieldCal;
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pnlContent
@@ -342,7 +342,7 @@ namespace YieldFlo.Forms
             this.lblDelay.Name = "lblDelay";
             this.lblDelay.Size = new System.Drawing.Size(220, 32);
             this.lblDelay.TabIndex = 0;
-            this.lblDelay.Text = "Processing Delay:";
+            this.lblDelay.Text = Lang.lgProcessingDelay;
             // 
             // numDelay
             // 
@@ -370,7 +370,7 @@ namespace YieldFlo.Forms
             this.lblDelayUnit.Name = "lblDelayUnit";
             this.lblDelayUnit.Size = new System.Drawing.Size(65, 18);
             this.lblDelayUnit.TabIndex = 2;
-            this.lblDelayUnit.Text = "seconds";
+            this.lblDelayUnit.Text = Lang.lgSeconds;
             // 
             // lblBaseline
             // 
@@ -379,7 +379,7 @@ namespace YieldFlo.Forms
             this.lblBaseline.Name = "lblBaseline";
             this.lblBaseline.Size = new System.Drawing.Size(220, 32);
             this.lblBaseline.TabIndex = 3;
-            this.lblBaseline.Text = "Sensor Baseline:";
+            this.lblBaseline.Text = Lang.lgSensorBaseline;
             // 
             // numBaseline
             // 
@@ -409,7 +409,7 @@ namespace YieldFlo.Forms
             this.lblBaselineNote.Name = "lblBaselineNote";
             this.lblBaselineNote.Size = new System.Drawing.Size(236, 18);
             this.lblBaselineNote.TabIndex = 5;
-            this.lblBaselineNote.Text = "obstruction ratio with no grain (0–1)";
+            this.lblBaselineNote.Text = Lang.lgBaselineNote;
             // 
             // btnSetBaseline
             // 
@@ -429,7 +429,7 @@ namespace YieldFlo.Forms
             this.lblFactor.Name = "lblFactor";
             this.lblFactor.Size = new System.Drawing.Size(220, 32);
             this.lblFactor.TabIndex = 7;
-            this.lblFactor.Text = "Yield Factor:";
+            this.lblFactor.Text = Lang.lgYieldFactor;
             // 
             // numFactor
             // 
@@ -464,7 +464,7 @@ namespace YieldFlo.Forms
             this.lblFactorNote.Name = "lblFactorNote";
             this.lblFactorNote.Size = new System.Drawing.Size(356, 18);
             this.lblFactorNote.TabIndex = 9;
-            this.lblFactorNote.Text = "calibration multiplier — increase to raise yield readings";
+            this.lblFactorNote.Text = Lang.lgFactorNote;
             // 
             // btnSaveCal
             // 
@@ -496,8 +496,7 @@ namespace YieldFlo.Forms
             this.lblHint.Name = "lblHint";
             this.lblHint.Size = new System.Drawing.Size(564, 48);
             this.lblHint.TabIndex = 12;
-            this.lblHint.Text = "Tip: Run the elevator empty for a few seconds, then press Set Baseline (5 s sampl" +
-    "e).\r\n";
+            this.lblHint.Text = Lang.lgCalibrationHint;
             // 
             // lblNoise
             // 
@@ -544,7 +543,7 @@ namespace YieldFlo.Forms
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Yield Cal";
+            this.Text = Lang.lgTitleYieldCal;
             this.TopMost = true;
             this.Load += new System.EventHandler(this.frmMenuCalibrate_Load);
             this.pnlTitle.ResumeLayout(false);

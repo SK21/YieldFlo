@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
 using YieldFlo.Classes;
+using YieldFlo.Language;
 
 namespace YieldFlo.Forms
 {
@@ -30,7 +31,7 @@ namespace YieldFlo.Forms
             InitializeComponent();
             WireButtons();
             lblTitle.Text    = title;
-            lblMinMax.Text   = $"Min: {min}   Max: {max}";
+            lblMinMax.Text   = string.Format(Lang.lgMinMax, min, max);
             tboxDisplay.Text = current.ToString(CultureInfo.InvariantCulture);
 
             FormPositions.Restore(this);

@@ -100,8 +100,8 @@ namespace YieldFlo.Forms
                 string fname = j.fieldId > 0 && fieldMap.TryGetValue(j.fieldId, out string fn) ? fn : "";
                 string cname = cropMap.TryGetValue(j.cropId, out string cn) ? cn : "";
                 string entry = string.IsNullOrEmpty(fname)
-                    ? $"{j.name}  |  {date}  |  {j.status}"
-                    : $"{j.name}  |  {date}  |  {j.status}  |  {fname}";
+                    ? $"{j.name}  |  {date}  |  {LangCodes.JobStatus(j.status)}"
+                    : $"{j.name}  |  {date}  |  {LangCodes.JobStatus(j.status)}  |  {fname}";
                 lbJobs.Items.Add(entry);
                 _jobs.Add((j.id, j.name, date, j.acres, j.volume, fname, cname, j.cropId, j.headerId, j.notes));
             }
@@ -195,7 +195,7 @@ namespace YieldFlo.Forms
             using (var sfd = new SaveFileDialog())
             {
                 sfd.Title            = Lang.lgExportCsv;
-                sfd.Filter           = "CSV files (*.csv)|*.csv";
+                sfd.Filter           = Lang.lgCsvFilter;
                 sfd.InitialDirectory = lastFolder;
                 string safeName      = string.Concat((_selectedName + "_" + _selectedDate).Split(Path.GetInvalidFileNameChars()));
                 sfd.FileName         = safeName + ".csv";
@@ -232,7 +232,7 @@ namespace YieldFlo.Forms
                 if (h.id == job.headerId)
                 {
                     double dispW = Props.IsMetric ? h.widthM : h.widthM * 3.28084;
-                    string wu = Props.IsMetric ? "m" : "ft";
+                    string wu = Props.LengthUnit;
                     headerDesc = $"{h.name}  ({dispW:F1} {wu})";
                     break;
                 }
@@ -275,11 +275,11 @@ namespace YieldFlo.Forms
             AddLine(Lang.lgJobReport, bold: true);
             AddLine(rule);
             AddLine("");
-            AddRow("Job:",    job.name);
-            AddRow("Date:",   job.startedAt);
-            if (!string.IsNullOrEmpty(job.fieldName)) AddRow("Field:",  job.fieldName);
-            if (!string.IsNullOrEmpty(cropName))      AddRow("Crop:",   cropName);
-            if (!string.IsNullOrEmpty(headerDesc))    AddRow("Header:", headerDesc);
+            AddRow(Lang.lgJobColon,   job.name);
+            AddRow(Lang.lgDateColon,  job.startedAt);
+            if (!string.IsNullOrEmpty(job.fieldName)) AddRow(Lang.lgFieldColon, job.fieldName);
+            if (!string.IsNullOrEmpty(cropName))      AddRow(Lang.lgCrop,       cropName);
+            if (!string.IsNullOrEmpty(headerDesc))    AddRow(Lang.lgHeader,     headerDesc);
             AddLine("");
             AddLine(rule);
 
@@ -298,7 +298,7 @@ namespace YieldFlo.Forms
             if (!string.IsNullOrEmpty(job.notes))
             {
                 AddLine("");
-                AddLine("Notes:", bold: true);
+                AddLine(Lang.lgNotes, bold: true);
                 AddLine(job.notes);
             }
 

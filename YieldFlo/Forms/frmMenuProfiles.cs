@@ -43,8 +43,8 @@ namespace YieldFlo.Forms
 
         private void frmMenuProfiles_Shown(object sender, EventArgs e)
         {
-            KeyboardHelper.Wire(this, txtProfileName, "Profile Name");
-            KeyboardHelper.Wire(this, txtCombineId,   "Combine ID");
+            KeyboardHelper.Wire(this, txtProfileName, Lang.lgKbProfileName);
+            KeyboardHelper.Wire(this, txtCombineId,   Lang.lgKbCombineId);
             btnSave.Focus();
         }
 

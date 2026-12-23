@@ -77,7 +77,7 @@ namespace YieldFlo.Forms
             this.cboHeaderType.Location      = new System.Drawing.Point(236, 44);
             this.cboHeaderType.Width         = 180;
             this.cboHeaderType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboHeaderType.Items.AddRange(new object[] { "Draper", "Auger", "Corn" });
+            this.cboHeaderType.Items.AddRange(LangCodes.HeaderTypeItems());
             this.cboHeaderType.SelectedIndex = 0;
 
             // Width
@@ -147,7 +147,7 @@ namespace YieldFlo.Forms
             this.StartPosition   = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Font            = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
             this.Name            = "frmMenuHeaders";
-            this.Text            = "Headers";
+            this.Text            = Lang.lgTitleHeaders;
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTitle);
             this.Load += new System.EventHandler(this.frmMenuHeaders_Load);

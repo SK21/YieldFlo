@@ -89,7 +89,7 @@ namespace YieldFlo.Forms
         {
             int cur = cboField.SelectedIndex >= 0 ? _fieldIds[cboField.SelectedIndex] : -1;
             cboField.Items.Clear(); _fieldIds.Clear();
-            cboField.Items.Add("(none)"); _fieldIds.Add(-1);
+            cboField.Items.Add(Lang.lgNone); _fieldIds.Add(-1);
             foreach (var f in Core.Database.Fields.GetAll())
             { cboField.Items.Add(f.name); _fieldIds.Add(f.id); }
             int idx = _fieldIds.IndexOf(cur);
@@ -111,7 +111,7 @@ namespace YieldFlo.Forms
             int cur = cboHeader.SelectedIndex >= 0 ? _headerIds[cboHeader.SelectedIndex] : -1;
             cboHeader.Items.Clear(); _headerIds.Clear();
             foreach (var h in Core.Database.Headers.GetAll())
-            { double w = Props.IsMetric ? h.widthM : h.widthM * 3.28084; string wu = Props.IsMetric ? "m" : "ft"; string wf = Props.IsMetric ? "F2" : "F1"; cboHeader.Items.Add($"{h.name}  ({w.ToString(wf)} {wu})"); _headerIds.Add(h.id); }
+            { double w = Props.IsMetric ? h.widthM : h.widthM * 3.28084; string wu = Props.LengthUnit; string wf = Props.IsMetric ? "F2" : "F1"; cboHeader.Items.Add($"{h.name}  ({w.ToString(wf)} {wu})"); _headerIds.Add(h.id); }
             int idx = _headerIds.IndexOf(cur);
             cboHeader.SelectedIndex = idx >= 0 ? idx : (cboHeader.Items.Count > 0 ? 0 : -1);
         }
@@ -128,8 +128,8 @@ namespace YieldFlo.Forms
 
         private void frmMenuJobs_Shown(object sender, EventArgs e)
         {
-            KeyboardHelper.Wire(this, txtJobName, "Job Name");
-            KeyboardHelper.Wire(this, txtNotes, "Notes", append: true);
+            KeyboardHelper.Wire(this, txtJobName, Lang.lgKbJobName);
+            KeyboardHelper.Wire(this, txtNotes, Lang.lgKbNotes, append: true);
             btnJobsClose.Focus();
         }
 
@@ -167,12 +167,12 @@ namespace YieldFlo.Forms
             { cboCrop.Items.Add($"{c.name}  ({Props.DisplayTestWeight(c.testWeight):F0} {Props.TestWeightUnit})"); _cropIds.Add(c.id); }
 
             foreach (var h in Core.Database.Headers.GetAll())
-            { double w = Props.IsMetric ? h.widthM : h.widthM * 3.28084; string wu = Props.IsMetric ? "m" : "ft"; string wf = Props.IsMetric ? "F2" : "F1"; cboHeader.Items.Add($"{h.name}  ({w.ToString(wf)} {wu})"); _headerIds.Add(h.id); }
+            { double w = Props.IsMetric ? h.widthM : h.widthM * 3.28084; string wu = Props.LengthUnit; string wf = Props.IsMetric ? "F2" : "F1"; cboHeader.Items.Add($"{h.name}  ({w.ToString(wf)} {wu})"); _headerIds.Add(h.id); }
 
             foreach (var p in Core.Database.Profiles.GetAll())
             { cboProfile.Items.Add(p.name); _profileIds.Add(p.id); }
 
-            cboField.Items.Add("(none)"); _fieldIds.Add(-1);
+            cboField.Items.Add(Lang.lgNone); _fieldIds.Add(-1);
             foreach (var f in Core.Database.Fields.GetAll())
             { cboField.Items.Add(f.name); _fieldIds.Add(f.id); }
 
@@ -188,7 +188,7 @@ namespace YieldFlo.Forms
             int pi = _profileIds.IndexOf(Core.ActiveProfileId);
             cboProfile.SelectedIndex = pi >= 0 ? pi : (cboProfile.Items.Count > 0 ? 0 : -1);
             cboField.SelectedIndex = 0;  // default "(none)"
-            txtJobName.Text = "Job " + DateTime.Now.ToString("yyyyMMdd-HHmm");
+            txtJobName.Text = Lang.lgJobNamePrefix + DateTime.Now.ToString("yyyyMMdd-HHmm");
         }
 
         private void LoadRecentJobs()
@@ -212,7 +212,7 @@ namespace YieldFlo.Forms
             {
                 var j = _jobData[i];
                 var item = lvJobs.Items.Add(j.jobName);
-                item.SubItems.Add(j.status);
+                item.SubItems.Add(LangCodes.JobStatus(j.status));
                 item.SubItems.Add(j.startedAt);
                 item.SubItems.Add(Props.DisplayArea(j.acres).ToString("F1"));
                 item.SubItems.Add(j.fieldName);

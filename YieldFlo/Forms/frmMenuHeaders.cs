@@ -44,16 +44,16 @@ namespace YieldFlo.Forms
 
         private void frmMenuHeaders_Shown(object sender, EventArgs e)
         {
-            KeyboardHelper.Wire(this, txtHeaderName, "Header Name");
-            string unit = Props.IsMetric ? "m" : "ft";
+            KeyboardHelper.Wire(this, txtHeaderName, Lang.lgKbHeaderName);
+            string unit = Props.LengthUnit;
             // Decimal places come from the controls ApplyUnits() already configured,
             // not a literal: the numpad ROUNDS to what it is told, so a hard-coded 1
             // silently dropped the second metric decimal — 9.72 m was stored as 9.70,
             // which is 100 mm of header and lands straight in acres and swath width.
             NumpadHelper.Wire(this, numWidth, (double)numWidth.Minimum, (double)numWidth.Maximum,
-                              numWidth.DecimalPlaces, $"Header Width ({unit})");
+                              numWidth.DecimalPlaces, string.Format(Lang.lgNumHeaderWidth, unit));
             NumpadHelper.Wire(this, numOffset, (double)numOffset.Minimum, (double)numOffset.Maximum,
-                              numOffset.DecimalPlaces, $"Ahead of Pivot ({unit})");
+                              numOffset.DecimalPlaces, string.Format(Lang.lgNumAheadOfPivot, unit));
             btnSave.Focus();
         }
 
@@ -61,14 +61,14 @@ namespace YieldFlo.Forms
         {
             if (Props.IsMetric)
             {
-                lblWidthUnit.Text      = "m";
+                lblWidthUnit.Text      = Props.LengthUnit;
                 numWidth.Minimum       = (decimal)0.5;
                 numWidth.Maximum       = 60;
                 numWidth.Increment     = (decimal)0.1;
                 numWidth.DecimalPlaces = 2;
                 numWidth.Value         = System.Math.Max((decimal)0.5, System.Math.Min(60, numWidth.Value));
 
-                lblOffsetUnit.Text      = "m";
+                lblOffsetUnit.Text      = Props.LengthUnit;
                 numOffset.Minimum       = -30;
                 numOffset.Maximum       = 100;
                 numOffset.Increment     = (decimal)0.1;
@@ -77,14 +77,14 @@ namespace YieldFlo.Forms
             }
             else
             {
-                lblWidthUnit.Text      = "ft";
+                lblWidthUnit.Text      = Props.LengthUnit;
                 numWidth.Minimum       = 2;
                 numWidth.Maximum       = 200;
                 numWidth.Increment     = (decimal)0.5;
                 numWidth.DecimalPlaces = 1;
                 numWidth.Value         = System.Math.Max(2, System.Math.Min(200, numWidth.Value));
 
-                lblOffsetUnit.Text      = "ft";
+                lblOffsetUnit.Text      = Props.LengthUnit;
                 numOffset.Minimum       = -100;
                 numOffset.Maximum       = 330;
                 numOffset.Increment     = (decimal)0.5;
@@ -129,12 +129,12 @@ namespace YieldFlo.Forms
         {
             _headers = Core.Database.Headers.GetAll();
             lbHeaders.Items.Clear();
-            string unit = Props.IsMetric ? "m" : "ft";
+            string unit = Props.LengthUnit;
             string fmt  = Props.IsMetric ? "F2" : "F1";
             foreach (var h in _headers)
             {
                 double display = Props.IsMetric ? h.widthM : h.widthM * 3.28084;
-                lbHeaders.Items.Add($"{h.name}  –  {h.type}  –  {display.ToString(fmt)} {unit}");
+                lbHeaders.Items.Add($"{h.name}  –  {LangCodes.HeaderType(h.type)}  –  {display.ToString(fmt)} {unit}");
             }
         }
 
@@ -157,7 +157,7 @@ namespace YieldFlo.Forms
             var h = _headers[idx];
             _editingId = h.id;
             txtHeaderName.Text = h.name;
-            cboHeaderType.SelectedIndex = cboHeaderType.Items.IndexOf(h.type);
+            cboHeaderType.SelectedIndex = LangCodes.IndexOfCode(cboHeaderType, h.type);
             if (cboHeaderType.SelectedIndex < 0) cboHeaderType.SelectedIndex = 0;
             decimal disp = MetresToDisplay(h.widthM);
             numWidth.Value = System.Math.Max(numWidth.Minimum, System.Math.Min(numWidth.Maximum, disp));
@@ -171,7 +171,7 @@ namespace YieldFlo.Forms
         {
             string name = txtHeaderName.Text.Trim();
             if (string.IsNullOrEmpty(name)) { Props.ShowMessage(Lang.lgEnterHeaderName, "", 2000, true); return; }
-            string type   = cboHeaderType.SelectedItem?.ToString() ?? "Draper";
+            string type   = LangCodes.SelectedCode(cboHeaderType, "Draper");
             double width  = DisplayToMetres(numWidth.Value);
             double offset = DisplayToMetres(numOffset.Value);
 

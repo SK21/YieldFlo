@@ -209,7 +209,7 @@ namespace YieldFlo.Forms
             this.lblYieldTitle.Name = "lblYieldTitle";
             this.lblYieldTitle.Size = new System.Drawing.Size(214, 28);
             this.lblYieldTitle.TabIndex = 2;
-            this.lblYieldTitle.Text = "YIELD";
+            this.lblYieldTitle.Text = Lang.lgYield;
             this.lblYieldTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pnlMoisture
@@ -251,7 +251,7 @@ namespace YieldFlo.Forms
             this.lblMoistureTitle.Name = "lblMoistureTitle";
             this.lblMoistureTitle.Size = new System.Drawing.Size(174, 28);
             this.lblMoistureTitle.TabIndex = 2;
-            this.lblMoistureTitle.Text = "MOISTURE";
+            this.lblMoistureTitle.Text = Lang.lgMoisture;
             this.lblMoistureTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pnlTotals
@@ -334,7 +334,7 @@ namespace YieldFlo.Forms
             this.lblSensorHeader.Name = "lblSensorHeader";
             this.lblSensorHeader.Size = new System.Drawing.Size(76, 18);
             this.lblSensorHeader.TabIndex = 0;
-            this.lblSensorHeader.Text = "Sensors:";
+            this.lblSensorHeader.Text = Lang.lgSensors;
             // 
             // lblSensor1Title
             // 
@@ -382,7 +382,7 @@ namespace YieldFlo.Forms
             this.lblSensor2Title.Name = "lblSensor2Title";
             this.lblSensor2Title.Size = new System.Drawing.Size(78, 20);
             this.lblSensor2Title.TabIndex = 4;
-            this.lblSensor2Title.Text = "Moisture";
+            this.lblSensor2Title.Text = Lang.lgMoistureLabel;
             // 
             // pnlSensor2
             // 

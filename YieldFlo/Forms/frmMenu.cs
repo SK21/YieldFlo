@@ -58,13 +58,18 @@ namespace YieldFlo.Forms
         private void btnHelp_Click(object sender, EventArgs e)
         {
             string dir  = AppDomain.CurrentDomain.BaseDirectory;
-            string pdf  = System.IO.Path.Combine(dir, "Help", "YieldFlo User Manual.pdf");
-            string html = System.IO.Path.Combine(dir, "Help", "YieldFlo User Manual.html");
-            string md   = System.IO.Path.Combine(dir, "Help", "YieldFlo User Manual.md");
-            string open = System.IO.File.Exists(pdf)  ? pdf
-                        : System.IO.File.Exists(html) ? html
-                        : System.IO.File.Exists(md)   ? md
-                        : null;
+            string lang = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
+            // A translated manual ("YieldFlo User Manual.bg.pdf/.html/.md") is preferred
+            // when it exists for the current language; otherwise the English one is used.
+            var candidates = new System.Collections.Generic.List<string>();
+            foreach (string suffix in new[] { "." + lang, "" })
+            {
+                foreach (string ext in new[] { ".pdf", ".html", ".md" })
+                    candidates.Add(System.IO.Path.Combine(dir, "Help", "YieldFlo User Manual" + suffix + ext));
+            }
+
+            string open = candidates.Find(System.IO.File.Exists);
             if (open != null)
                 System.Diagnostics.Process.Start(open);
         }

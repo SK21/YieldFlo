@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using YieldFlo.Language;
 
 namespace YieldFlo.Classes
 {
@@ -51,12 +52,14 @@ namespace YieldFlo.Classes
         public static double TestWeightKgPerBu => (Core.Yield?.TestWeightLbsBu ?? 60.0) * 0.453592;
 
         public static bool IsMetric => Properties.Settings.Default.Units == "Metric";
-        public static string AreaUnit => IsMetric ? "ha" : "ac";
-        public static string MassUnit => IsMetric ? "t" : "bu";
-        public static string RateUnit => IsMetric ? "t/ha" : "bu/ac";
-        public static string SpeedUnit => IsMetric ? "km/h" : "mph";
+        public static string AreaUnit => IsMetric ? Lang.lgUnitHa : "ac";
+        public static string MassUnit => IsMetric ? Lang.lgUnitT : "bu";
+        public static string RateUnit => IsMetric ? Lang.lgUnitTHa : "bu/ac";
+        public static string SpeedUnit => IsMetric ? Lang.lgUnitKmh : "mph";
 
-        public static string TestWeightUnit => IsMetric ? "kg/hL" : "lb/bu";
+        public static string TestWeightUnit => IsMetric ? Lang.lgUnitKgHl : "lb/bu";
+        public static string LengthUnit => IsMetric ? Lang.lgUnitM : "ft";
+        public static string WeightUnit => IsMetric ? Lang.lgUnitKg : "lbs";
 
         // Which unit an imperial operator TYPES a weighed calibration amount in.
         // Display is unaffected — the measured readouts already show bushels with

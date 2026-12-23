@@ -49,7 +49,7 @@ namespace YieldFlo.Forms
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(560, 48);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Settings";
+            this.lblTitle.Text = Lang.lgTitleSettings;
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // pnlContent
@@ -77,7 +77,7 @@ namespace YieldFlo.Forms
             this.lblUnits.Name = "lblUnits";
             this.lblUnits.Size = new System.Drawing.Size(300, 26);
             this.lblUnits.TabIndex = 0;
-            this.lblUnits.Text = "Units";
+            this.lblUnits.Text = Lang.lgUnits;
             //
             // btnImperial
             //
@@ -117,7 +117,7 @@ namespace YieldFlo.Forms
             this.lblResumeJob.Name = "lblResumeJob";
             this.lblResumeJob.Size = new System.Drawing.Size(400, 26);
             this.lblResumeJob.TabIndex = 3;
-            this.lblResumeJob.Text = "Resume Job on Start";
+            this.lblResumeJob.Text = Lang.lgResumeOnStart;
             //
             // btnResumeOn
             //
@@ -189,7 +189,7 @@ namespace YieldFlo.Forms
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Settings";
+            this.Text = Lang.lgTitleSettings;
             this.TopMost = true;
             this.Load += new System.EventHandler(this.frmMenuSettings_Load);
             this.pnlTitle.ResumeLayout(false);

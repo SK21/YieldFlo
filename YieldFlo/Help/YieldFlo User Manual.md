@@ -686,6 +686,7 @@ YieldFlo supports the following languages:
 | Code | Language |
 |------|----------|
 | en | English |
+| bg | Bulgarian |
 | de | German |
 | fr | French |
 | hu | Hungarian |

@@ -77,6 +77,9 @@
     <!-- Satellite languages: Culture metadata causes MSBuild to build each into
          a separate {culture}\YieldFlo.resources.dll satellite assembly,
          which ResourceManager finds automatically via Thread.CurrentUICulture. -->
+    <EmbeddedResource Update="Language\Lang.bg.resx">
+      <Culture>bg</Culture>
+    </EmbeddedResource>
     <EmbeddedResource Update="Language\Lang.de.resx">
       <Culture>de</Culture>
     </EmbeddedResource>

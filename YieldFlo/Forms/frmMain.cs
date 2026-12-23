@@ -234,7 +234,7 @@ namespace YieldFlo.Forms
             lblTotArea.Text = $"{area:F1} {Props.AreaUnit}";
             lblTotTotal.Text = Props.IsMetric ? $"{total:F1} {Props.MassUnit}" : $"{total:F0} {Props.MassUnit}";
             lblTotRate.Text = $"{avg:F1} {Props.RateUnit}";
-            lblWorkRate.Text = Props.IsMetric ? $"{workRate:F1} {Props.MassUnit}/hr" : $"{workRate:F0} {Props.MassUnit}/hr";
+            lblWorkRate.Text = Props.IsMetric ? $"{workRate:F1} {Props.MassUnit}{Lang.lgPerHour}" : $"{workRate:F0} {Props.MassUnit}{Lang.lgPerHour}";
         }
 
         // Okabe-Ito colorblind-safe palette: bluish-green / vermillion instead of
@@ -305,7 +305,7 @@ namespace YieldFlo.Forms
             else if (Core.Collector.ActiveJobId > 0)
             {
                 bool recording = Core.Collector.IsRecording;
-                string jobName = Core.Collector.ActiveJobName.Length > 0 ? Core.Collector.ActiveJobName : "Active Job";
+                string jobName = Core.Collector.ActiveJobName.Length > 0 ? Core.Collector.ActiveJobName : Lang.lgActiveJob;
                 if (recording && !Core.LastDataWriteOk)
                 {
                     lblStatusJob.Text = jobName + Lang.lgDataWriteError;

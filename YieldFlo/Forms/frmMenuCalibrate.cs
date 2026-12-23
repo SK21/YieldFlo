@@ -512,8 +512,8 @@ namespace YieldFlo.Forms
             // caught before it could split a cycle. Unlike Noise this is not an
             // electrical fault: a low steady rate rising with flow is the gate doing
             // its job. Hidden entirely when the module firmware predates the field.
-            lblNoise.Text = Lang.lgNoise + " " + perSec + "/s"
-                + (Core.LastGateRejects >= 0 ? "  G:" + Core.LastGateRejects + "/s" : "");
+            lblNoise.Text = Lang.lgNoise + " " + perSec + Lang.lgPerSecond
+                + (Core.LastGateRejects >= 0 ? "  G:" + Core.LastGateRejects + Lang.lgPerSecond : "");
             lblNoise.ForeColor = perSec > 0 ? Color.Orange : Color.Silver;
 
             if (Core.LastPaddleHz < 0)
@@ -944,15 +944,15 @@ namespace YieldFlo.Forms
 
         private void frmMenuCalibrate_Shown(object sender, EventArgs e)
         {
-            NumpadHelper.Wire(this, numDelay,    0,      60,     0, "Processing Delay (s)");
-            NumpadHelper.Wire(this, numBaseline, 0,      0.99,   3, "Sensor Baseline");
-            NumpadHelper.Wire(this, numFactor,   0.01,   100,    2, "Yield Factor");
+            NumpadHelper.Wire(this, numDelay,    0,      60,     0, Lang.lgNumProcessingDelay);
+            NumpadHelper.Wire(this, numBaseline, 0,      0.99,   3, Lang.lgNumSensorBaseline);
+            NumpadHelper.Wire(this, numFactor,   0.01,   100,    2, Lang.lgNumYieldFactor);
             // Both weight boxes resolve their bounds at each press: the unit toggle
             // changes Maximum and DecimalPlaces while the form is open, so anything
             // captured here would go stale the first time it is used.
             NumpadHelper.WireClickOnly(this, numActualWeight, () => (
                 (double)numActualWeight.Minimum, (double)numActualWeight.Maximum,
-                numActualWeight.DecimalPlaces, "Actual Weight (" + Props.EntryMassUnit + ")"));
+                numActualWeight.DecimalPlaces, Lang.lgNumActualWeight + " (" + Props.EntryMassUnit + ")"));
 
             // Click-only, like numActualWeight: this box is enabled and disabled as
             // the active job comes and goes, so focus can land on it programmatically

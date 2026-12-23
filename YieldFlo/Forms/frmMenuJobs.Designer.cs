@@ -163,7 +163,7 @@ namespace YieldFlo.Forms
             this.StartPosition   = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Font            = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
             this.Name            = "frmMenuJobs";
-            this.Text            = "Jobs";
+            this.Text            = Lang.lgTitleJobs;
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTitle);
             this.Load += new System.EventHandler(this.frmMenuJobs_Load);
