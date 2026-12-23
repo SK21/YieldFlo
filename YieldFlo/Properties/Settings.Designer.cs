@@ -310,5 +310,15 @@ namespace YieldFlo.Properties
             get { return ((bool)(this["TabletHotspot"])); }
             set { this["TabletHotspot"] = value; }
         }
+
+        // True once the first run has chosen TabletHotspot — see Core.SetHotspotDefault
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool HotspotDefaultSet
+        {
+            get { return ((bool)(this["HotspotDefaultSet"])); }
+            set { this["HotspotDefaultSet"] = value; }
+        }
     }
 }

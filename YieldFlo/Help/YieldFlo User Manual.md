@@ -48,7 +48,7 @@ YieldFlo receives GPS and section control data from AOG over a local network (UD
 
 ### Network
 
-- **WiFi mode:** by default the tablet runs its own hotspot and the module joins it — see [Comm](#13-comm). The PC and module can also share an existing WiFi network.
+- **WiFi mode:** on new installs the tablet runs its own hotspot and the module joins it — see [Comm](#13-comm). The PC and module can also share an existing WiFi network.
 - AOG must be running and broadcasting GPS/section data on the local network
 
 ### Recommended first-run setup
@@ -618,7 +618,7 @@ If something is stopping module data from reaching the app, the page tells you w
 | **Enabled** | The module sends its data over WiFi or wired Ethernet. |
 | **Module** | Connection status, with the module's IP address when connected. |
 | **Set Up Module WiFi** | Sends the network name and password to a module. See [Setting up a module's WiFi](#setting-up-a-modules-wifi). |
-| **Tablet Hotspot** | **On** (default): the tablet runs its own WiFi hotspot and the module joins it. **Off**: the module and tablet share an existing WiFi network instead. |
+| **Tablet Hotspot** | **On** (default on new installs): the tablet runs its own WiFi hotspot and the module joins it. **Off**: the module and tablet share an existing WiFi network instead. After updating from an older version it starts Off; turn it on here. |
 | **Hotspot** status | The hotspot's name and state. Red text explains a problem and what to do. |
 
 ### Tablet hotspot

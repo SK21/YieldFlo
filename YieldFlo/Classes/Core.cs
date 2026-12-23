@@ -98,6 +98,17 @@ namespace YieldFlo.Classes
         private static DateTime cStartTime;
         private static System.Timers.Timer MainTimer;
 
+        // First run of a version with the tablet hotspot: leave it off for existing
+        // users, whose module connection already works. New installs keep the default (on).
+        private static void SetHotspotDefault(bool existingInstall)
+        {
+            var s = Properties.Settings.Default;
+            if (s.HotspotDefaultSet) return;
+            if (existingInstall) s.TabletHotspot = false;
+            s.HotspotDefaultSet = true;
+            s.Save();
+        }
+
         public static void Initialize(frmMain frm)
         {
             try
@@ -110,6 +121,7 @@ namespace YieldFlo.Classes
 
                 // Database
                 string dbPath = System.IO.Path.Combine(Props.DataFolder, "YieldFlo.db");
+                bool existingInstall = System.IO.File.Exists(dbPath);
                 Database = new DB(dbPath);
                 Database.Initialize();
 
@@ -147,6 +159,7 @@ namespace YieldFlo.Classes
 
                 // Tablet hotspot (WiFi mode only). Windows doesn't keep it on across a
                 // reboot, so start it here; left running when the app exits
+                SetHotspotDefault(existingInstall);
                 Hotspot = new clsTabletHotspot();
                 Hotspot.Enabled = Properties.Settings.Default.TabletHotspot && !Props.CanEnabled;
                 if (Hotspot.Enabled) Hotspot.StartAsync();
