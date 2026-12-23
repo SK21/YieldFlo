@@ -40,7 +40,7 @@ Settings from versions 4 and 5 are imported; any other version resets to default
 |---|---|---|
 | Optical sensor Main | 33 | 3.3 V logic — condition/divide on the board (YF1) |
 | Optical sensor Comp | 32 | Same. Unused in Main-only mode |
-| RPM sensor | 35 | Input-only pin, no internal pull-up |
+| RPM sensor | 35 | Optional. Not currently used; the app only records the value. Input-only pin, no internal pull-up |
 | ADS1115 SDA | 21 | Through PCA9306 level shifter on the YF1 board |
 | ADS1115 SCL | 22 | Same |
 | ADS1115 ALERT/RDY | 16 | Open-drain active-low, conversion-ready interrupt |
@@ -72,7 +72,7 @@ Both transports carry the same 8-byte data body:
 | 0 | status_flags: bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK |
 | 1-2 | sensor_ratio uint16 LE (ratio × 1000) |
 | 3-4 | moisture_raw uint16 LE (ADS1115 counts, AIN2 - AIN1) |
-| 5-6 | module_rpm uint16 LE (fixed 200 when no RPM sensor) |
+| 5-6 | module_rpm uint16 LE (0 when nothing is connected; 200 only if the RPM pin is turned off in the source) |
 | 7 | noise_count (ISR-rejected edges per 200 ms window, capped 255) |
 
 **WiFi / Ethernet UDP** — module listens on port 28001, sends broadcast to

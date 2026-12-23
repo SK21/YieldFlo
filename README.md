@@ -4,7 +4,7 @@ YieldFlo is a combine yield and moisture monitoring system that works alongside 
 
 ## How it works
 
-- **YieldFlo module** (ESP32 or STM32F1 firmware) reads an optical grain-flow sensor on the clean-grain elevator, an optional capacitance moisture sensor, and an optional RPM sensor, then streams live readings to the PC over WiFi UDP, wired Ethernet UDP, or CAN bus.
+- **YieldFlo module** (ESP32 or STM32F1 firmware) reads an optical grain-flow sensor on the clean-grain elevator, an optional capacitance moisture sensor, and an optional RPM sensor (not currently used), then streams live readings to the PC over WiFi UDP, wired Ethernet UDP, or CAN bus.
 - **AgOpenGPS** supplies GPS position and section on/off state over UDP on the same network.
 - **YieldFlo (PC app)** combines both streams in real time, calculates yield, stores every point to a local SQLite database, renders a live color-coded yield map, and generates per-job reports and CSV exports.
 

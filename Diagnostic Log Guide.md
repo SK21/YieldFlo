@@ -109,7 +109,7 @@ Common to both builds:
 | `PCTime` | PC clock | When the packet was parsed, `HH:mm:ss.fff` |
 | `Sensor1` | 5 Hz packet | Obstruction ratio, 0–1. **Raw — not baseline-corrected** |
 | `Noise` | 5 Hz packet | Glitch edges the module rejected in that 200 ms window |
-| `Rpm` | 5 Hz packet | Elevator RPM. A flat **200** means no RPM sensor is fitted |
+| `Rpm` | 5 Hz packet | Elevator RPM. Not currently used. A flat **0** or **200** means no RPM signal |
 | `Moisture` | 5 Hz packet | Scaled moisture reading |
 | `PaddleHz` | 1 Hz packet | Completed paddle cycles per second |
 | `MinCycleMs` | 1 Hz packet | Shortest completed cycle that second. 255 = none completed |
