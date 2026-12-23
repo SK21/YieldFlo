@@ -5,7 +5,7 @@
 //   [0]   status_flags  bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK,
 //                       bit3=CompFault
 //   [1-2] sensor_ratio  uint16 LE  (ratio × 1000, 0–1000 = 0.0–100.0%)
-//   [3-4] moisture_raw  uint16 LE  (raw ADS1115 AIN0-AIN1 differential count)
+//   [3-4] moisture_raw  uint16 LE  (ADS1115 counts, AIN2 - AIN1)
 //   [5-6] module_rpm    uint16 LE
 //   [7]   noise_count   uint8  (ISR-rejected edges this window, capped at 255)
 

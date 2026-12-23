@@ -80,7 +80,7 @@ changing a pin only means editing the constant at the top of the sketch.
 |---|---|
 | 0 | status_flags: bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK |
 | 1-2 | sensor_ratio uint16 LE (ratio × 1000) |
-| 3-4 | moisture_raw uint16 LE (raw ADS1115 AIN0-AIN1 differential) |
+| 3-4 | moisture_raw uint16 LE (ADS1115 counts, AIN2 - AIN1) |
 | 5-6 | module_rpm uint16 LE (fixed 200 when `RPMEnabled` is false) |
 | 7 | noise_count (ISR-rejected edges per 200 ms window, capped 255) |
 
@@ -89,7 +89,7 @@ changing a pin only means editing the constant at the top of the sketch.
 | Bytes | Field |
 |---|---|
 | 0 | flags: bit0=TempOK, bit1=PaddleHzPresent, bit2=MinCycleMsPresent, bit3=GateRejectsPresent, bit4=MedianCycleMsPresent |
-| 1-2 | temp_raw int16 LE (raw ADS1115 AIN2) |
+| 1-2 | temp_raw int16 LE (raw ADS1115 AIN0) |
 | 3 | paddle_hz uint8 (completed paddle cycles per second) |
 | 4 | min_cycle_ms uint8 (shortest completed cycle this window; 255=none/clipped) |
 | 5 | gate_rejects uint8 (leading edges the period gate rejected this window) |

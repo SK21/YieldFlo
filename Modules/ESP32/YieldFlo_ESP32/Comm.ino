@@ -265,7 +265,7 @@ void SendUdpPK1()
 //   [0-1] PGN 40002 LE  (0x42 0x9C)
 //   [2]   flags  bit0=TempOK, bit1=PaddleHzPresent, bit2=MinCycleMsPresent,
 //                bit3=GateRejectsPresent, bit4=MedianCycleMsPresent
-//   [3-4] temp_raw int16 LE  (raw ADS1115 AIN2 reading)
+//   [3-4] temp_raw int16 LE  (raw ADS1115 AIN0 reading)
 //   [5]   paddle_hz uint8  (completed paddle cycles per second)
 //   [6]   min_cycle_ms uint8  (shortest completed paddle cycle this window, ms; 255=none/clipped)
 //   [7]   gate_rejects uint8  (leading edges the period gate rejected this window)

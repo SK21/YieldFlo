@@ -15,8 +15,27 @@ static bool WriteADS(byte reg, byte hi, byte lo)
 	return false;
 }
 
-static uint8_t ADSstate = 0;		// 0 = moisture result pending, 1 = temp result pending
+static uint8_t ADSstate = 0;		// result pending: 0 = Moisture A, 1 = Moisture B, 2 = temperature
+static int16_t MoistureA = 0;
 static uint32_t LastADSStartMs = 0;
+
+// Starts the conversion for a state. ADSstate only advances if the write took —
+// otherwise the ADC is still on the old channel and its next result would be
+// labelled as the wrong one.
+// OS=1, MODE=1 (single shot) / DR=001 (16 SPS), COMP_QUE=00
+static bool StartConversion(uint8_t state)
+{
+	byte hi;
+	switch (state)
+	{
+	case 0:  hi = 0b11100001; break;	// MUX=110 (AIN2), PGA=000 (6.144V)
+	case 1:  hi = 0b11010001; break;	// MUX=101 (AIN1), PGA=000 (6.144V)
+	default: hi = 0b11000011; break;	// MUX=100 (AIN0), PGA=001 (4.096V)
+	}
+	if (!WriteADS(0x01, hi, 0b00100000)) return false;
+	ADSstate = state;
+	return true;
+}
 
 // Sets up the ADS1115 and starts a moisture conversion. Used at boot, and again
 // by ReadAnalog() when readings stop. The thresholds are rewritten every time
@@ -32,24 +51,20 @@ bool StartADS()
 	if (!WriteADS(0x02, 0x00, 0x00)) return false;
 	if (!WriteADS(0x03, 0x80, 0x00)) return false;
 
-	// OS=1, MUX=000 (AIN0-AIN1 diff), PGA=001, MODE=1 / DR=001 (16 SPS), COMP_QUE=00
-	return WriteADS(0x01, 0b10000011, 0b00100000);
+	return StartConversion(0);
 }
 
 void ReadAnalog()
 {
 	// ADS1115 channel assignments (Moisture1 daughter board):
-	//   AIN0-AIN1  differential  moisture (OEM sensor MoistureA - MoistureB)
-	//   AIN2       single-ended  moisture temperature
+	//   AIN2  Moisture A    (YF1 J7 pin 6)
+	//   AIN1  Moisture B    (YF1 J7 pin 5)
+	//   AIN0  temperature   (YF1 J7 pin 4)
 	//
-	// Config register bit fields (MSB):
-	//   Bit  15      OS   0=no effect, 1=start single conversion
-	//   Bits 14:12   MUX  000=AIN0-AIN1 diff, 110=AIN2 single
-	//   Bits 11:9    PGA  001=4.096V full scale
-	//   Bit  8       MODE 1=single shot
-	// Config register bit fields (LSB):
-	//   Bits 7:5     DR   001=16 SPS
-	//   Bits 1:0     QUE  00=assert after 1 conversion (enables ALERT/RDY)
+	// Moisture is A - B. The ADS1115 has no AIN2-AIN1 mode, so they are read one
+	// after the other and subtracted. They use the 6.144V range so a 5V signal
+	// isn't cut off; the result is scaled to 4.096V counts, the units the app's
+	// calibration uses.
 	//
 	// Conversion-ready interrupt (MDL.AlertPin) sets ADSconversionReady.
 	// ADSstate tracks which channel result is pending.
@@ -67,7 +82,8 @@ void ReadAnalog()
 			// Read result from conversion register
 			Wire.beginTransmission(ADS1115_Address);
 			Wire.write(0x00);	// Conversion register
-			Wire.endTransmission();
+			// If this fails, the read below would return the config register instead
+			if (Wire.endTransmission() != 0) return;
 
 			if (Wire.requestFrom(ADS1115_Address, 2) == 2)
 			{
@@ -78,28 +94,19 @@ void ReadAnalog()
 
 				if (ADSstate == 0)
 				{
-					// Moisture result (AIN0-AIN1 differential)
-					if (raw < 0) raw = 0;
-					MoistureReading = raw;
-
-					// Request temperature conversion (AIN2 single-ended). Only
-					// advance ADSstate if the switch actually took — otherwise
-					// the ADC is still on the moisture channel and flipping
-					// our state here would label its next (moisture) result
-					// as temperature.
-					// OS=1, MUX=110 (AIN2 vs GND), PGA=001, MODE=1 / DR=001 (16 SPS), COMP_QUE=00
-					if (WriteADS(0x01, 0b11100011, 0b00100000))	ADSstate = 1;
+					MoistureA = raw;
+					StartConversion(1);
+				}
+				else if (ADSstate == 1)
+				{
+					int32_t moisture = ((int32_t)MoistureA - raw) * 3 / 2;	// 6.144V to 4.096V counts
+					MoistureReading = (int16_t)constrain(moisture, 0, 32767);
+					StartConversion(2);
 				}
 				else
 				{
-					// Temperature result (AIN2 single-ended)
 					TemperatureReading = raw;
-
-					// Request moisture conversion (AIN0-AIN1 differential).
-					// Only advance ADSstate if the switch actually took (see
-					// note above).
-					// OS=1, MUX=000 (AIN0-AIN1 diff), PGA=001, MODE=1 / DR=001 (16 SPS), COMP_QUE=00
-					if (WriteADS(0x01, 0b10000011, 0b00100000))	ADSstate = 0;
+					StartConversion(0);
 				}
 			}
 		}

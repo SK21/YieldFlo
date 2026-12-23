@@ -182,7 +182,7 @@ namespace ModuleSimulator
             // [0-1]  PGN 40001 LE
             // [2]    flags  bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK
             // [3-4]  sensor_ratio  uint16 LE  (ratio × 1000)
-            // [5-6]  moisture_raw  uint16 LE  (raw ADS1115 AIN0-AIN1 count)
+            // [5-6]  moisture_raw  uint16 LE  (ADS1115 counts, AIN2 - AIN1)
             // [7-8]  module_rpm    uint16 LE
             // [9]    noise_count   uint8
             // [10]   CRC8
@@ -210,7 +210,7 @@ namespace ModuleSimulator
             // PK2 — 7 bytes:
             // [0-1] PGN 40002 LE
             // [2]   flags  bit0=TempOK, bit1=PaddleHzPresent
-            // [3-4] temp_raw  int16 LE  (raw ADS1115 AIN2 count)
+            // [3-4] temp_raw  int16 LE  (raw ADS1115 AIN0 count)
             // [5]   paddle_hz uint8  (paddles/s)
             // [6]   CRC8
             byte[] pkt = new byte[7];

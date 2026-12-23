@@ -179,7 +179,7 @@ namespace YieldFlo.Communication
             // [2]    status_flags  bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK,
             //                      bit3=CompFault (0 on firmware predating the bit)
             // [3-4]  sensor_ratio  uint16 LE  (ratio × 1000, 0–1000 = 0.0–100.0%)
-            // [5-6]  moisture_raw  uint16 LE  (raw ADS1115 AIN0-AIN1 differential count)
+            // [5-6]  moisture_raw  uint16 LE  (ADS1115 counts, AIN2 - AIN1)
             // [7-8]  module_rpm    uint16 LE
             // [9]    noise_count   uint8  (ISR-rejected edges per 200 ms window)
             // [10]   CRC8
@@ -222,7 +222,7 @@ namespace YieldFlo.Communication
             // [0-1]  PGN 40002 little-endian
             // [2]    flags  bit0=TempOK, bit1=PaddleHzPresent, bit2=MinCycleMsPresent,
             //               bit3=GateRejectsPresent, bit4=MedianCycleMsPresent
-            // [3-4]  temp_raw  int16 LE  (raw ADS1115 AIN2 reading)
+            // [3-4]  temp_raw  int16 LE  (raw ADS1115 AIN0 reading)
             // [5]    paddle_hz uint8  (paddles/s — only when bit1 set)
             // [6]    min_cycle_ms uint8  (shortest paddle cycle this window, ms — only when bit2 set)
             // [7]    gate_rejects uint8  (period-gate rejections this window — only when bit3 set)

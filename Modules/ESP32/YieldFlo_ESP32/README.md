@@ -71,7 +71,7 @@ Both transports carry the same 8-byte data body:
 |---|---|
 | 0 | status_flags: bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK |
 | 1-2 | sensor_ratio uint16 LE (ratio × 1000) |
-| 3-4 | moisture_raw uint16 LE (raw ADS1115 AIN0-AIN1 differential) |
+| 3-4 | moisture_raw uint16 LE (ADS1115 counts, AIN2 - AIN1) |
 | 5-6 | module_rpm uint16 LE (fixed 200 when no RPM sensor) |
 | 7 | noise_count (ISR-rejected edges per 200 ms window, capped 255) |
 
@@ -81,7 +81,7 @@ packet format is identical):
 
 - Data packet, 5 Hz: 11 bytes — PGN 40001 LE, 8-byte body, CRC8 (byte sum)
 - Temperature packet, 1 Hz: 10 bytes — PGN 40002 LE, flags, temp_raw int16 LE
-  (raw ADS1115 AIN2), paddle_hz uint8 (paddles/s), min_cycle_ms uint8,
+  (raw ADS1115 AIN0), paddle_hz uint8 (paddles/s), min_cycle_ms uint8,
   gate_rejects uint8, median_cycle_ms uint8, CRC8
 - Identity packet, 1 Hz: 13 bytes — PGN 40003 LE, `YF`, format version (1),
   module ID, InoID uint16 LE, reset reason, mode flags (bits 0-1 comm mode,
