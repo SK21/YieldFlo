@@ -46,7 +46,7 @@ Settings from versions 4 and 5 are imported; any other version resets to default
 | ADS1115 ALERT/RDY | 16 | Open-drain active-low, conversion-ready interrupt |
 | CAN TX | 14 | → MCP2562 TXD |
 | CAN RX | 27 | ← MCP2562 RXD |
-| W5500 SS | 5 | Ethernet board chip select (same wiring as AOG_RC) |
+| W5500 SS | 5 | Ethernet board chip select (same wiring as AOG_RC). On the YF1, use a MIKROE ETH WIZ Click (MIKROE-1718) in the mikroBUS socket (not tested yet) |
 | W5500 SCK / MISO / MOSI | 18 / 19 / 23 | VSPI defaults; W5500 also needs 3.3 V + GND |
 | Debug UART | USB serial | 38400 baud, boot messages + CAN warnings |
 

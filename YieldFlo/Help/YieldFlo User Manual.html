@@ -82,6 +82,7 @@ li { margin: 2px 0; }
 <li>YieldFlo module (based on ESP32) mounted on the combine</li>
 <li>Connected to the clean-grain elevator optical sensor</li>
 <li>Connected to the capacitance moisture sensor (optional). With no temperature sensor, connect J7 pin 4 to ground. Left open, the app shows a false temperature.</li>
+<li>An RPM sensor is not needed. The module has an input for one, but it is not currently used.</li>
 <li>Communicates with the PC via WiFi, wired Ethernet or CAN bus</li>
 </ul>
 
@@ -758,7 +759,9 @@ li { margin: 2px 0; }
 
 <h3>Wired Ethernet</h3>
 
-<p>The module can also send its data over <strong>wired Ethernet</strong> (W5500 board attached to the module). Leave <strong>WiFi / Ethernet</strong> enabled, select Ethernet mode in the module's web portal, and give the PC's wired adapter a static IP on the module's subnet (default <code>192.168.1.x</code>).</p>
+<p>The module can also send its data over <strong>wired Ethernet</strong>. This needs a MIKROE <strong>ETH WIZ Click</strong> (MIKROE-1718) in the module's mikroBUS socket. It has not been tested yet. Other W5500 boards have a different pin layout and don't plug in. The moisture board uses the same socket, so a module can't have both.</p>
+
+<p>Leave <strong>WiFi / Ethernet</strong> enabled, select Ethernet mode in the module's web portal, and give the PC's wired adapter a static IP on the module's subnet (default <code>192.168.1.x</code>).</p>
 
 <blockquote><strong>Module setup page:</strong> the module's own settings (communication mode, sensor signals, WiFi credentials, firmware update) are configured on its built-in web page at <code>http://192.168.200.1</code>, reached while connected to the module's WiFi hotspot &mdash; see <a href="#15-module-web-portal">Module Web Portal</a>.</blockquote>
 
@@ -836,8 +839,8 @@ li { margin: 2px 0; }
 
 <table>
 <tr><th>Setting</th><th>Description</th></tr>
-<tr><td><strong>Communication &mdash; Mode</strong></td><td>WiFi (UDP), CAN bus, or Ethernet (UDP over a wired W5500 board). WiFi/Ethernet and CAN must match the tab enabled on the app's <a href="#13-comm">Comm</a> page &mdash; the app treats WiFi and Ethernet identically.</td></tr>
-<tr><td><strong>Communication &mdash; Ethernet subnet</strong></td><td>First three octets of the wired network (default <code>192.168.1</code>). The module takes IP <code>subnet.(50 + module ID)</code>; give the PC's wired adapter a static IP on the same subnet (e.g. <code>192.168.1.10</code>). In Ethernet mode the portal shows whether the W5500 board and cable link are detected.</td></tr>
+<tr><td><strong>Communication &mdash; Mode</strong></td><td>WiFi (UDP), CAN bus, or Ethernet (UDP over a wired ETH WIZ Click board). WiFi/Ethernet and CAN must match the tab enabled on the app's <a href="#13-comm">Comm</a> page &mdash; the app treats WiFi and Ethernet identically.</td></tr>
+<tr><td><strong>Communication &mdash; Ethernet subnet</strong></td><td>First three octets of the wired network (default <code>192.168.1</code>). The module takes IP <code>subnet.(50 + module ID)</code>; give the PC's wired adapter a static IP on the same subnet (e.g. <code>192.168.1.10</code>). In Ethernet mode the portal shows whether the Ethernet board and cable link are detected.</td></tr>
 <tr><td><strong>Optical Sensor &mdash; Signals</strong></td><td><strong>Main only</strong> (default): only the main signal wire is used. Short glitches are still filtered; only the comparison with the comp wire is off. <strong>Main + Comp</strong>: both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. Use only if the comp wire is connected. Without it nothing is recorded.</td></tr>
 <tr><td><strong>Optical Sensor &mdash; Polarity</strong></td><td><strong>PNP</strong> (default &mdash; output HIGH with beam clear, the common choice for this kind of sensor) or <strong>NPN</strong> (inverted logic). Select NPN if flow reads high with no grain and low with grain.</td></tr>
 </table>
