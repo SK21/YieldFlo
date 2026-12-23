@@ -28,9 +28,9 @@ bool StartADS()
 	ADSconversionReady = false;
 	ADSstate = 0;
 
-	// Hi_thresh MSB=1 and Lo_thresh MSB=0 put ALERT/RDY into conversion-ready mode
-	if (!WriteADS(0x02, 0x80, 0x00)) return false;
-	if (!WriteADS(0x03, 0x00, 0x00)) return false;
+	// Lo_thresh (0x02) MSB=0 and Hi_thresh (0x03) MSB=1 put ALERT/RDY into conversion-ready mode
+	if (!WriteADS(0x02, 0x00, 0x00)) return false;
+	if (!WriteADS(0x03, 0x80, 0x00)) return false;
 
 	// OS=1, MUX=000 (AIN0-AIN1 diff), PGA=001, MODE=1 / DR=001 (16 SPS), COMP_QUE=00
 	return WriteADS(0x01, 0b10000011, 0b00100000);
