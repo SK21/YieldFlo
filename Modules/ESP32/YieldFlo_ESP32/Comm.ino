@@ -210,6 +210,7 @@ void SendUdp()
 {
 	SendUdpPK1();
 	SendUdpPK2();
+	SendUdpPK3();
 }
 
 // Send one packet on the configured UDP transport (WiFi or W5500 ethernet)
@@ -302,6 +303,48 @@ void SendUdpPK2()
 
 		UdpSend(pkt, 10);
 	}
+}
+
+// ── Third packet: module identity (1 Hz, WiFi and Ethernet only) ─────────
+// UDP  — 13 bytes, PGN 40003
+//   [0-1]   PGN 40003 LE  (0x43 0x9C)
+//   [2-3]   'Y' 'F'
+//   [4]     format version, 1
+//   [5]     module ID
+//   [6-7]   InoID uint16 LE  (firmware date, DDMMY)
+//   [8]     reset reason  (see ResetReasonCode)
+//   [9]     bits 0-1 comm mode, bit 2 Main + Comp, bit 3 NPN, bit 4 ADS found
+//   [10-11] running time uint16 LE, seconds, stops at 65535
+//   [12]    CRC8
+void SendUdpPK3()
+{
+	if (millis() - SendLastPK3 < SendTimePK3) return;
+	SendLastPK3 = millis();
+
+	uint32_t secs = millis() / 1000;
+	if (secs > 65535) secs = 65535;
+
+	byte mode = MDL.CommMode & 0x03;
+	if (MDL.UseCompSignal) mode |= 0x04;
+	if (MDL.InvertSensor) mode |= 0x08;
+	if (ADSfound) mode |= 0x10;
+
+	byte pkt[13];
+	pkt[0] = 0x43;		// PGN 40003 low byte
+	pkt[1] = 0x9C;		// PGN 40003 high byte
+	pkt[2] = 'Y';
+	pkt[3] = 'F';
+	pkt[4] = 1;
+	pkt[5] = MDL.ID;
+	pkt[6] = (byte)((uint16_t)InoID & 0xFF);
+	pkt[7] = (byte)((uint16_t)InoID >> 8);
+	pkt[8] = ResetReasonCode;
+	pkt[9] = mode;
+	pkt[10] = (byte)(secs & 0xFF);
+	pkt[11] = (byte)(secs >> 8);
+	pkt[12] = CRC(pkt, 12, 0);
+
+	UdpSend(pkt, 13);
 }
 
 

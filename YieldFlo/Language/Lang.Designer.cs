@@ -297,6 +297,7 @@ namespace YieldFlo.Language
         internal static string lgStatusComplete         => Get("lgStatusComplete");
         internal static string lgActiveJob              => Get("lgActiveJob");
         internal static string lgAdapterColon           => Get("lgAdapterColon");
+        internal static string lgFirmwareColon          => Get("lgFirmwareColon");
         internal static string lgConnected              => Get("lgConnected");
         internal static string lgNotConnected           => Get("lgNotConnected");
         internal static string lgCommChangedRestart     => Get("lgCommChangedRestart");

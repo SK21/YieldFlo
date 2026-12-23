@@ -159,6 +159,11 @@ namespace YieldFlo.Communication
                     case 40002:
                         ParseTempPacket(data);
                         break;
+
+                    // ── YieldFlo identity packet (PGN 40003, 1 Hz) ────────────
+                    case 40003:
+                        ParseIdentityPacket(data);
+                        break;
                 }
             }
             catch (Exception ex)
@@ -271,6 +276,61 @@ namespace YieldFlo.Communication
         // Last seen (length, flags) of PGN 40002, so the diagnostic above logs on
         // change rather than every packet. -1 = nothing seen yet.
         private int _lastTempShape = -1;
+
+        private void ParseIdentityPacket(byte[] data)
+        {
+            // Identity packet (13 bytes):
+            // [0-1]   PGN 40003 little-endian
+            // [2-3]   'Y' 'F'
+            // [4]     format version, 1
+            // [5]     module ID
+            // [6-7]   InoID uint16 LE  (firmware date, DDMMY)
+            // [8]     reset reason
+            // [9]     bits 0-1 comm mode, bit 2 Main + Comp, bit 3 NPN, bit 4 ADS found
+            // [10-11] running time uint16 LE, seconds, stops at 65535
+            // [last]  CRC8
+            if (data.Length < 13) return;
+            if (data[2] != 'Y' || data[3] != 'F' || data[4] < 1) return;
+            if (!Core.Tls.GoodCRC(data)) return;
+
+            string firmware = FirmwareName(BitConverter.ToUInt16(data, 6));
+            byte mode = data[9];
+            int running = BitConverter.ToUInt16(data, 10);
+
+            Core.ModuleFirmware = firmware;
+            Core.LastModuleIdentity = DateTime.UtcNow;
+
+            // Logged when first seen, when anything changes, and when the running time
+            // drops: that is a restart, even one for the same reason as the last. In
+            // Errors.log because Activity.log is cleared at every start.
+            string identity = BitConverter.ToString(data, 5, 5);
+            if (identity != _lastIdentity || running < _lastRunning)
+            {
+                string[] comm = { "WiFi", "CAN", "Ethernet", "comm mode 3" };
+                string[] reset = { "unknown", "power-on", "reset pin", "software", "watchdog", "brownout", "crash", "other" };
+                Props.WriteErrorLog(
+                    $"Module {data[5]}: firmware {firmware}, {comm[mode & 0x03]}, " +
+                    ((mode & 0x04) != 0 ? "Main + Comp, " : "Main only, ") +
+                    ((mode & 0x08) != 0 ? "NPN, " : "PNP, ") +
+                    ((mode & 0x10) != 0 ? "ADS found, " : "ADS not found, ") +
+                    $"last reset: {(data[8] < reset.Length ? reset[data[8]] : "code " + data[8])}, running {running} s");
+            }
+            _lastIdentity = identity;
+            _lastRunning = running;
+        }
+
+        private string _lastIdentity = "";
+        private int _lastRunning;
+
+        // InoID is the build date as DDMMY: 23126 = 2026-12-23
+        private static string FirmwareName(int inoID)
+        {
+            int year = inoID % 10 + 2020;
+            int month = inoID / 10 % 100;
+            int day = inoID / 1000;
+            if (month < 1 || month > 12 || day < 1 || day > 31) return inoID.ToString();
+            return $"v{year}.{month:00}.{day:00}";
+        }
 
         // ── Socket callbacks ──────────────────────────────────────────────────
         private void HandleSend(IAsyncResult asyncResult)

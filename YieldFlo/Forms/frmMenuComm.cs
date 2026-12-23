@@ -202,6 +202,9 @@ namespace YieldFlo.Forms
             ShowModule(lblModuleIP, !canRunning, modOk, _moduleIP != "" ? "  " + _moduleIP : "");
             ShowModule(lblCanModule, canRunning, modOk, "");
 
+            bool known = modOk && !canRunning && (DateTime.UtcNow - Core.LastModuleIdentity).TotalSeconds < 5;
+            lblFirmware.Text = Lang.lgFirmwareColon + " " + (known ? Core.ModuleFirmware : "--");
+
             if (_bandTicks-- <= 0)
             {
                 _bandTicks = 10;    // 5 s

@@ -83,6 +83,10 @@ packet format is identical):
 - Temperature packet, 1 Hz: 10 bytes — PGN 40002 LE, flags, temp_raw int16 LE
   (raw ADS1115 AIN2), paddle_hz uint8 (paddles/s), min_cycle_ms uint8,
   gate_rejects uint8, median_cycle_ms uint8, CRC8
+- Identity packet, 1 Hz: 13 bytes — PGN 40003 LE, `YF`, format version (1),
+  module ID, InoID uint16 LE, reset reason, mode flags (bits 0-1 comm mode,
+  bit 2 Main + Comp, bit 3 NPN, bit 4 ADS found), running time uint16 LE
+  (seconds, stops at 65535), CRC8. Not sent on CAN.
 
 **CAN bus** — 250 kbps, extended IDs, DLC 8:
 

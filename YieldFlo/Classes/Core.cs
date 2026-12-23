@@ -67,6 +67,9 @@ namespace YieldFlo.Classes
 
         public static bool   ModuleConnected  { get; set; }
         public static DateTime LastModuleReceive { get; set; }
+        // From the module's identity packet (UDP PGN 40003); older firmware and CAN don't send it
+        public static string ModuleFirmware { get; set; } = "";
+        public static DateTime LastModuleIdentity { get; set; }
         public static bool   LastDataWriteOk  { get; set; } = true;
 
         // Active session configuration

@@ -354,6 +354,7 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <data name="lgActiveJob" xml:space="preserve"><value>Active Job</value></data>
   <!-- Settings -->
   <data name="lgAdapterColon" xml:space="preserve"><value>Adapter:</value></data>
+  <data name="lgFirmwareColon" xml:space="preserve"><value>Firmware:</value></data>
   <data name="lgConnected" xml:space="preserve"><value>Connected</value></data>
   <data name="lgNotConnected" xml:space="preserve"><value>Not Connected</value></data>
   <data name="lgCommChangedRestart" xml:space="preserve"><value>Comm settings changed. Restart now to apply?</value></data>

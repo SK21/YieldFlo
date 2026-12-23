@@ -26,6 +26,7 @@ namespace YieldFlo.Forms
             this.lblModuleIP = new System.Windows.Forms.LinkLabel();
             this.lblWifiInfo = new System.Windows.Forms.Label();
             this.btnWifiSetup = new System.Windows.Forms.Button();
+            this.lblFirmware = new System.Windows.Forms.Label();
             this.lblHotspot = new System.Windows.Forms.Label();
             this.btnHotspotOn = new System.Windows.Forms.Button();
             this.btnHotspotOff = new System.Windows.Forms.Button();
@@ -101,6 +102,7 @@ namespace YieldFlo.Forms
             this.tabWifi.Controls.Add(this.lblModuleIP);
             this.tabWifi.Controls.Add(this.lblWifiInfo);
             this.tabWifi.Controls.Add(this.btnWifiSetup);
+            this.tabWifi.Controls.Add(this.lblFirmware);
             this.tabWifi.Controls.Add(this.lblHotspot);
             this.tabWifi.Controls.Add(this.btnHotspotOn);
             this.tabWifi.Controls.Add(this.btnHotspotOff);
@@ -164,6 +166,17 @@ namespace YieldFlo.Forms
             this.btnWifiSetup.Text = "Set Up Module WiFi";
             this.btnWifiSetup.UseVisualStyleBackColor = false;
             this.btnWifiSetup.Click += new System.EventHandler(this.btnWifiSetup_Click);
+            //
+            // lblFirmware
+            //
+            this.lblFirmware.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F);
+            this.lblFirmware.ForeColor = System.Drawing.Color.Silver;
+            this.lblFirmware.Location = new System.Drawing.Point(352, 114);
+            this.lblFirmware.Name = "lblFirmware";
+            this.lblFirmware.Size = new System.Drawing.Size(184, 44);
+            this.lblFirmware.TabIndex = 8;
+            this.lblFirmware.Text = Lang.lgFirmwareColon + " --";
+            this.lblFirmware.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             //
             // lblHotspot
             //
@@ -390,6 +403,7 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.LinkLabel lblModuleIP;
         private System.Windows.Forms.Label    lblWifiInfo;
         private System.Windows.Forms.Button   btnWifiSetup;
+        private System.Windows.Forms.Label    lblFirmware;
         private System.Windows.Forms.Label    lblHotspot;
         private System.Windows.Forms.Button   btnHotspotOn;
         private System.Windows.Forms.Button   btnHotspotOff;

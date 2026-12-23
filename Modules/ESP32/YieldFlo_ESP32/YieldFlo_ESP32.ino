@@ -245,10 +245,9 @@ const uint16_t SendTimePK1 = 200;  // ms = 5 Hz  (main data packet)
 uint32_t       SendLastPK1 = SendTimePK1;
 const uint16_t SendTimePK2 = 1000; // ms = 1 Hz  (temperature packet)
 uint32_t       SendLastPK2 = SendTimePK2;
-// Identity/health packet. Nothing in it changes fast except uptime, so it is
-// sent slowly — it exists so a field log can answer "which firmware, what
-// configuration, did it restart", not to be plotted.
-const uint16_t SendTimePK3 = 5000; // ms = 0.2 Hz (identity/health packet)
+// Identity packet: which firmware, how it's set, and why and when it last
+// restarted. The app logs it only when something changes.
+const uint16_t SendTimePK3 = 1000; // ms = 1 Hz  (identity packet)
 uint32_t       SendLastPK3 = SendTimePK3;
 
 // Why the module last restarted, normalised to the same codes on both
