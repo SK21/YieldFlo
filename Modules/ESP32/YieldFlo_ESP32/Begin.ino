@@ -71,6 +71,7 @@ void DoSetup()
 	// I2C
 	Wire.begin();			// I2C on pins SCL 22, SDA 21
 	Wire.setClock(400000);	//Increase I2C data rate to 400kHz
+	Wire.setTimeOut(25);	// ms — a stuck bus must not hold up the yield data
 
 	// ADS1115
 	if (MDL.ADS1115Enabled)
@@ -93,31 +94,11 @@ void DoSetup()
 			Serial.println("ADS1115 found.");
 			Serial.println("");
 
-			// Configure ALERT/RDY pin for conversion-ready mode:
-			// Set Hi_thresh MSB=1 and Lo_thresh MSB=0 — this puts ALERT/RDY
-			// into conversion-ready mode regardless of comparator settings.
-			Wire.beginTransmission(ADS1115_Address);
-			Wire.write(0x02);		// Hi_thresh register
-			Wire.write(0x80);		// 0x8000 MSB
-			Wire.write(0x00);
-			Wire.endTransmission();
-
-			Wire.beginTransmission(ADS1115_Address);
-			Wire.write(0x03);		// Lo_thresh register
-			Wire.write(0x00);		// 0x0000
-			Wire.write(0x00);
-			Wire.endTransmission();
-
 			// Attach interrupt — ALERT/RDY is open-drain active-low
 			pinMode(MDL.AlertPin, INPUT_PULLUP);
 			attachInterrupt(digitalPinToInterrupt(MDL.AlertPin), onADSReady, FALLING);
 
-			// Start first conversion — moisture (AIN0-AIN1 differential, PGA=±4.096V, 16 SPS)
-			Wire.beginTransmission(ADS1115_Address);
-			Wire.write(0x01);		// Config register
-			Wire.write(0b10000011);	// OS=1, MUX=000 (AIN0-AIN1 diff), PGA=001 (4.096V), MODE=1
-			Wire.write(0b00100000);	// DR=001 (16 SPS), COMP_QUE=00
-			Wire.endTransmission();
+			StartADS();		// first conversion
 		}
 		else
 		{
@@ -271,6 +252,62 @@ void SaveData()
 	ESP.restart();
 }
 
+// Settings layout of versions 4 (firmware 1.0.0) and 5. Version 4 is the same
+// without the last field. Never change this — it describes what is already
+// stored in modules in the field.
+struct OldModuleConfig
+{
+	uint8_t ID;
+	char APname[15];
+	char APpassword[15];
+	bool WifiModeUseStation;
+	char SSID[15];
+	char Password[15];
+	bool ADS1115Enabled;
+	uint8_t RPMpin;
+	uint8_t CompPin;
+	uint8_t MainPin;
+	bool UseCompSignal;
+	bool InvertSensor;
+	uint8_t AlertPin;
+	uint8_t AnalogPin;
+	uint8_t CommMode;
+	uint8_t CanTxPin;
+	uint8_t CanRxPin;
+	uint8_t EthIP0;
+	uint8_t EthIP1;
+	uint8_t EthIP2;
+	uint8_t StaChannelCache;	// version 5 only
+};
+
+void ImportOldSettings(int16_t Version)
+{
+	OldModuleConfig Old;
+	EEPROM.get(10, Old);
+
+	MDL.ID = Old.ID;
+	strlcpy(MDL.APname, Old.APname, sizeof(Old.APname));
+	strlcpy(MDL.APpassword, Old.APpassword, sizeof(Old.APpassword));
+	MDL.WifiModeUseStation = Old.WifiModeUseStation;
+	strlcpy(MDL.SSID, Old.SSID, sizeof(Old.SSID));
+	strlcpy(MDL.Password, Old.Password, sizeof(Old.Password));
+	MDL.ADS1115Enabled = Old.ADS1115Enabled;
+	MDL.RPMpin = Old.RPMpin;
+	MDL.CompPin = Old.CompPin;
+	MDL.MainPin = Old.MainPin;
+	MDL.UseCompSignal = Old.UseCompSignal;
+	MDL.InvertSensor = Old.InvertSensor;
+	MDL.AlertPin = Old.AlertPin;
+	MDL.AnalogPin = Old.AnalogPin;
+	MDL.CommMode = Old.CommMode;
+	MDL.CanTxPin = Old.CanTxPin;
+	MDL.CanRxPin = Old.CanRxPin;
+	MDL.EthIP0 = Old.EthIP0;
+	MDL.EthIP1 = Old.EthIP1;
+	MDL.EthIP2 = Old.EthIP2;
+	MDL.StaChannelCache = (Version == 5) ? Old.StaChannelCache : 0;
+}
+
 void LoadData()
 {
 	bool IsValid = false;
@@ -281,6 +318,13 @@ void LoadData()
 		Serial.println("Loading stored settings.");
 		EEPROM.get(10, MDL);
 		IsValid = ValidData();
+	}
+	else if (StoredStructVersion == 4 || StoredStructVersion == 5)
+	{
+		Serial.println("Importing settings from older firmware.");
+		ImportOldSettings(StoredStructVersion);
+		IsValid = ValidData();
+		if (IsValid) SaveData();	// store in the current layout, then restart
 	}
 
 	if (!IsValid)

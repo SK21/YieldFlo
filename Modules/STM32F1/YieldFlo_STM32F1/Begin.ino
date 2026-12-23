@@ -64,31 +64,11 @@ void DoSetup()
 			Serial.println("ADS1115 found.");
 			Serial.println("");
 
-			// Configure ALERT/RDY pin for conversion-ready mode:
-			// Set Hi_thresh MSB=1 and Lo_thresh MSB=0 — this puts ALERT/RDY
-			// into conversion-ready mode regardless of comparator settings.
-			Wire.beginTransmission(ADS1115_Address);
-			Wire.write(0x02);		// Hi_thresh register
-			Wire.write(0x80);		// 0x8000 MSB
-			Wire.write(0x00);
-			Wire.endTransmission();
-
-			Wire.beginTransmission(ADS1115_Address);
-			Wire.write(0x03);		// Lo_thresh register
-			Wire.write(0x00);		// 0x0000
-			Wire.write(0x00);
-			Wire.endTransmission();
-
 			// Attach interrupt — ALERT/RDY is open-drain active-low
 			pinMode(AlertPin, INPUT_PULLUP);
 			attachInterrupt(digitalPinToInterrupt(AlertPin), onADSReady, FALLING);
 
-			// Start first conversion — moisture (AIN0-AIN1 differential, PGA=±4.096V, 16 SPS)
-			Wire.beginTransmission(ADS1115_Address);
-			Wire.write(0x01);		// Config register
-			Wire.write(0b10000011);	// OS=1, MUX=000 (AIN0-AIN1 diff), PGA=001 (4.096V), MODE=1
-			Wire.write(0b00100000);	// DR=001 (16 SPS), COMP_QUE=00
-			Wire.endTransmission();
+			StartADS();		// first conversion
 		}
 		else
 		{

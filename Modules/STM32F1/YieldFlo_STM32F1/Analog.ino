@@ -1,19 +1,39 @@
 
-// Writes the ADS1115 config register to start a conversion on the given
-// channel. Retries a transient I2C NACK before giving up — a lost write must
-// not be assumed to have succeeded, or the local ADSstate desyncs from the
-// ADC's actual channel and moisture/temperature silently swap.
-static bool WriteADSConfig(byte hi, byte lo)
+// Writes an ADS1115 register. Retries a transient I2C NACK before giving up —
+// a lost write must not be assumed to have succeeded, or the local ADSstate
+// desyncs from the ADC's actual channel and moisture/temperature silently swap.
+static bool WriteADS(byte reg, byte hi, byte lo)
 {
 	for (uint8_t attempt = 0; attempt < 3; attempt++)
 	{
 		Wire.beginTransmission(ADS1115_Address);
-		Wire.write(0x01);
+		Wire.write(reg);
 		Wire.write(hi);
 		Wire.write(lo);
 		if (Wire.endTransmission() == 0) return true;
 	}
 	return false;
+}
+
+static uint8_t ADSstate = 0;		// 0 = moisture result pending, 1 = temp result pending
+static uint32_t LastADSStartMs = 0;
+
+// Sets up the ADS1115 and starts a moisture conversion. Used at boot, and again
+// by ReadAnalog() when readings stop. The thresholds are rewritten every time
+// because an ADS1115 that lost power has forgotten them, and without them
+// ALERT/RDY never signals. Stops at the first failed write.
+bool StartADS()
+{
+	LastADSStartMs = millis();
+	ADSconversionReady = false;
+	ADSstate = 0;
+
+	// Hi_thresh MSB=1 and Lo_thresh MSB=0 put ALERT/RDY into conversion-ready mode
+	if (!WriteADS(0x02, 0x80, 0x00)) return false;
+	if (!WriteADS(0x03, 0x00, 0x00)) return false;
+
+	// OS=1, MUX=000 (AIN0-AIN1 diff), PGA=001, MODE=1 / DR=001 (16 SPS), COMP_QUE=00
+	return WriteADS(0x01, 0b10000011, 0b00100000);
 }
 
 void ReadAnalog()
@@ -34,10 +54,12 @@ void ReadAnalog()
 	// Conversion-ready interrupt (AlertPin) sets ADSconversionReady.
 	// ADSstate tracks which channel result is pending.
 
-	static uint8_t ADSstate = 0;	// 0 = moisture result pending, 1 = temp result pending
-
 	if (ADSfound)
 	{
+		// Each conversion is started by reading the one before, so one missed
+		// read or interrupt stops them all. Start again after 1 s without any.
+		if (millis() - LastADSReadMs > 1000 && millis() - LastADSStartMs > 1000) StartADS();
+
 		if (ADSconversionReady)
 		{
 			ADSconversionReady = false;
@@ -66,7 +88,7 @@ void ReadAnalog()
 					// our state here would label its next (moisture) result
 					// as temperature.
 					// OS=1, MUX=110 (AIN2 vs GND), PGA=001, MODE=1 / DR=001 (16 SPS), COMP_QUE=00
-					if (WriteADSConfig(0b11100011, 0b00100000))	ADSstate = 1;
+					if (WriteADS(0x01, 0b11100011, 0b00100000))	ADSstate = 1;
 				}
 				else
 				{
@@ -77,7 +99,7 @@ void ReadAnalog()
 					// Only advance ADSstate if the switch actually took (see
 					// note above).
 					// OS=1, MUX=000 (AIN0-AIN1 diff), PGA=001, MODE=1 / DR=001 (16 SPS), COMP_QUE=00
-					if (WriteADSConfig(0b10000011, 0b00100000))	ADSstate = 0;
+					if (WriteADS(0x01, 0b10000011, 0b00100000))	ADSstate = 0;
 				}
 			}
 		}
