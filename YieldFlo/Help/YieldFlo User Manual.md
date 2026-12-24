@@ -643,6 +643,8 @@ The first time, the app may ask:
 3. Without the tablet hotspot, enter the password of the WiFi network the PC is on. With the hotspot, nothing needs typing.
 4. Press **Set Up Module** and confirm.
 
+If the module is on CAN or Ethernet, setup changes it to WiFi. This needs module firmware v2026.12.23 or later. In the app, enable **WiFi / Ethernet** and press **Save** first.
+
 Setup takes about a minute. The PC's WiFi leaves its network during that time, so do it when not harvesting — it cannot run while a job is recording. It is finished when the module's data arrives; if it fails, the message says why.
 
 ### PC WiFi on 5 GHz

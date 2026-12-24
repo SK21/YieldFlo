@@ -874,6 +874,7 @@ namespace YieldFlo.Classes
             body.Append("prop1=").Append(Uri.EscapeDataString(req.HomeSsid));
             body.Append("&prop2=").Append(Uri.EscapeDataString(req.HomeKey));
             body.Append("&connect=1");
+            body.Append("&commmode=wifi");      // off CAN or Ethernet; 1.0.0 firmware ignores it
             if (channel >= 1 && channel <= 13)
             {
                 // Primes StaChannelCache so the module's first join after the reboot is a

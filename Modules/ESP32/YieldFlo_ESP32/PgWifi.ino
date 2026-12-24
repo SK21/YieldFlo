@@ -230,6 +230,7 @@ void HandleWifiSettings()
     String oldAPpw     = String(MDL.APpassword);
     bool   oldStation  = MDL.WifiModeUseStation;
     uint8_t oldChannel = MDL.StaChannelCache;
+    uint8_t oldCommMode = MDL.CommMode;
 
     String newSSID = server.arg("prop1");
     newSSID.trim();
@@ -239,6 +240,10 @@ void HandleWifiSettings()
     newPassword.toCharArray(MDL.Password, sizeof(MDL.Password));
 
     MDL.WifiModeUseStation = server.hasArg("connect");
+
+    // Only the app's WiFi setup sends this. The page's own form has no such
+    // field, so saving from a browser never takes a module off CAN or Ethernet.
+    if (server.arg("commmode") == "wifi") MDL.CommMode = CommModeWifi;
 
     // AP / Hotspot password (prop3 — may be empty for open network)
     if (server.hasArg("prop3"))
@@ -273,7 +278,8 @@ void HandleWifiSettings()
         (String(MDL.SSID)       != oldSSID)     ||
         (String(MDL.Password)   != oldPassword) ||
         (String(MDL.APpassword) != oldAPpw)     ||
-        (MDL.StaChannelCache    != oldChannel);
+        (MDL.StaChannelCache    != oldChannel)  ||
+        (MDL.CommMode           != oldCommMode);
 
     if (changed)
     {

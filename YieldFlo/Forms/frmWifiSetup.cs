@@ -371,6 +371,8 @@ namespace YieldFlo.Forms
                 : "Send the details of " + _homeSsid + " to " + item.Ssid + "?" + Environment.NewLine + Environment.NewLine
                   + "This PC leaves " + _homeSsid + " for about a minute, so anything using that network — including "
                   + "GPS corrections — stops until it is back.";
+            question += Environment.NewLine + Environment.NewLine
+                  + "If the module is on CAN or Ethernet, it changes to WiFi.";
             if (!alreadyConfirmed && !frmMsgBox.Ask(this, question, DialogTitle)) return;
 
             if (!_hotspotMode)
