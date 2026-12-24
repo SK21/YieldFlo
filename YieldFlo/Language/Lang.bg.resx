@@ -339,4 +339,54 @@
   <data name="lgUnitKg" xml:space="preserve"><value>кг</value></data>
   <data name="lgUnitM" xml:space="preserve"><value>м</value></data>
 
+  <!-- 1.1.0: calibration run / whole-field calibration, sensor status, new crops -->
+  <data name="lgCalculate" xml:space="preserve"><value>Изчисли</value></data>
+  <data name="lgNoSensor" xml:space="preserve"><value>НЯМА СЕНЗОР</value></data>
+  <data name="lgNoComp" xml:space="preserve"><value>НЯМА КОМПЛ.</value></data>
+  <data name="lgBaselineHigh" xml:space="preserve"><value>Базовото ниво изглежда високо</value></data>
+  <data name="lgBaselineHighPrompt" xml:space="preserve"><value>Базово ниво {0:0.###} е високо за празен елеватор. Да се запази ли въпреки това?</value></data>
+  <data name="lgSensorFault" xml:space="preserve"><value>Грешка в сензора – записът е спрян. Проверете сензора.</value></data>
+  <data name="lgCompFault" xml:space="preserve"><value>Няма комплементарен сигнал – записът е спрян. Задайте модула на 'Main only'.</value></data>
+  <data name="lgSensorRestored" xml:space="preserve"><value>Сензорът е наред – записът продължава.</value></data>
+  <data name="lgBaselineSaved" xml:space="preserve"><value>Базово ниво, последно запазено:</value></data>
+  <data name="lgCalRunAt" xml:space="preserve"><value>в {0}</value></data>
+  <data name="lgCalRunSince" xml:space="preserve"><value>от {0}</value></data>
+  <data name="lgCalRunInterrupted" xml:space="preserve"><value>(прекъснат)</value></data>
+  <data name="lgCalRunDiscard" xml:space="preserve"><value>Отхвърли цикъла</value></data>
+  <data name="lgCalRunDiscardPrompt" xml:space="preserve"><value>Завършен цикъл чака въвеждане на теглото:
+
+{0}
+извършен {1}
+
+Нов цикъл ще го отхвърли. Продължаване?</value></data>
+  <data name="lgCalRunWrongCrop" xml:space="preserve"><value>Този цикъл е направен при друга култура или профил. Превключете обратно, за да го приложите.</value></data>
+  <data name="lgCalRunInterruptedTitle" xml:space="preserve"><value>Прекъснат цикъл</value></data>
+  <data name="lgCalRunInterruptedPrompt" xml:space="preserve"><value>Този цикъл още течеше, когато YieldFlo беше затворен. Зърното, ожънато след показаното време, липсва от сумата, затова новият коефициент може да излезе завишен.
+
+Да се приложи ли въпреки това?</value></data>
+  <data name="lgTabCalRun" xml:space="preserve"><value>Калибровъчен цикъл</value></data>
+  <data name="lgTabFieldCal" xml:space="preserve"><value>Калибровка по цяло поле</value></data>
+  <data name="lgFieldWeightLabel" xml:space="preserve"><value>Общо ожънато:</value></data>
+  <data name="lgFieldJob" xml:space="preserve"><value>Задача: {0}     Култура: {1}</value></data>
+  <data name="lgFieldCropMismatch" xml:space="preserve"><value>културата е сменена след началото на задачата</value></data>
+  <data name="lgFieldNoJob" xml:space="preserve"><value>Няма активна задача — стартирайте задача, за да калибрирате по нейната сума.</value></data>
+  <data name="lgFieldRecordedImperial" xml:space="preserve"><value>Записано: {0:F1} bu на {1:F1} ac  =  {2:F1} bu/ac</value></data>
+  <data name="lgFieldRecordedMetric" xml:space="preserve"><value>Записано: {0:F2} т на {1:F1} ха  =  {2:F2} т/ха</value></data>
+  <data name="lgFieldImplied" xml:space="preserve"><value>Въведено тегло  =  {0:F1} {1}</value></data>
+  <data name="lgFieldNoData" xml:space="preserve"><value>Тази задача още не е записала зърно.</value></data>
+  <data name="lgFieldWrongCrop" xml:space="preserve"><value>Активната задача е стартирана при друга култура или профил.</value></data>
+  <data name="lgFieldRecalcTitle" xml:space="preserve"><value>Преизчисли задачата</value></data>
+  <data name="lgFieldRecalcPrompt" xml:space="preserve"><value>Коефициентът на добива е запазен.
+
+Да се преизчислят ли записаните точки и сумата на задачата с новия коефициент, така че картата и сумата да съответстват на въведеното тегло?</value></data>
+  <data name="lgFieldRecalcDone" xml:space="preserve"><value>Преизчислени точки: {0}.</value></data>
+  <data name="lgBushelWeight" xml:space="preserve"><value>Тегло на бушел:</value></data>
+  <data name="lgCropFlax" xml:space="preserve"><value>Лен</value></data>
+  <data name="lgCropLentils" xml:space="preserve"><value>Леща</value></data>
+  <data name="lgCropOats" xml:space="preserve"><value>Овес</value></data>
+  <data name="lgCropPeas" xml:space="preserve"><value>Грах</value></data>
+  <data name="lgCropSorghum" xml:space="preserve"><value>Сорго</value></data>
+  <data name="lgCropSoybeans" xml:space="preserve"><value>Соя</value></data>
+  <data name="lgFirmwareColon" xml:space="preserve"><value>Фърмуер:</value></data>
+
 </root>
