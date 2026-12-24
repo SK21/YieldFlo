@@ -115,11 +115,9 @@ namespace YieldFlo.Communication.Can
             bool moistureOk = (flags & 0x04) != 0;
             bool compFault = (flags & 0x08) != 0;
 
-            Core.LastSensor1Valid = s1Ok;
             Core.LastCompFault = compFault;
             Core.WorkSwitchFitted = (flags & 0x10) != 0;
             Core.WorkSwitchOn = (flags & 0x20) != 0;
-            Core.LastSensor1  = s1Ok       ? ratio    / 1000.0              : 0;
             Core.LastMoisture = moisture * Core.ActiveMoistScale;
             Core.LastMoistureOk = moistureOk;
             Core.LastModuleRpm = rpm;
@@ -127,7 +125,7 @@ namespace YieldFlo.Communication.Can
             Core.ModuleConnected = true;
             Core.LastModuleReceive = DateTime.UtcNow;
 
-            Core.Yield?.PushSensorReading(Core.LastSensor1);
+            Core.SetSensor(s1Ok, ratio / 1000.0);
 
             // One diagnostic row per module packet — 5 Hz, independent of whether a
             // job is recording, so a fault between jobs still leaves evidence.

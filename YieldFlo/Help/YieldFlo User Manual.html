@@ -219,7 +219,7 @@ li { margin: 2px 0; }
 
 <h3>Sensor fault pause</h3>
 
-<p>Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. <code>NO SENSOR</code> flashes in the job field, and a red message appears if this interrupts a pass.</p>
+<p>Recording also stops if the yield sensor stops reading for more than 2 seconds — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. <code>NO SENSOR</code> flashes in the job field, and a red message appears if this interrupts a pass.</p>
 
 <p><code>NO COMP</code> means the module is set to Main + Comp but the comp wire has no signal. Set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal.</p>
 
@@ -723,6 +723,10 @@ li { margin: 2px 0; }
 
 <p>When enabled, YieldFlo automatically reloads the active job when the app starts. Useful if the PC is rebooted during a harvest day.</p>
 
+<h3>Sensor Warning</h3>
+
+<p>When on, a message appears if the yield sensor cuts out often. See <a href="#sensor-cuts-out-in-heavy-crop">Sensor cuts out in heavy crop</a>.</p>
+
 <h3>Saving settings</h3>
 
 <p>Press <strong>Save</strong> to store all settings and put them into effect immediately.</p>
@@ -979,7 +983,9 @@ li { margin: 2px 0; }
 
 <h3 id="sensor-cuts-out-in-heavy-crop">Sensor cuts out in heavy crop</h3>
 
-<p>The sensor needs a clear gap between paddles. If grain or dirt fills the gap, <strong>Elev Flow</strong> stays near 100%, the <strong>Paddles</strong> rate falls and recording keeps pausing.</p>
+<p>The sensor needs a clear gap between paddles. If grain or dirt fills the gap, <strong>Elev Flow</strong> stays near 100%, the <strong>Paddles</strong> rate falls and the sensor cuts out. Up to 2 seconds is filled in with the last good reading. Longer than that, recording pauses.</p>
+
+<p><strong>Sensor blocked often. Check lens and flow.</strong> appears after 5 cut-outs in 5 minutes, at most every 30 minutes. It can be turned off in <a href="#12-settings">Settings</a>.</p>
 
 <ul>
 <li>Clean both sensor lenses</li>

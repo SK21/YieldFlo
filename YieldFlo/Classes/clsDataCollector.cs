@@ -199,6 +199,38 @@ namespace YieldFlo.Classes
         private bool _sensorFault;
         private DateTime _hardZeroSince = DateTime.MaxValue;
 
+        // Dropouts while cutting, short ones included: this many in this time brings up
+        // the warning. On the 2026 logs that is every canola job that lost ground, and
+        // never wheat, barley or oats.
+        private const int CutOutWarnCount = 5;
+        private const double CutOutWindowMin = 5;
+        private const double CutOutRepeatMin = 30;
+        private readonly Queue<DateTime> _cutOuts = new Queue<DateTime>();
+        private DateTime _cutOutWarned = DateTime.MinValue;
+        private DateTime _cutOutShown = DateTime.MinValue;
+
+        /// <summary>The sensor has just stopped reading.</summary>
+        public void OnSensorCutOut()
+        {
+            if (ActiveJobId <= 0 || ManuallyPaused || !HarvestActive) return;
+            if (!Core.GPS.IsConnected || Core.GPS.Speed <= 1 || Core.LastCompFault) return;
+
+            DateTime now = DateTime.UtcNow;
+            _cutOuts.Enqueue(now);
+            while ((now - _cutOuts.Peek()).TotalMinutes > CutOutWindowMin) _cutOuts.Dequeue();
+
+            if (_cutOuts.Count < CutOutWarnCount) return;
+            if ((now - _cutOutWarned).TotalMinutes < CutOutRepeatMin) return;
+
+            _cutOutWarned = now;
+            Props.WriteActivityLog("Sensor blocked often: " + _cutOuts.Count + " dropouts in "
+                + CutOutWindowMin + " minutes");
+            if (!Properties.Settings.Default.SensorWarning) return;
+
+            _cutOutShown = now;
+            Props.ShowMessage(Lang.lgSensorBlocked, "", 10000, true);
+        }
+
         /// <summary>True while recording is held off because the sensor cannot be trusted.</summary>
         public bool SensorFault => _sensorFault;
 
@@ -486,7 +518,7 @@ namespace YieldFlo.Classes
                     //
                     // When the module has named the cause, say the cause: the generic
                     // message sends the operator to look at a sensor that is fine.
-                    if (wasRecording)
+                    if (wasRecording && (DateTime.UtcNow - _cutOutShown).TotalSeconds > 10)
                         Props.ShowMessage(Core.LastCompFault ? Lang.lgCompFault : Lang.lgSensorFault,
                                           "", 4000, true);
 
@@ -735,6 +767,8 @@ namespace YieldFlo.Classes
         /// </summary>
         private bool SensorUsable(bool harvestActive)
         {
+            if (Core.ModuleConnected && Core.SensorHeld) return true;
+
             if (!Core.ModuleConnected || !Core.LastSensor1Valid)
             {
                 _hardZeroSince = DateTime.MaxValue;
@@ -885,7 +919,7 @@ namespace YieldFlo.Classes
                 YieldRate = yieldRate,
                 Moisture = moisture,
                 AcresAccumulated = TotalAcres,
-                Sensor1Raw = Core.LastSensor1,
+                Sensor1Raw = Core.FlowReading,   // what the yield came from, for Recalculate
                 Sensor2Raw = Core.LastNoiseCount,
                 ModuleRpm = Core.LastModuleRpm,
                 PaddleHz = Core.LastPaddleHz,

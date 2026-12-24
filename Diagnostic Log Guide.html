@@ -145,7 +145,7 @@ All clean and the yield is still wrong?
 <tr><td><code>PipelineCount</code></td><td>app</td><td>Positions buffered waiting for their grain to reach the sensor</td></tr>
 <tr><td><code>Tail</code></td><td>app</td><td>1 while grain leaving the machine after a pass end is still being counted</td></tr>
 <tr><td><code>S1Valid</code></td><td>5 Hz packet</td><td>1 = the module's sensor reading is good. 0 = the <code>Sensor1</code> value was not measured</td></tr>
-<tr><td><code>SensorFault</code></td><td>app</td><td>1 while recording is held off because the sensor can't be trusted</td></tr>
+<tr><td><code>SensorFault</code></td><td>app</td><td>1 while recording is held off because the sensor can't be trusted. Dropouts under 2 s show only in <code>S1Valid</code>: recording goes on with the last good reading</td></tr>
 <tr><td><code>NewFrac</code></td><td>app</td><td>Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of <code>YieldRate</code> by the processing delay</td></tr>
 <tr><td><code>WorkSwitch</code></td><td>5 Hz packet</td><td>1 = work switch on, 0 = off, empty = none fitted. With one fitted, recording needs <code>Sections</code> on too</td></tr>
 </table>

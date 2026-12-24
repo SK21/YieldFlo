@@ -120,7 +120,7 @@ Common to both builds:
 | `PipelineCount` | app | Positions buffered waiting for their grain to reach the sensor |
 | `Tail` | app | 1 while grain leaving the machine after a pass end is still being counted |
 | `S1Valid` | 5 Hz packet | 1 = the module's sensor reading is good. 0 = the `Sensor1` value was not measured |
-| `SensorFault` | app | 1 while recording is held off because the sensor can't be trusted |
+| `SensorFault` | app | 1 while recording is held off because the sensor can't be trusted. Dropouts under 2 s show only in `S1Valid`: recording goes on with the last good reading |
 | `NewFrac` | app | Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of `YieldRate` by the processing delay |
 | `WorkSwitch` | 5 Hz packet | 1 = work switch on, 0 = off, empty = none fitted. With one fitted, recording needs `Sections` on too |
 

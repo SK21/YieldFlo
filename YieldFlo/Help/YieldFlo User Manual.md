@@ -166,7 +166,7 @@ With a work switch fitted, the sections and the switch must both be on to record
 
 ### Sensor fault pause
 
-Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. `NO SENSOR` flashes in the job field, and a red message appears if this interrupts a pass.
+Recording also stops if the yield sensor stops reading for more than 2 seconds — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. `NO SENSOR` flashes in the job field, and a red message appears if this interrupts a pass.
 
 `NO COMP` means the module is set to Main + Comp but the comp wire has no signal. Set **Signals** to **Main only** in the module web portal.
 
@@ -624,6 +624,10 @@ Changing units takes effect immediately. Historical data is stored internally in
 
 When enabled, YieldFlo automatically reloads the active job when the app starts. Useful if the PC is rebooted during a harvest day.
 
+### Sensor Warning
+
+When on, a message appears if the yield sensor cuts out often. See [Sensor cuts out in heavy crop](#sensor-cuts-out-in-heavy-crop).
+
 ### Saving settings
 
 Press **Save** to store all settings and put them into effect immediately.
@@ -853,7 +857,9 @@ The **Update Firmware** link at the bottom of the portal opens the over-the-air 
 
 ### Sensor cuts out in heavy crop
 
-The sensor needs a clear gap between paddles. If grain or dirt fills the gap, **Elev Flow** stays near 100%, the **Paddles** rate falls and recording keeps pausing.
+The sensor needs a clear gap between paddles. If grain or dirt fills the gap, **Elev Flow** stays near 100%, the **Paddles** rate falls and the sensor cuts out. Up to 2 seconds is filled in with the last good reading. Longer than that, recording pauses.
+
+**Sensor blocked often. Check lens and flow.** appears after 5 cut-outs in 5 minutes, at most every 30 minutes. It can be turned off in [Settings](#12-settings).
 
 - Clean both sensor lenses
 - Slow down and see if the paddle rate recovers

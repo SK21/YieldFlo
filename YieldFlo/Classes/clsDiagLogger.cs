@@ -72,7 +72,7 @@ namespace YieldFlo.Classes
     ///                 and a run of identical values means a steady overlap, not a stuck
     ///                 reading.
     ///   SensorFault - 1 while the collector is holding recording off because the reading
-    ///                 cannot be trusted (S1Valid 0, module silent, or Sensor1 pinned at
+    ///                 cannot be trusted (S1Valid 0 for 2 s, module silent, or Sensor1 pinned at
     ///                 hard zero with sections on). Its rising edge is where the map ribbon
     ///                 breaks and the pass is abandoned.
     ///

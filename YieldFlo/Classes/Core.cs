@@ -40,6 +40,40 @@ namespace YieldFlo.Classes
         // 13,000 real no-flow points with acres and a full map behind them. Anything
         // that stores or integrates LastSensor1 must check this first.
         public static bool   LastSensor1Valid { get; set; } = true;
+
+        // In heavy crop the sensor cuts out for a second or less at a time, and ending the
+        // pass for each one lost over half the ground in some 2026 canola. A short dropout
+        // is bridged with the last good reading. Anything that turns the reading into yield
+        // uses FlowReading; LastSensor1 stays what the module sent.
+        private const double SensorHoldSec = 2.0;
+        private static DateTime _lastGoodSensor = DateTime.MinValue;
+        public static double FlowReading      { get; private set; }
+
+        /// <summary>The sensor is out, but briefly enough to go on with the last reading.</summary>
+        public static bool SensorHeld => !LastSensor1Valid
+            && (DateTime.UtcNow - _lastGoodSensor).TotalSeconds < SensorHoldSec;
+
+        /// <summary>A sensor reading from the module, over UDP or CAN.</summary>
+        public static void SetSensor(bool ok, double reading)
+        {
+            bool cutOut = LastSensor1Valid && !ok;
+            LastSensor1Valid = ok;
+            LastSensor1 = ok ? reading : 0;
+
+            if (ok)
+            {
+                _lastGoodSensor = DateTime.UtcNow;
+                FlowReading = reading;
+            }
+            else if (!SensorHeld)
+            {
+                FlowReading = 0;
+            }
+
+            Yield?.PushSensorReading(FlowReading);
+            if (cutOut) Collector?.OnSensorCutOut();
+        }
+
         // The module reporting that its comp cross-check is discarding every edge:
         // Main + Comp is selected but Comp is not wired, so one edge of each paddle
         // fails the cross-check and the other is dropped as a duplicate, and nothing

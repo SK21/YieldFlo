@@ -231,7 +231,7 @@ namespace YieldFlo.Forms
             lblMoisture.Text = moisture > 0 ? moisture.ToString("F1") : "--.-";
 
             // Bar 1 — Elevator flow (raw obstruction ratio, 0–100%)
-            double flow = Math.Min(1.0, Math.Max(0, Core.LastSensor1));
+            double flow = Math.Min(1.0, Math.Max(0, Core.FlowReading));
             pnlSensor1Fill.Width = (int)(pnlSensor1.Width * flow);
             lblSensor1Value.Text = (flow * 100).ToString("F0") + "%";
 
@@ -297,7 +297,7 @@ namespace YieldFlo.Forms
                 && Core.Collector.HarvestActive;
 
             bool sensorBad = harvesting
-                && (!Core.LastSensor1Valid || Core.Collector.SensorFault);
+                && (Core.Collector.SensorFault || (!Core.LastSensor1Valid && !Core.SensorHeld));
 
             // The comp-wire fault is deliberately NOT behind `harvesting`. The
             // reason SensorOK needs that gate does not apply here: the module

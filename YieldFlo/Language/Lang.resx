@@ -410,5 +410,7 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <data name="lgGpsPortInUse" xml:space="preserve"><value>This port is used by the CAN adapter. Choose another.</value></data>
   <data name="lgPressStart" xml:space="preserve"><value>PRESS START</value></data>
   <data name="lgOtherField" xml:space="preserve"><value>This job is in another field. Continue?</value></data>
+  <data name="lgSensorBlocked" xml:space="preserve"><value>Sensor blocked often. Check lens and flow.</value></data>
+  <data name="lgSensorWarning" xml:space="preserve"><value>Sensor Warning</value></data>
 
 </root>

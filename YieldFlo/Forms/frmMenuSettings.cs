@@ -63,6 +63,7 @@ namespace YieldFlo.Forms
         {
             SetToggle(btnImperial, btnMetric, Properties.Settings.Default.Units == "Imperial");
             SetToggle(btnResumeOn, btnResumeOff, Properties.Settings.Default.ResumeJobOnStart);
+            SetToggle(btnWarnOn, btnWarnOff, Properties.Settings.Default.SensorWarning);
         }
 
         private void SetToggle(Button active, Button inactive, bool firstActive)
@@ -75,6 +76,8 @@ namespace YieldFlo.Forms
         private void btnMetric_Click(object sender, EventArgs e) => SetToggle(btnImperial, btnMetric, false);
         private void btnResumeOn_Click(object sender, EventArgs e) => SetToggle(btnResumeOn, btnResumeOff, true);
         private void btnResumeOff_Click(object sender, EventArgs e) => SetToggle(btnResumeOn, btnResumeOff, false);
+        private void btnWarnOn_Click(object sender, EventArgs e) => SetToggle(btnWarnOn, btnWarnOff, true);
+        private void btnWarnOff_Click(object sender, EventArgs e) => SetToggle(btnWarnOn, btnWarnOff, false);
 
         private void btnSaveSettings_Click(object sender, EventArgs e)
         {
@@ -82,6 +85,7 @@ namespace YieldFlo.Forms
             if (units != Properties.Settings.Default.Units) FormManager.CloseUnitPages();
             Properties.Settings.Default.Units = units;
             Properties.Settings.Default.ResumeJobOnStart = btnResumeOn.BackColor == ActiveColour;
+            Properties.Settings.Default.SensorWarning = btnWarnOn.BackColor == ActiveColour;
 
             Properties.Settings.Default.Save();
             Core.RaiseColorChanged();

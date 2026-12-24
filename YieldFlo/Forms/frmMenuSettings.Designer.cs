@@ -24,6 +24,9 @@ namespace YieldFlo.Forms
             this.lblResumeJob = new System.Windows.Forms.Label();
             this.btnResumeOn = new System.Windows.Forms.Button();
             this.btnResumeOff = new System.Windows.Forms.Button();
+            this.lblSensorWarning = new System.Windows.Forms.Label();
+            this.btnWarnOn = new System.Windows.Forms.Button();
+            this.btnWarnOff = new System.Windows.Forms.Button();
             this.btnSaveSettings = new System.Windows.Forms.Button();
             this.btnSettingsClose = new System.Windows.Forms.Button();
             this.pnlTitle.SuspendLayout();
@@ -61,12 +64,15 @@ namespace YieldFlo.Forms
             this.pnlContent.Controls.Add(this.lblResumeJob);
             this.pnlContent.Controls.Add(this.btnResumeOn);
             this.pnlContent.Controls.Add(this.btnResumeOff);
+            this.pnlContent.Controls.Add(this.lblSensorWarning);
+            this.pnlContent.Controls.Add(this.btnWarnOn);
+            this.pnlContent.Controls.Add(this.btnWarnOff);
             this.pnlContent.Controls.Add(this.btnSaveSettings);
             this.pnlContent.Controls.Add(this.btnSettingsClose);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Location = new System.Drawing.Point(2, 50);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(560, 246);
+            this.pnlContent.Size = new System.Drawing.Size(560, 336);
             this.pnlContent.TabIndex = 1;
             //
             // lblUnits
@@ -149,16 +155,56 @@ namespace YieldFlo.Forms
             this.btnResumeOff.UseVisualStyleBackColor = false;
             this.btnResumeOff.Click += new System.EventHandler(this.btnResumeOff_Click);
             //
+            // lblSensorWarning
+            //
+            this.lblSensorWarning.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.lblSensorWarning.ForeColor = System.Drawing.Color.Silver;
+            this.lblSensorWarning.Location = new System.Drawing.Point(8, 190);
+            this.lblSensorWarning.Name = "lblSensorWarning";
+            this.lblSensorWarning.Size = new System.Drawing.Size(400, 26);
+            this.lblSensorWarning.TabIndex = 6;
+            this.lblSensorWarning.Text = Lang.lgSensorWarning;
+            //
+            // btnWarnOn
+            //
+            this.btnWarnOn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
+            this.btnWarnOn.FlatAppearance.BorderSize = 0;
+            this.btnWarnOn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnWarnOn.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnWarnOn.ForeColor = System.Drawing.Color.White;
+            this.btnWarnOn.Location = new System.Drawing.Point(8, 220);
+            this.btnWarnOn.Name = "btnWarnOn";
+            this.btnWarnOn.Size = new System.Drawing.Size(267, 48);
+            this.btnWarnOn.TabIndex = 7;
+            this.btnWarnOn.Text = global::YieldFlo.Language.Lang.lgOn;
+            this.btnWarnOn.UseVisualStyleBackColor = false;
+            this.btnWarnOn.Click += new System.EventHandler(this.btnWarnOn_Click);
+            //
+            // btnWarnOff
+            //
+            this.btnWarnOff.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
+            this.btnWarnOff.FlatAppearance.BorderSize = 0;
+            this.btnWarnOff.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnWarnOff.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnWarnOff.ForeColor = System.Drawing.Color.White;
+            this.btnWarnOff.Location = new System.Drawing.Point(285, 220);
+            this.btnWarnOff.Name = "btnWarnOff";
+            this.btnWarnOff.Size = new System.Drawing.Size(267, 48);
+            this.btnWarnOff.TabIndex = 8;
+            this.btnWarnOff.Text = global::YieldFlo.Language.Lang.lgOff;
+            this.btnWarnOff.UseVisualStyleBackColor = false;
+            this.btnWarnOff.Click += new System.EventHandler(this.btnWarnOff_Click);
+            //
             // btnSaveSettings
             //
             this.btnSaveSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(0)))));
             this.btnSaveSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSaveSettings.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnSaveSettings.ForeColor = System.Drawing.Color.White;
-            this.btnSaveSettings.Location = new System.Drawing.Point(8, 190);
+            this.btnSaveSettings.Location = new System.Drawing.Point(8, 280);
             this.btnSaveSettings.Name = "btnSaveSettings";
             this.btnSaveSettings.Size = new System.Drawing.Size(130, 44);
-            this.btnSaveSettings.TabIndex = 6;
+            this.btnSaveSettings.TabIndex = 9;
             this.btnSaveSettings.Text = global::YieldFlo.Language.Lang.lgSave;
             this.btnSaveSettings.UseVisualStyleBackColor = false;
             this.btnSaveSettings.Click += new System.EventHandler(this.btnSaveSettings_Click);
@@ -169,10 +215,10 @@ namespace YieldFlo.Forms
             this.btnSettingsClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSettingsClose.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnSettingsClose.ForeColor = System.Drawing.Color.White;
-            this.btnSettingsClose.Location = new System.Drawing.Point(422, 190);
+            this.btnSettingsClose.Location = new System.Drawing.Point(422, 280);
             this.btnSettingsClose.Name = "btnSettingsClose";
             this.btnSettingsClose.Size = new System.Drawing.Size(130, 44);
-            this.btnSettingsClose.TabIndex = 7;
+            this.btnSettingsClose.TabIndex = 10;
             this.btnSettingsClose.Text = global::YieldFlo.Language.Lang.lgClose;
             this.btnSettingsClose.UseVisualStyleBackColor = false;
             this.btnSettingsClose.Click += new System.EventHandler(this.btnSettingsClose_Click);
@@ -180,7 +226,7 @@ namespace YieldFlo.Forms
             // frmMenuSettings
             //
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(564, 298);
+            this.ClientSize = new System.Drawing.Size(564, 388);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTitle);
             this.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
@@ -207,6 +253,9 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Label    lblResumeJob;
         private System.Windows.Forms.Button   btnResumeOn;
         private System.Windows.Forms.Button   btnResumeOff;
+        private System.Windows.Forms.Label    lblSensorWarning;
+        private System.Windows.Forms.Button   btnWarnOn;
+        private System.Windows.Forms.Button   btnWarnOff;
         private System.Windows.Forms.Button   btnSaveSettings;
         private System.Windows.Forms.Button   btnSettingsClose;
     }
