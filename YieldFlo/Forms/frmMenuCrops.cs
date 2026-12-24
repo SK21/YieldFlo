@@ -24,13 +24,19 @@ namespace YieldFlo.Forms
         private void frmMenuCrops_Load(object sender, EventArgs e)
         {
             ApplyTheme();
-            // Metric keeps "Test Wt … kg/hL", which is what the field genuinely is
-            // to a metric user and what their receipt quotes. Imperial says
-            // "Bushel Wt … lb/bu" instead, because there the value is the statutory
-            // per-crop constant (wheat 60) — labelling it "Test Wt" invited users to
-            // enter their measured ticket figure, which skews every bushel total.
-            lblTestWeight.Text     = Props.IsMetric ? Lang.lgTestWeight : Lang.lgBushelWeight;
-            lblTestWeightUnit.Text = Props.TestWeightUnit;   // "kg/hL" in metric, "lb/bu" imperial
+            // "Bushel Wt", not "Test Wt": it is the statutory per-crop constant (wheat 60).
+            // "Test Wt" invited users to enter their measured ticket figure, which skews
+            // every bushel total.
+            lblTestWeight.Text     = Lang.lgBushelWeight;
+            lblTestWeightUnit.Text = Props.TestWeightUnit;
+            // Metric doesn't need it: it cancels out. Changing it would change the tonnes of
+            // jobs already saved in bushels.
+            if (Props.IsMetric)
+            {
+                int up = lblMktMoisture.Top - lblTestWeight.Top;
+                foreach (Control c in new Control[] { lblTestWeight, numTestWeight, lblTestWeightUnit }) c.Visible = false;
+                foreach (Control c in new Control[] { lblMktMoisture, numMarketMoisture, lblMktMoistureUnit }) c.Top -= up;
+            }
             FormPositions.Restore(this);
             this.FormClosed += (s2, ev2) => FormPositions.Save(this);
             foreach (Control c in new Control[] { pnlTitle, lblTitle })
@@ -87,7 +93,8 @@ namespace YieldFlo.Forms
             _crops = Core.Database.Crops.GetAll();
             lbCrops.Items.Clear();
             foreach (var c in _crops)
-                lbCrops.Items.Add($"{c.name}  –  {LangCodes.CropCategory(c.category)}  –  {Props.DisplayTestWeight(c.testWeight):F0} {Props.TestWeightUnit}");
+                lbCrops.Items.Add($"{c.name}  –  {LangCodes.CropCategory(c.category)}"
+                    + (Props.IsMetric ? "" : $"  –  {c.testWeight:F0} {Props.TestWeightUnit}"));
         }
 
         private void ClearEdit()
@@ -125,6 +132,11 @@ namespace YieldFlo.Forms
             if (string.IsNullOrEmpty(name)) { Props.ShowMessage(Lang.lgEnterCropName, "", 2000, true); return; }
             string cat = LangCodes.SelectedCode(cboCropCategory, "Cereal");
             double tw  = Props.TestWeightToLbBu((double)numTestWeight.Value);   // store internally as lb/bu
+            if (Props.IsMetric)     // not shown: keep it exactly, or the default for a new crop
+            {
+                int cur = _crops.FindIndex(c => c.id == _editingId);
+                tw = cur >= 0 ? _crops[cur].testWeight : 60;
+            }
             if (tw <= 0) { Props.ShowMessage(Lang.lgTestWeightRequired, "", 2000, true); return; }
             double mm  = (double)numMarketMoisture.Value;
 

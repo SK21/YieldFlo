@@ -81,8 +81,8 @@ namespace YieldFlo.Classes
         // KNOWN LIMITATION. In bu/ac mode this field is the *statutory* bushel
         // weight — a fixed per-crop constant (wheat 60, barley 48, oats 34) that
         // makes bu/ac match what the elevator pays on, since grain sells by mass
-        // and converts back at 60. In t/ha mode the same stored value is entered
-        // as a *measured density* off a receipt. Those are different quantities
+        // and converts back at 60. In t/ha mode the same stored value could be
+        // entered as a *measured density* off a receipt, up to 1.1.0; now it is hidden. Those are different quantities
         // sharing a column.
         //
         // It is harmless as long as the user stays in one mode: in t/ha the value
@@ -104,8 +104,24 @@ namespace YieldFlo.Classes
         public static double TestWeightToLbBu(double displayTw) => IsMetric ? displayTw / KgHlPerLbBu : displayTw;
 
         public static double DisplayArea(double acres) => IsMetric ? acres * 0.404686 : acres;
-        public static double DisplayMass(double bushels) => IsMetric ? bushels * TestWeightKgPerBu / 1000.0 : bushels;
-        public static double DisplayRate(double buPerAc) => IsMetric ? buPerAc * TestWeightKgPerBu / 1000.0 / 0.404686 : buPerAc;
+        // For a saved job, pass its own crop's test weight (CropTestWeight): the bushels were
+        // made with that one, not the active crop's. 0 = the active crop.
+        public static double DisplayMass(double bushels, double testWeightLbBu = 0) =>
+            IsMetric ? bushels * KgPerBu(testWeightLbBu) / 1000.0 : bushels;
+        public static double DisplayRate(double buPerAc, double testWeightLbBu = 0) =>
+            IsMetric ? buPerAc * KgPerBu(testWeightLbBu) / 1000.0 / 0.404686 : buPerAc;
+
+        private static double KgPerBu(double testWeightLbBu) =>
+            testWeightLbBu > 0 ? testWeightLbBu * 0.453592 : TestWeightKgPerBu;
+
+        /// <summary>A crop's test weight in lb/bu, or 0 if there is no such crop.</summary>
+        public static double CropTestWeight(int cropId)
+        {
+            foreach (var c in Core.Database.Crops.GetAll())
+                if (c.id == cropId) return c.testWeight;
+            return 0;
+        }
+
         public static double DisplaySpeed(double kmh) => IsMetric ? kmh : kmh * 0.621371;
 
         public static string ApplicationFolder { get { return cApplicationFolder; } }

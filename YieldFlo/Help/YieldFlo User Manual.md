@@ -202,14 +202,13 @@ Crops store the grain-specific parameters used in yield calculations and reporti
 |-------|-------------|
 | **Name** | Crop name (e.g. Wheat, Corn, Canola) |
 | **Category** | Grain type category |
-| **Bushel Wt** | Shown when units are **bu/ac**. The fixed bushel weight for the crop in lb/bu — wheat 60, barley 48, oats 34. Converts harvested mass to bushels. |
-| **Test Wt** | Shown when units are **t/ha**. The same setting in kg/hL, as quoted on a grain receipt. |
+| **Bushel Wt** | Only for **bu/ac**; not shown in metric. The fixed bushel weight for the crop in lb/bu — wheat 60, barley 48, oats 34. Converts harvested mass to bushels. |
 | **Market Moisture** | Standard moisture for yield reporting (e.g. 14.5% for wheat) |
 
 ### Adding a crop
 
 1. Press **New** and enter a crop name
-2. Set the test weight and market moisture
+2. Set the market moisture, and the bushel weight when units are **bu/ac**
 3. Press **Save**
 
 Select a crop from the list to edit it. At least one crop must exist at all times.
@@ -603,7 +602,7 @@ The export folder is remembered for subsequent exports. The CSV format is compat
 | **Speed** | mph | km/h |
 | **Mass** | bushels | tonnes |
 | **Header width** | feet | metres |
-| **Test weight** | lb/bu | kg/hL |
+| **Bushel weight** | lb/bu | Not used |
 
 Changing units takes effect immediately. Historical data is stored internally in acres and bushels and converted for display.
 

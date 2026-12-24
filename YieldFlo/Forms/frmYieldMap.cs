@@ -43,6 +43,7 @@ namespace YieldFlo.Forms
         private GMapOverlay _yieldOverlay;
         private int    _drawnRawCount;               // raw points already turned into swaths
         private double _scaleMin, _scaleMax, _scaleRange;
+        private double _testWeight;     // the drawn job's crop, lb/bu
         private bool   _scaleSet;
         private Dictionary<int, SolidBrush> _brushCache;  // shared across rebuild + append
         private Pen    _stroke;
@@ -462,9 +463,11 @@ namespace YieldFlo.Forms
 
             // Header width can change between jobs; resolve it on a full rebuild only.
             _headerWidthM = 9.144;
+            _testWeight   = 0;
             foreach (var j in Core.Database.Jobs.GetAll())
             {
                 if (j.id != jobId) continue;
+                _testWeight = Props.CropTestWeight(j.cropId);
                 if (j.headerId > 0)
                 {
                     foreach (var h in Core.Database.Headers.GetAll())
@@ -599,7 +602,7 @@ namespace YieldFlo.Forms
             double[] tStops = { 0.0, 0.25, 0.5, 0.75, 1.0 };
             for (int i = 0; i < 5; i++)
             {
-                double disp = Props.DisplayRate(_scaleMin + tStops[i] * (_scaleMax - _scaleMin));
+                double disp = Props.DisplayRate(_scaleMin + tStops[i] * (_scaleMax - _scaleMin), _testWeight);
                 string num  = Props.IsMetric ? $"{disp:F1}" : $"{disp:F0}";
                 texts[i]    = (i == 0 || i == 4) ? $"{num} {Props.RateUnit}" : num;
             }

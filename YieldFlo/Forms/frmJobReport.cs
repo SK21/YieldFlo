@@ -132,14 +132,15 @@ namespace YieldFlo.Forms
             lblReportNotesTitle.Visible = !string.IsNullOrEmpty(job.notes);
             lblReportNotes.Visible      = !string.IsNullOrEmpty(job.notes);
 
+            double testWeight  = Props.CropTestWeight(job.cropId);
             double displayArea = Props.DisplayArea(job.acres);
             lblReportArea.Text = $"{Lang.lgAreaColon} {displayArea:F2} {Props.AreaUnit}";
 
-            double displayMass = Props.DisplayMass(job.volume);
+            double displayMass = Props.DisplayMass(job.volume, testWeight);
             lblReportTotal.Text = $"{Lang.lgTotalColon} {displayMass:F1} {Props.MassUnit}";
 
             double avgYield = job.acres > 0.001 ? job.volume / job.acres : 0;
-            double displayRate = Props.DisplayRate(avgYield);
+            double displayRate = Props.DisplayRate(avgYield, testWeight);
             lblReportAvgYield.Text = $"{Lang.lgAvgYield} {displayRate:F1} {Props.RateUnit}";
 
             // Get point count and average moisture from database
@@ -283,10 +284,11 @@ namespace YieldFlo.Forms
             AddLine("");
             AddLine(rule);
 
+            double testWeight  = Props.CropTestWeight(job.cropId);
             double displayArea = Props.DisplayArea(job.acres);
-            double displayMass = Props.DisplayMass(job.volume);
+            double displayMass = Props.DisplayMass(job.volume, testWeight);
             double avgYield    = job.acres > 0.001 ? job.volume / job.acres : 0;
-            double displayRate = Props.DisplayRate(avgYield);
+            double displayRate = Props.DisplayRate(avgYield, testWeight);
 
             AddRow(Lang.lgAreaColon,   $"{displayArea:F2} {Props.AreaUnit}");
             AddRow(Lang.lgTotalColon,  $"{displayMass:F1} {Props.MassUnit}");
