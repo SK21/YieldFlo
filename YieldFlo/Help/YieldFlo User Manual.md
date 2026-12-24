@@ -423,7 +423,7 @@ The Yield Factor can also be adjusted manually in the **Yield Factor** field. In
 
 Write anything unusual in the job's **Notes**, with the time: lens cleaned, weedy or tough crop, elevator plugged, weighed loads.
 
-YieldFlo keeps the last 20 diagnostic logs in `Documents\YieldFlo\DiagLogs`. Copy them somewhere else if you want to keep them.
+YieldFlo keeps the last 100 diagnostic logs in `Documents\YieldFlo\DiagLogs`. Copy them somewhere else if you want to keep them. They include field positions, so share them only with people you trust.
 
 ---
 

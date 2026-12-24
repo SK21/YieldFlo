@@ -69,7 +69,7 @@ Documents\YieldFlo\DiagLogs\Diag_yyyyMMdd_HHmmss.csv
 
 One file per app session, named for the time the app started. Logging is always
 on — it does not wait for a job to be recording, so bench work and faults that
-happen between jobs are captured too. About 1.5 MB per hour. The newest 20 files
+happen between jobs are captured too. About 2 MB per hour. The newest 100 files
 are kept and older ones are deleted automatically.
 
 This is separate from `yield_data` in the database, which stores one row per
@@ -99,8 +99,17 @@ and Method2 has one extra column — so **from column 8 onward, position 8 means
 different thing on each build and everything after column 9 is shifted by one.**
 Never parse these files by index without checking the header.
 
-Newer app versions add columns after `Tail`: `S1Valid`, `SensorFault`, `NewFrac` and
-`WorkSwitch`. Older logs don't have them.
+Newer app versions add columns after `Tail`: `S1Valid`, `SensorFault`, `NewFrac`,
+`WorkSwitch`, `Lat` and `Lon`. Older logs don't have them.
+
+From 1.1.1, lines starting with `#` give the setup for the rows below them. One is written at
+the start and at each change. Skip them when reading the rows:
+
+```
+# 2026-12-24 17:27:17, app 1.1.1, firmware v2026.12.24, job 2 may yard, crop Canola 50 lb/bu, factor 30, baseline 0.067, delay 10 s, header 10.67 m
+```
+
+The firmware version is `unknown` on CAN.
 
 Common to both builds:
 
@@ -123,6 +132,7 @@ Common to both builds:
 | `SensorFault` | app | 1 while recording is held off because the sensor can't be trusted. Dropouts under 2 s show only in `S1Valid`: recording goes on with the last good reading |
 | `NewFrac` | app | Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of `YieldRate` by the processing delay |
 | `WorkSwitch` | 5 Hz packet | 1 = work switch on, 0 = off, empty = none fitted. With one fitted, recording needs `Sections` on too |
+| `Lat`, `Lon` | GPS | Position of the GPS antenna, degrees. Empty without GPS |
 
 Method3 only:
 

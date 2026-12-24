@@ -105,7 +105,7 @@ All clean and the yield is still wrong?
 
 <pre><code>Documents\YieldFlo\DiagLogs\Diag_yyyyMMdd_HHmmss.csv</code></pre>
 
-<p>One file per app session, named for the time the app started. Logging is always on — it does not wait for a job to be recording, so bench work and faults that happen between jobs are captured too. About 1.5 MB per hour. The newest 20 files are kept and older ones are deleted automatically.</p>
+<p>One file per app session, named for the time the app started. Logging is always on — it does not wait for a job to be recording, so bench work and faults that happen between jobs are captured too. About 2 MB per hour. The newest 100 files are kept and older ones are deleted automatically.</p>
 
 <p>This is separate from <code>yield_data</code> in the database, which stores one row per second and only while a job is running.</p>
 
@@ -125,7 +125,11 @@ All clean and the yield is still wrong?
 
 <p>Columns 1–7 and the four from <code>JobId</code> to <code>Tail</code> are the same on both. Between them they differ, and Method2 has one extra column — so <strong>from column 8 onward, position 8 means a different thing on each build and everything after column 9 is shifted by one.</strong> Never parse these files by index without checking the header.</p>
 
-<p>Newer app versions add columns after <code>Tail</code>: <code>S1Valid</code>, <code>SensorFault</code>, <code>NewFrac</code> and <code>WorkSwitch</code>. Older logs don't have them.</p>
+<p>Newer app versions add columns after <code>Tail</code>: <code>S1Valid</code>, <code>SensorFault</code>, <code>NewFrac</code>, <code>WorkSwitch</code>, <code>Lat</code> and <code>Lon</code>. Older logs don't have them.</p>
+<p>From 1.1.1, lines starting with <code>#</code> give the setup for the rows below them. One is written at the start and at each change. Skip them when reading the rows:</p>
+<pre><code># 2026-12-24 17:27:17, app 1.1.1, firmware v2026.12.24, job 2 may yard, crop Canola 50 lb/bu, factor 30, baseline 0.067, delay 10 s, header 10.67 m
+</code></pre>
+<p>The firmware version is <code>unknown</code> on CAN.</p>
 
 <p>Common to both builds:</p>
 
@@ -148,6 +152,7 @@ All clean and the yield is still wrong?
 <tr><td><code>SensorFault</code></td><td>app</td><td>1 while recording is held off because the sensor can't be trusted. Dropouts under 2 s show only in <code>S1Valid</code>: recording goes on with the last good reading</td></tr>
 <tr><td><code>NewFrac</code></td><td>app</td><td>Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of <code>YieldRate</code> by the processing delay</td></tr>
 <tr><td><code>WorkSwitch</code></td><td>5 Hz packet</td><td>1 = work switch on, 0 = off, empty = none fitted. With one fitted, recording needs <code>Sections</code> on too</td></tr>
+<tr><td><code>Lat</code>, <code>Lon</code></td><td>GPS</td><td>Position of the GPS antenna, degrees. Empty without GPS</td></tr>
 </table>
 
 <p>Method3 only:</p>

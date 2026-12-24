@@ -17,7 +17,7 @@ namespace YieldFlo.Classes
     ///
     /// Deliberately always-on rather than a toggle. RateController gates its log
     /// behind a checkbox because it streams at PID cadence; at 5 Hz this is about
-    /// 1.5 MB an hour, cheap enough to leave running — and a field fault is
+    /// 2 MB an hour, cheap enough to leave running — and a field fault is
     /// exactly the thing nobody remembers to arm a recorder for beforehand. Old
     /// files are pruned so it cannot grow without bound.
     ///
@@ -71,6 +71,8 @@ namespace YieldFlo.Classes
     ///                 header (72 for a 30 ft header) — so values come in steps of ~0.014
     ///                 and a run of identical values means a steady overlap, not a stuck
     ///                 reading.
+    ///   Lat, Lon    - the GPS position when the packet was parsed: the antenna, not the
+    ///                 header. Empty without a fix.
     ///   SensorFault - 1 while the collector is holding recording off because the reading
     ///                 cannot be trusted (S1Valid 0 for 2 s, module silent, or Sensor1 pinned at
     ///                 hard zero with sections on). Its rising edge is where the map ribbon
@@ -85,6 +87,9 @@ namespace YieldFlo.Classes
     /// had stopped attributing any of it to ground, so those cells map low and that
     /// grain is missing from the job total. The rising edge shows the same thing from
     /// the other side — the fill ramp, which is not the same length as the clean-out.
+    ///
+    /// Lines starting with # give the setup (versions, job, crop, factor, baseline, delay,
+    /// header) for the rows below them. The column names are always the first line.
     ///
     /// Reading the file: rows arrive at 5 Hz but PaddleHz, MinCycleMs, GateRejects and
     /// MedianCycleMs come from the 1 Hz packet, so each of their values is repeated on
@@ -112,10 +117,13 @@ namespace YieldFlo.Classes
         private string cFilePath;
         private bool cRunning;
 
-        // Keep roughly a working week of sessions. Small enough that nobody has to
-        // manage the folder, long enough that a fault reported days later is still
-        // on disk.
-        private const int KeepFiles = 20;
+        // A harvest of sessions. Every start makes a file, and a few starts on the bench
+        // must not push out the season's logs. Up to about 1 GB.
+        private const int KeepFiles = 100;
+
+        private string cSetup;
+        private int cCropId = int.MinValue;
+        private string cCropName = "";
 
         public string FilePath { get { return cFilePath; } }
         public bool IsRunning { get { return cRunning; } }
@@ -138,7 +146,9 @@ namespace YieldFlo.Classes
                     cWriter.WriteLine("PCTime,Sensor1,Noise,Rpm,Moisture,PaddleHz," +
                                       "MinCycleMs,GateRejects,MedianCycleMs," +
                                       "SpeedKmh,YieldRate,JobId,Sections,PipelineCount,Tail," +
-                                      "S1Valid,SensorFault,NewFrac,WorkSwitch");
+                                      "S1Valid,SensorFault,NewFrac,WorkSwitch,Lat,Lon");
+                    cSetup = null;
+                    WriteSetup();
                     cRunning = true;
                 }
                 catch (Exception ex)
@@ -161,6 +171,8 @@ namespace YieldFlo.Classes
                 try
                 {
                     var ci = CultureInfo.InvariantCulture;
+                    WriteSetup();
+                    bool fix = Core.GPS != null && Core.GPS.IsConnected;
                     cWriter.WriteLine(string.Join(",",
                         DateTime.Now.ToString("HH:mm:ss.fff", ci),
                         Core.LastSensor1.ToString("0.####", ci),
@@ -186,7 +198,9 @@ namespace YieldFlo.Classes
                         (Core.Collector?.LastNewFraction ?? 1.0).ToString("0.###", ci),
                         // Empty when the module has no switch. Sections above stays
                         // AOG's own, so the log shows which one stopped recording.
-                        Core.WorkSwitchFitted ? (Core.WorkSwitchOn ? "1" : "0") : ""));
+                        Core.WorkSwitchFitted ? (Core.WorkSwitchOn ? "1" : "0") : "",
+                        fix ? Core.GPS.Latitude.ToString("0.0000000", ci) : "",
+                        fix ? Core.GPS.Longitude.ToString("0.0000000", ci) : ""));
                 }
                 catch (Exception ex)
                 {
@@ -196,6 +210,40 @@ namespace YieldFlo.Classes
                     cRunning = false;
                 }
             }
+        }
+
+        // What the rows below were recorded with. Written at the start and when any of it
+        // changes, on a line starting with # so it can be skipped. Caller holds cLock.
+        private void WriteSetup()
+        {
+            var ci = CultureInfo.InvariantCulture;
+            var y = Core.Yield;
+
+            if (Core.ActiveCropId != cCropId)
+            {
+                cCropId = Core.ActiveCropId;
+                cCropName = "none";
+                if (Core.Database != null)
+                    foreach (var c in Core.Database.Crops.GetAll())
+                        if (c.id == cCropId) { cCropName = c.name; break; }
+            }
+
+            int jobId = Core.Collector?.ActiveJobId ?? -1;
+            string setup = "app " + Props.AppVersion
+                + ", firmware " + (string.IsNullOrEmpty(Core.ModuleFirmware) ? "unknown" : Core.ModuleFirmware)
+                + ", job " + (jobId > 0 ? jobId.ToString(ci) + " " + Core.Collector.ActiveJobName : "none")
+                + ", crop " + cCropName;
+            if (y != null)
+                setup += " " + y.TestWeightLbsBu.ToString("0.##", ci) + " lb/bu"
+                    + ", factor " + y.YieldFactor.ToString("0.####", ci)
+                    + ", baseline " + y.SensorBaseline.ToString("0.####", ci)
+                    + ", delay " + y.ProcessingDelaySec.ToString(ci) + " s"
+                    + ", header " + y.HeaderWidthM.ToString("0.##", ci) + " m";
+
+            if (setup == cSetup) return;
+            cSetup = setup;
+            cWriter.WriteLine("# " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", ci) + ", "
+                + setup.Replace('\r', ' ').Replace('\n', ' '));
         }
 
         public void Stop()
