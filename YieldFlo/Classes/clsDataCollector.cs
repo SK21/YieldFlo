@@ -48,6 +48,11 @@ namespace YieldFlo.Classes
         private PendingPoint _lastDrained;
         private bool _lastDrainedUnwritten;
 
+        // Whether crop is entering the machine: AOG's sections, and the work switch too
+        // when the module has one. Everything that asks this asks here.
+        public bool HarvestActive => Core.GPS.SectionsActive
+            && (!Core.WorkSwitchFitted || Core.WorkSwitchOn);
+
         public bool IsRecording { get; private set; }
         public bool IsAutoPaused { get; private set; }  // true only when paused by AOG condition (not manually)
         public int ActiveJobId { get; private set; } = -1;
@@ -414,7 +419,7 @@ namespace YieldFlo.Classes
             var yield = Core.Yield;
 
             // Sections turn off over already-harvested ground even when moving.
-            bool harvestActive = gps.SectionsActive;
+            bool harvestActive = HarvestActive;
 
             double moisture = rawMoisture > 0 ? rawMoisture + Core.ActiveMoistureOffset : 0;
 

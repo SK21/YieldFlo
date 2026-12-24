@@ -20,8 +20,8 @@
 
 // YieldFlo module, board: DOIT ESP32 DEVKIT V1
 #define InoDescription "YieldFlo_ESP32"
-#define InoID 23126        // firmware version — update with every build (DDMMY format)
-#define StructVersion 6     // EEPROM layout version — increment ONLY when ModuleData fields change
+#define InoID 24126        // firmware version — update with every build (DDMMY format)
+#define StructVersion 7     // EEPROM layout version — increment ONLY when ModuleData fields change
 
 // Comm modes
 const uint8_t CommModeWifi = 0;
@@ -184,6 +184,9 @@ uint32_t GateMedianUsCache = 0;
 volatile uint32_t RPMpulseCount = 0;
 volatile uint32_t LastRPMedgeUs = 0;
 
+// work switch, debounced — see ReadWorkSwitch()
+bool WorkSwitchOn = false;
+
 struct ModuleConfig
 {
 	uint8_t ID = 0;
@@ -215,6 +218,11 @@ struct ModuleConfig
 	uint8_t EthIP1 = 168;
 	uint8_t EthIP2 = 1;
 	uint8_t StaChannelCache = 0;	// channel the station network was last found on; 0 = unknown
+	// Version 7. Keep these last: LoadData() imports version 6 by reading it into
+	// this struct and then setting only what follows.
+	bool UseWorkSwitch = false;		// header switch, turns recording on and off in the app
+	uint8_t WorkSwitchPin = 35;		// default is the RPM pin, J7 pin 2 — the switch then replaces RPM
+	bool InvertSwitch = false;		// false = pin HIGH is on. On J7 pin 2 that is the switch closed to ground
 };
 ModuleConfig MDL;
 
@@ -268,6 +276,7 @@ void loop()
 	server.handleClient();
 	ReceiveComm();
 	ServiceWifiStation();   // paced station reconnect — see Wifi.ino
+	ReadWorkSwitch();
 	if (millis() - LoopLast >= LoopTime)
 	{
 		LoopLast = millis();

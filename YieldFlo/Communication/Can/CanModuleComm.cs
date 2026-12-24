@@ -100,6 +100,7 @@ namespace YieldFlo.Communication.Can
             // 8-byte data body (identical layout to bytes [3-10] of the UDP packet):
             // [0]   status_flags  bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK,
             //                     bit3=CompFault (0 on firmware predating the bit)
+            //                     bit4=work switch fitted, bit5=work switch on
             // [1-2] sensor_ratio  uint16 LE  (ratio × 1000, 0–1000 = 0.0–100.0%)
             // [3-4] moisture_raw  uint16 LE  (value × 10 = tenths of percent)
             // [5-6] module_rpm    uint16 LE
@@ -116,6 +117,8 @@ namespace YieldFlo.Communication.Can
 
             Core.LastSensor1Valid = s1Ok;
             Core.LastCompFault = compFault;
+            Core.WorkSwitchFitted = (flags & 0x10) != 0;
+            Core.WorkSwitchOn = (flags & 0x20) != 0;
             Core.LastSensor1  = s1Ok       ? ratio    / 1000.0              : 0;
             Core.LastMoisture = moisture * Core.ActiveMoistScale;
             Core.LastMoistureOk = moistureOk;
@@ -175,6 +178,7 @@ namespace YieldFlo.Communication.Can
                 // Module-reported state does not outlive the module — see the
                 // matching clear in frmMain.CheckModuleTimeout.
                 Core.LastCompFault = false;
+                Core.WorkSwitchOn = false;
             }
         }
 

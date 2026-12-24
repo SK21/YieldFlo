@@ -129,8 +129,11 @@ void DoSetup()
 		Serial.println("pins not configured.");
 	}
 
+	// work switch — see Flow.ino
+	StartWorkSwitch();
+
 	// RPM sensor
-	if (MDL.RPMpin < NC)
+	if (RpmInUse())
 	{
 		Serial.print("Starting RPM sensor ... ");
 		pinMode(MDL.RPMpin, INPUT);
@@ -280,6 +283,13 @@ struct OldModuleConfig
 	uint8_t StaChannelCache;	// version 5 only
 };
 
+void DefaultWorkSwitch()
+{
+	MDL.UseWorkSwitch = false;
+	MDL.WorkSwitchPin = 35;
+	MDL.InvertSwitch = false;
+}
+
 void ImportOldSettings(int16_t Version)
 {
 	OldModuleConfig Old;
@@ -306,6 +316,7 @@ void ImportOldSettings(int16_t Version)
 	MDL.EthIP1 = Old.EthIP1;
 	MDL.EthIP2 = Old.EthIP2;
 	MDL.StaChannelCache = (Version == 5) ? Old.StaChannelCache : 0;
+	DefaultWorkSwitch();
 }
 
 void LoadData()
@@ -318,6 +329,15 @@ void LoadData()
 		Serial.println("Loading stored settings.");
 		EEPROM.get(10, MDL);
 		IsValid = ValidData();
+	}
+	else if (StoredStructVersion == 6)
+	{
+		// The same layout without the work switch fields at the end.
+		Serial.println("Importing settings from version 6.");
+		EEPROM.get(10, MDL);
+		DefaultWorkSwitch();
+		IsValid = ValidData();
+		if (IsValid) SaveData();	// store in the current layout, then restart
 	}
 	else if (StoredStructVersion == 4 || StoredStructVersion == 5)
 	{
@@ -347,6 +367,19 @@ bool PinValid(uint8_t pin)
 	return false;
 }
 
+// Pins offered for the work switch. Leaves out the ones the module uses and the
+// ones that can stop the ESP32 from starting. PgMain.ino builds its list from this.
+const uint8_t WorkSwitchPins[] = { 35,17,25,26,34,36,39 };
+
+bool WorkSwitchPinValid(int pin)
+{
+	for (uint8_t p : WorkSwitchPins)
+	{
+		if (pin == p) return true;
+	}
+	return false;
+}
+
 bool ValidData()
 {
 	// optional pins: NC allowed, otherwise must be in the valid list
@@ -367,6 +400,8 @@ bool ValidData()
 	// 0 = none cached. A corrupt value would put the softAP on a channel the
 	// radio cannot use, so fail validation rather than start a broken hotspot.
 	if (MDL.StaChannelCache > 13) return false;
+
+	if (!WorkSwitchPinValid(MDL.WorkSwitchPin)) return false;
 
 	return true;
 }
@@ -398,4 +433,5 @@ void LoadDefaults()
 	MDL.EthIP1 = 168;
 	MDL.EthIP2 = 1;
 	MDL.StaChannelCache = 0;
+	DefaultWorkSwitch();
 }

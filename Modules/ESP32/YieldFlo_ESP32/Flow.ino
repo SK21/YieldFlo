@@ -126,6 +126,54 @@ void IRAM_ATTR onRPMedge()
 	RPMpulseCount++;
 }
 
+// The work switch and RPM can't share a pin. On the same one, the switch has it.
+bool RpmInUse()
+{
+	return MDL.RPMpin < NC && !(MDL.UseWorkSwitch && MDL.WorkSwitchPin == MDL.RPMpin);
+}
+
+// On YF1, J7 pin 2 comes through an optocoupler and an inverter: open = LOW,
+// closed to ground = HIGH.
+static bool WorkSwitchRaw()
+{
+	return (digitalRead(MDL.WorkSwitchPin) == HIGH) != MDL.InvertSwitch;
+}
+
+void StartWorkSwitch()
+{
+	if (!MDL.UseWorkSwitch) return;
+	// GPIO 34 and up have no internal pull-up.
+	pinMode(MDL.WorkSwitchPin, MDL.WorkSwitchPin >= 34 ? INPUT : INPUT_PULLUP);
+	delay(5);
+	WorkSwitchOn = WorkSwitchRaw();
+}
+
+// A change counts once it has held for WorkSwitchHoldMs, so bounce and a header
+// hopping over a ridge don't end a pass. Called every loop().
+void ReadWorkSwitch()
+{
+	const uint32_t WorkSwitchHoldMs = 500;
+	static bool Changing = false;
+	static uint32_t ChangeStartMs = 0;
+
+	if (!MDL.UseWorkSwitch) return;
+
+	if (WorkSwitchRaw() == WorkSwitchOn)
+	{
+		Changing = false;
+	}
+	else if (!Changing)
+	{
+		Changing = true;
+		ChangeStartMs = millis();
+	}
+	else if (millis() - ChangeStartMs >= WorkSwitchHoldMs)
+	{
+		WorkSwitchOn = !WorkSwitchOn;
+		Changing = false;
+	}
+}
+
 // Paddle rate for the 1 Hz packet: completed cycles since the last call,
 // normalized by the actual elapsed time so a skipped send (CAN recovering)
 // doesn't double the next reading. Rounded to whole Hz — the app averages

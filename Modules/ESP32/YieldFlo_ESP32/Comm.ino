@@ -3,7 +3,8 @@
 // Both SendComm() and SendCAN() build this body from the same sensor state.
 // Layout:
 //   [0]   status_flags  bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK,
-//                       bit3=CompFault
+//                       bit3=CompFault, bit4=work switch fitted,
+//                       bit5=work switch on
 //   [1-2] sensor_ratio  uint16 LE  (ratio × 1000, 0–1000 = 0.0–100.0%)
 //   [3-4] moisture_raw  uint16 LE  (value × 10 = tenths %)
 //   [5-6] module_rpm    uint16 LE
@@ -29,7 +30,7 @@ static void BuildDataBody(byte body[8])
 	// next send. Same fix TakePaddleHz() already applies to paddle Hz.
 	// Fixed reference 200 when no RPM sensor — app uses this to detect absence.
 	uint16_t rpm;
-	if (MDL.RPMpin < NC)
+	if (RpmInUse())
 	{
 		uint32_t rpmCalc = (elapsed == 0) ? 0
 			: (uint32_t)(((uint64_t)pulses * 60000 + elapsed / 2) / elapsed);
@@ -42,13 +43,18 @@ static void BuildDataBody(byte body[8])
 
 	byte flags = 0;
 	if (SensorOK)        flags |= 0x01;  // bit 0 — SensorOK
-	if (MDL.RPMpin < NC) flags |= 0x02;  // bit 1 — RPM sensor present
+	if (RpmInUse())      flags |= 0x02;  // bit 1 — RPM sensor present
 	if (ADSFresh())      flags |= 0x04;  // bit 2 — MoistureOK
 	// bit 3 — comp cross-check is discarding every edge; Comp is enabled but not
 	// wired. Rides both transports for free: this body is memcpy'd whole into the
 	// CAN frame and copied byte-for-byte into the UDP packet, and an app that
 	// predates the bit simply ignores it.
 	if (CompFault)       flags |= 0x08;
+	if (MDL.UseWorkSwitch)
+	{
+		flags |= 0x10;                   // bit 4 — work switch fitted
+		if (WorkSwitchOn) flags |= 0x20; // bit 5 — work switch on
+	}
 
 	body[0] = flags;
 	body[1] = SensorRatio & 0xFF;

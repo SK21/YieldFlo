@@ -151,6 +151,8 @@ The job automatically pauses when AOG turns all header sections off (e.g. turnin
 
 When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.
 
+With a work switch fitted, the sections and the switch must both be on to record. Raising the header then pauses the job.
+
 ### Sensor fault pause
 
 Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. `NO SENSOR` flashes in the job field, and a red message appears if this interrupts a pass.
@@ -733,6 +735,9 @@ The YieldFlo module has a built-in settings page served from its own WiFi hotspo
 | **Communication — Ethernet subnet** | First three octets of the wired network (default `192.168.1`). The module takes IP `subnet.(50 + module ID)`; give the PC's wired adapter a static IP on the same subnet (e.g. `192.168.1.10`). In Ethernet mode the portal shows whether the Ethernet board and cable link are detected. |
 | **Optical Sensor — Signals** | **Main only** (default): only the main signal wire is used. Short glitches are still filtered; only the comparison with the comp wire is off. **Main + Comp**: both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. Use only if the comp wire is connected. Without it nothing is recorded. |
 | **Optical Sensor — Polarity** | **PNP** (default — output HIGH with beam clear, the common choice for this kind of sensor) or **NPN** (inverted logic). Select NPN if flow reads high with no grain and low with grain. |
+| **Work Switch** | **Off** (default) or **On**. A switch on the header that turns recording on and off. Connect it between J7 pin 2 and ground, closed when the header is down. Do not connect 12 V to it. |
+| **Work Switch — Pin** | Leave at **35 (RPM, J7 pin 2)**. The other pins are not on J7. |
+| **Work Switch — Reverse** | **Yes** if the switch is open when the header is down. |
 
 Press **Save / Restart** to store the settings in the module and restart it.
 

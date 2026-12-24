@@ -138,7 +138,7 @@ namespace YieldFlo.Classes
                     cWriter.WriteLine("PCTime,Sensor1,Noise,Rpm,Moisture,PaddleHz," +
                                       "MinCycleMs,GateRejects,MedianCycleMs," +
                                       "SpeedKmh,YieldRate,JobId,Sections,PipelineCount,Tail," +
-                                      "S1Valid,SensorFault,NewFrac");
+                                      "S1Valid,SensorFault,NewFrac,WorkSwitch");
                     cRunning = true;
                 }
                 catch (Exception ex)
@@ -181,7 +181,10 @@ namespace YieldFlo.Classes
                         ((Core.Collector?.IsDrainingTail ?? false) ? 1 : 0).ToString(ci),
                         (Core.LastSensor1Valid ? 1 : 0).ToString(ci),
                         ((Core.Collector?.SensorFault ?? false) ? 1 : 0).ToString(ci),
-                        (Core.Collector?.LastNewFraction ?? 1.0).ToString("0.###", ci)));
+                        (Core.Collector?.LastNewFraction ?? 1.0).ToString("0.###", ci),
+                        // Empty when the module has no switch. Sections above stays
+                        // AOG's own, so the log shows which one stopped recording.
+                        Core.WorkSwitchFitted ? (Core.WorkSwitchOn ? "1" : "0") : ""));
                 }
                 catch (Exception ex)
                 {

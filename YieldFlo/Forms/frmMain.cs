@@ -263,7 +263,7 @@ namespace YieldFlo.Forms
                 && Core.Collector != null
                 && Core.Collector.ActiveJobId > 0
                 && (Core.Collector.IsRecording || Core.Collector.IsAutoPaused)
-                && Core.GPS.SectionsActive;
+                && Core.Collector.HarvestActive;
 
             bool sensorBad = harvesting
                 && (!Core.LastSensor1Valid || Core.Collector.SensorFault);
@@ -338,6 +338,7 @@ namespace YieldFlo.Forms
                 // comp fault latched at the moment of a dropout would go on
                 // blaming the comp wire for every later sensor fault.
                 Core.LastCompFault = false;
+                Core.WorkSwitchOn = false;
             }
         }
 

@@ -62,9 +62,23 @@ void handleSettings()
     polarity.trim();
     MDL.InvertSensor = (polarity == "npn");
 
+    // Work switch. Guarded so a page left open from older firmware can't clear it.
+    bool oldUseSwitch = MDL.UseWorkSwitch, oldInvertSwitch = MDL.InvertSwitch;
+    uint8_t oldSwitchPin = MDL.WorkSwitchPin;
+    if (server.hasArg("workswitch"))
+    {
+        MDL.UseWorkSwitch = (server.arg("workswitch") == "on");
+        MDL.InvertSwitch = (server.arg("wsreverse") == "yes");
+        int pin = server.arg("wspin").toInt();
+        if (WorkSwitchPinValid(pin)) MDL.WorkSwitchPin = (uint8_t)pin;
+    }
+
     server.send(200, "text/html", GetPageMain());
 
     bool changed =
+        (MDL.UseWorkSwitch     != oldUseSwitch)    ||
+        (MDL.InvertSwitch      != oldInvertSwitch) ||
+        (MDL.WorkSwitchPin     != oldSwitchPin)    ||
         (MDL.CommMode          != oldCommMode) ||
         (MDL.UseCompSignal     != oldUseComp)  ||
         (MDL.InvertSensor      != oldInvert)   ||

@@ -99,8 +99,8 @@ and Method2 has one extra column — so **from column 8 onward, position 8 means
 different thing on each build and everything after column 9 is shifted by one.**
 Never parse these files by index without checking the header.
 
-Newer app versions add three columns after `Tail`: `S1Valid`, `SensorFault` and
-`NewFrac`. Older logs don't have them.
+Newer app versions add columns after `Tail`: `S1Valid`, `SensorFault`, `NewFrac` and
+`WorkSwitch`. Older logs don't have them.
 
 Common to both builds:
 
@@ -116,12 +116,13 @@ Common to both builds:
 | `SpeedKmh` | GPS | Ground speed at that moment |
 | `YieldRate` | app | Instantaneous yield computed from this packet |
 | `JobId` | app | Active job, or −1 when nothing is recording |
-| `Sections` | app | 1 = crop entering the machine, 0 = header out |
+| `Sections` | app | 1 = AOG sections on, 0 = off |
 | `PipelineCount` | app | Positions buffered waiting for their grain to reach the sensor |
 | `Tail` | app | 1 while grain leaving the machine after a pass end is still being counted |
 | `S1Valid` | 5 Hz packet | 1 = the module's sensor reading is good. 0 = the `Sensor1` value was not measured |
 | `SensorFault` | app | 1 while recording is held off because the sensor can't be trusted |
 | `NewFrac` | app | Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of `YieldRate` by the processing delay |
+| `WorkSwitch` | 5 Hz packet | 1 = work switch on, 0 = off, empty = none fitted. With one fitted, recording needs `Sections` on too |
 
 Method3 only:
 

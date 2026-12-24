@@ -30,9 +30,12 @@ Portal settings:
 | Signals | *Main only* (default), or *Main + Comp* noise rejection — only with Comp wired, without it nothing is recorded |
 | Network / Password + Connect | Optional station mode: also join an existing WiFi network (default `Tractor`). If the network is out of reach the module keeps retrying, and its own hotspot stays on |
 | AP password | Password for the module's own access point |
+| Work switch | *Off* (default) or *On*. A switch on the header turns recording on and off in the app |
+| Work switch pin | GPIO 35 (default, J7 pin 2, replaces RPM), 17, 25, 26, 34, 36 or 39. 34 and up have no internal pull-up |
+| Work switch reverse | *No* (default): pin high = on. On J7 pin 2 that is the switch closed to ground. Use *Yes* for a switch wired from another pin straight to ground |
 
-Settings are validated against an EEPROM layout version (`StructVersion`, now 6).
-Settings from versions 4 and 5 are imported; any other version resets to defaults.
+Settings are validated against an EEPROM layout version (`StructVersion`, now 7).
+Settings from versions 4, 5 and 6 are imported; any other version resets to defaults.
 
 ## Hardware / pins (defaults)
 
@@ -40,7 +43,7 @@ Settings from versions 4 and 5 are imported; any other version resets to default
 |---|---|---|
 | Optical sensor Main | 33 | 3.3 V logic — condition/divide on the board (YF1) |
 | Optical sensor Comp | 32 | Same. Unused in Main-only mode |
-| RPM sensor | 35 | Optional. Not currently used; the app only records the value. Input-only pin, no internal pull-up |
+| RPM sensor or work switch | 35 | Optional. RPM is not currently used; the app only records the value. Input-only pin, no internal pull-up |
 | ADS1115 SDA | 21 | Through PCA9306 level shifter on the YF1 board |
 | ADS1115 SCL | 22 | Same |
 | ADS1115 ALERT/RDY | 16 | Open-drain active-low, conversion-ready interrupt |
@@ -69,10 +72,10 @@ Both transports carry the same 8-byte data body:
 
 | Bytes | Field |
 |---|---|
-| 0 | status_flags: bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK |
+| 0 | status_flags: bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK, bit3=CompFault, bit4=work switch fitted, bit5=work switch on |
 | 1-2 | sensor_ratio uint16 LE (ratio × 1000) |
 | 3-4 | moisture_raw uint16 LE (ADS1115 counts, AIN2 - AIN1) |
-| 5-6 | module_rpm uint16 LE (0 when nothing is connected; 200 only if the RPM pin is turned off in the source) |
+| 5-6 | module_rpm uint16 LE (0 when nothing is connected; 200 if the work switch uses the RPM pin, or the pin is turned off in the source) |
 | 7 | noise_count (ISR-rejected edges per 200 ms window, capped 255) |
 
 **WiFi / Ethernet UDP** — module listens on port 28001, sends broadcast to

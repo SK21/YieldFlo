@@ -20,6 +20,8 @@ namespace ModuleSimulator
             this.lblTempSlider     = new System.Windows.Forms.Label();
             this.trkTemperature    = new System.Windows.Forms.TrackBar();
             this.chkSections       = new System.Windows.Forms.CheckBox();
+            this.chkSwitchFitted   = new System.Windows.Forms.CheckBox();
+            this.chkSwitchOn       = new System.Windows.Forms.CheckBox();
             this.chkSineWave       = new System.Windows.Forms.CheckBox();
             this.lblVariationSlider = new System.Windows.Forms.Label();
             this.trkVariation      = new System.Windows.Forms.TrackBar();
@@ -88,6 +90,14 @@ namespace ModuleSimulator
             this.chkSections.ForeColor     = System.Drawing.Color.DarkGreen;
             this.chkSections.CheckedChanged += new System.EventHandler(this.chkSections_CheckedChanged);
 
+            // Work switch
+            this.chkSwitchFitted.Text     = "Work switch fitted";
+            this.chkSwitchFitted.Location = new System.Drawing.Point(200, 284);
+            this.chkSwitchFitted.AutoSize = true;
+            this.chkSwitchOn.Text         = "On";
+            this.chkSwitchOn.Location     = new System.Drawing.Point(335, 284);
+            this.chkSwitchOn.AutoSize     = true;
+
             // Sine wave checkbox + variation
             this.chkSineWave.Text     = "Yield variation";
             this.chkSineWave.Location = new System.Drawing.Point(10, 310);
@@ -153,7 +163,7 @@ namespace ModuleSimulator
                 lblYieldSlider, trkYield,
                 lblMoistureSlider, trkMoisture,
                 lblTempSlider, trkTemperature,
-                chkSections,
+                chkSections, chkSwitchFitted, chkSwitchOn,
                 chkSineWave, lblVariationSlider, trkVariation,
                 lblFaults, chkModuleOffline, chkSensorFlag, chkHardZero,
                 lblSensor1, lblMoistureVal, lblTempVal,
@@ -181,6 +191,8 @@ namespace ModuleSimulator
         private System.Windows.Forms.Label    lblTempSlider;
         private System.Windows.Forms.TrackBar trkTemperature;
         private System.Windows.Forms.CheckBox chkSections;
+        private System.Windows.Forms.CheckBox chkSwitchFitted;
+        private System.Windows.Forms.CheckBox chkSwitchOn;
         private System.Windows.Forms.CheckBox chkSineWave;
         private System.Windows.Forms.Label    lblVariationSlider;
         private System.Windows.Forms.TrackBar trkVariation;

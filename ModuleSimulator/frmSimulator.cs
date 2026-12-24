@@ -142,6 +142,9 @@ namespace ModuleSimulator
             // the module diagnosing its own sensor — an unplugged or shorted head,
             // which the PC app acts on immediately rather than waiting out a timer.
             byte flags = chkSensorFlag.Checked ? (byte)0x04 : (byte)0x05;
+            // bit4=work switch fitted, bit5=work switch on
+            if (chkSwitchFitted.Checked) flags |= 0x10;
+            if (chkSwitchFitted.Checked && chkSwitchOn.Checked) flags |= 0x20;
             ushort rpm = 200;   // fixed RPM-absent sentinel
 
             SendPK1(sensorRatio, moistRaw, rpm, flags);

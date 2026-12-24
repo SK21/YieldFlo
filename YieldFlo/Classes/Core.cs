@@ -48,6 +48,11 @@ namespace YieldFlo.Classes
         // showing the moment the elevator spins up. Carried on both transports
         // (status_flags bit 3). False on firmware that predates the flag.
         public static bool   LastCompFault    { get; set; }
+        // Header work switch, status_flags bits 4 and 5. Fitted keeps its last value when
+        // the module is lost, so that On going false stops recording instead of handing
+        // the decision back to AOG's sections. Both false on firmware without the switch.
+        public static bool   WorkSwitchFitted { get; set; }
+        public static bool   WorkSwitchOn     { get; set; }
         public static int    LastNoiseCount   { get; set; }
         public static int    LastPaddleHz     { get; set; } = -1;   // paddles/s from the 1 Hz packet; -1 = not reported (old firmware)
         public static int    LastModuleRpm    { get; set; }         // elevator RPM from the 5 Hz packet; fixed reference 200 when no RPM sensor fitted

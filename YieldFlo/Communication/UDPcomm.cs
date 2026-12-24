@@ -178,6 +178,7 @@ namespace YieldFlo.Communication
             // [0-1]  PGN 40001 little-endian
             // [2]    status_flags  bit0=SensorOK, bit1=RPMPresent, bit2=MoistureOK,
             //                      bit3=CompFault (0 on firmware predating the bit)
+            //                      bit4=work switch fitted, bit5=work switch on
             // [3-4]  sensor_ratio  uint16 LE  (ratio × 1000, 0–1000 = 0.0–100.0%)
             // [5-6]  moisture_raw  uint16 LE  (ADS1115 counts, AIN2 - AIN1)
             // [7-8]  module_rpm    uint16 LE
@@ -198,6 +199,8 @@ namespace YieldFlo.Communication
 
             Core.LastSensor1Valid = s1Ok;
             Core.LastCompFault = compFault;
+            Core.WorkSwitchFitted = (flags & 0x10) != 0;
+            Core.WorkSwitchOn = (flags & 0x20) != 0;
             Core.LastSensor1 = s1Ok ? ratio / 1000.0 : 0;
             Core.LastMoisture = moistureRaw * Core.ActiveMoistScale;
             Core.LastMoistureOk = moistureOk;

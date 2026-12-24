@@ -135,6 +135,38 @@ String GetPageMain()
     st += "</tr>";
     st += "<tr><td colspan='2'><div class='control-width'><div class='hint'>PNP: output HIGH with beam clear. NPN: inverted — select NPN if flow reads high with no grain.</div></div></td></tr>";
 
+    // Divider
+    st += "<tr><td colspan='2'><hr></td></tr>";
+
+    // Work switch
+    st += "<tr><td colspan='2' style='text-align:center; padding:0;'><h1 class='subhead'>Work Switch</h1></td></tr>";
+    st += "<tr>";
+    st += "  <td class='label-col'>Work switch</td>";
+    st += "  <td class='input-col'><div class='control-width'><div class='radio-row'>";
+    st += "    <label><input class='styled' type='radio' name='workswitch' value='off'" + String(MDL.UseWorkSwitch ? "" : " checked") + "> Off</label>";
+    st += "    <label><input class='styled' type='radio' name='workswitch' value='on'" + String(MDL.UseWorkSwitch ? " checked" : "") + "> On</label>";
+    st += "  </div></div></td>";
+    st += "</tr>";
+    st += "<tr>";
+    st += "  <td class='label-col'>Pin</td>";
+    st += "  <td class='input-col'><div class='control-width'><select class='InputCell' name='wspin'>";
+    for (uint8_t p : WorkSwitchPins)
+    {
+        st += "<option value='" + String(p) + "'" + String(p == MDL.WorkSwitchPin ? " selected" : "") + ">" + String(p);
+        if (p == 35) st += " (RPM, J7 pin 2)";
+        st += "</option>";
+    }
+    st += "</select></div></td>";
+    st += "</tr>";
+    st += "<tr>";
+    st += "  <td class='label-col'>Reverse</td>";
+    st += "  <td class='input-col'><div class='control-width'><div class='radio-row'>";
+    st += "    <label><input class='styled' type='radio' name='wsreverse' value='no'" + String(MDL.InvertSwitch ? "" : " checked") + "> No</label>";
+    st += "    <label><input class='styled' type='radio' name='wsreverse' value='yes'" + String(MDL.InvertSwitch ? " checked" : "") + "> Yes</label>";
+    st += "  </div></div></td>";
+    st += "</tr>";
+    st += "<tr><td colspan='2'><div class='control-width'><div class='hint'>Switch between J7 pin 2 and ground. Closed = on.</div></div></td></tr>";
+
     st += "</table>";
     st += "<p><div class='control-width'><input class='button-72' type='submit' value='Save / Restart'></div></p>";
     st += "</form>";
