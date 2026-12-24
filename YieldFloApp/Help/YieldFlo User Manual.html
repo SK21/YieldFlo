@@ -81,14 +81,15 @@ li { margin: 2px 0; }
 <ul>
 <li>YieldFlo module (based on ESP32) mounted on the combine</li>
 <li>Connected to the clean-grain elevator optical sensor</li>
-<li>Connected to the capacitance moisture sensor (optional)</li>
-<li>Communicates with the PC via WiFi or CAN bus</li>
+<li>Connected to the capacitance moisture sensor (optional). With no temperature sensor, connect J7 pin 4 to ground. Left open, the app shows a false temperature.</li>
+<li>An RPM sensor is not needed. The module has an input for one, but it is not currently used.</li>
+<li>Communicates with the PC via WiFi, wired Ethernet or CAN bus</li>
 </ul>
 
 <h3>Network</h3>
 
 <ul>
-<li><strong>WiFi mode:</strong> by default the tablet runs its own hotspot and the module joins it &mdash; see <a href="#13-comm">Comm</a>. The PC and module can also share an existing WiFi network.</li>
+<li><strong>WiFi mode:</strong> on new installs the tablet runs its own hotspot and the module joins it &mdash; see <a href="#13-comm">Comm</a>. The PC and module can also share an existing WiFi network.</li>
 <li>AOG must be running and broadcasting GPS/section data on the local network</li>
 </ul>
 
@@ -151,8 +152,8 @@ li { margin: 2px 0; }
 <table>
 <tr><th>Indicator</th><th>Green</th><th>Orange</th><th>Red / Silver</th></tr>
 <tr><td><strong>GPS</strong></td><td>AOG connected and sending position</td><td>—</td><td>No AOG data</td></tr>
-<tr><td><strong>Module</strong></td><td>Module data received within 5 s</td><td>Module connected but the sensor is not reading — shows <code>MODULE - NO SENSOR</code></td><td>No module data</td></tr>
-<tr><td><strong>Job name</strong></td><td>Job recording (active)</td><td>Job paused</td><td>No active job (silver)</td></tr>
+<tr><td><strong>Module</strong></td><td>Module data received within 5 s</td><td>—</td><td>No module data</td></tr>
+<tr><td><strong>Job name</strong></td><td>Job recording (active)</td><td>Job paused. Alternates with <code>NO SENSOR</code> or <code>NO COMP</code> when there is a sensor problem</td><td>No active job (silver)</td></tr>
 </table>
 
 <p>When YieldFlo displays a notification (e.g. export complete, error), a full-width message overlays the status bar for 10 seconds then clears automatically. Yellow text = informational; red text = error.</p>
@@ -183,7 +184,7 @@ li { margin: 2px 0; }
 <li>Press <strong>Save</strong> — this creates the job and starts it immediately (prompts for confirmation if another job is currently active)</li>
 </ol>
 
-<p>Recording begins automatically when harvesting conditions are met (speed &gt; 0.5 km/h and AOG sections are on).</p>
+<p>Recording begins automatically when AOG sections are on.</p>
 
 <h3>Managing jobs</h3>
 
@@ -199,17 +200,15 @@ li { margin: 2px 0; }
 
 <h3>Auto-pause</h3>
 
-<p>The job automatically pauses when harvesting stops:</p>
-<ul>
-<li>Machine speed falls below 0.5 km/h, <strong>or</strong></li>
-<li>AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground)</li>
-</ul>
+<p>The job automatically pauses when AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground).</p>
 
-<p>When auto-paused the job name turns orange in the status bar. Recording resumes automatically when harvesting conditions return.</p>
+<p>When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.</p>
 
 <h3>Sensor fault pause</h3>
 
-<p>Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. The Module indicator turns orange and shows <code>NO SENSOR</code>, and a red message appears if this interrupts a pass.</p>
+<p>Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. <code>NO SENSOR</code> flashes in the job field, and a red message appears if this interrupts a pass.</p>
+
+<p><code>NO COMP</code> means the module is set to Main + Comp but the comp wire has no signal. Set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal.</p>
 
 <p>Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.</p>
 
@@ -576,6 +575,7 @@ li { margin: 2px 0; }
 <tr><td>Drag the title bar</td><td>Move the overlay</td></tr>
 </table>
 
+<p>The arrow shows the combine. The yield strip starts some distance behind it because of the processing delay, so it can be off the map when zoomed in.</p>
 <p>The mini map position is remembered between sessions.</p>
 
 <h3>Full-screen mode</h3>
@@ -585,6 +585,7 @@ li { margin: 2px 0; }
 <table>
 <tr><th>Control</th><th>Action</th></tr>
 <tr><td>Job selector (drop-down)</td><td>Choose which job to display</td></tr>
+<tr><td><strong>▲</strong></td><td>Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Dragging the map also turns it off</td></tr>
 <tr><td><strong>─</strong> / <strong>+</strong></td><td>Zoom out / in</td></tr>
 <tr><td><strong>Recalculate</strong></td><td>Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's <em>current</em> calibration, then repaints the map and updates the job total — see below</td></tr>
 <tr><td><strong>Print</strong></td><td>Export the map as a PNG image — see below</td></tr>
@@ -717,8 +718,9 @@ li { margin: 2px 0; }
 <tr><th>Item</th><th>Description</th></tr>
 <tr><td><strong>Enabled</strong></td><td>The module sends its data over WiFi or wired Ethernet.</td></tr>
 <tr><td><strong>Module</strong></td><td>Connection status, with the module's IP address when connected.</td></tr>
+<tr><td><strong>Firmware</strong></td><td>The module's firmware version. Shows <code>--</code> if the module's firmware is too old to report it.</td></tr>
 <tr><td><strong>Set Up Module WiFi</strong></td><td>Sends the network name and password to a module. See <a href="#setting-up-module-wifi">Setting up a module's WiFi</a>.</td></tr>
-<tr><td><strong>Tablet Hotspot</strong></td><td><strong>On</strong> (default): the tablet runs its own WiFi hotspot and the module joins it. <strong>Off</strong>: the module and tablet share an existing WiFi network instead.</td></tr>
+<tr><td><strong>Tablet Hotspot</strong></td><td><strong>On</strong> (default on new installs): the tablet runs its own WiFi hotspot and the module joins it. <strong>Off</strong>: the module and tablet share an existing WiFi network instead. After updating from an older version it starts Off; turn it on here.</td></tr>
 <tr><td><strong>Hotspot</strong> status</td><td>The hotspot's name and state. Red text explains a problem and what to do.</td></tr>
 </table>
 
@@ -744,6 +746,7 @@ li { margin: 2px 0; }
 <li>Press <strong>Set Up Module</strong> and confirm.</li>
 </ol>
 
+<p>If the module is on CAN or Ethernet, setup changes it to WiFi. This needs module firmware v2026.12.23 or later. In the app, enable <strong>WiFi / Ethernet</strong> and press <strong>Save</strong> first.</p>
 <p>Setup takes about a minute. The PC's WiFi leaves its network during that time, so do it when not harvesting &mdash; it cannot run while a job is recording. It is finished when the module's data arrives; if it fails, the message says why.</p>
 
 <h3 id="pc-wifi-on-5-ghz">PC WiFi on 5 GHz</h3>
@@ -759,7 +762,9 @@ li { margin: 2px 0; }
 
 <h3>Wired Ethernet</h3>
 
-<p>The module can also send its data over <strong>wired Ethernet</strong> (W5500 board attached to the module). Leave <strong>WiFi / Ethernet</strong> enabled, select Ethernet mode in the module's web portal, and give the PC's wired adapter a static IP on the module's subnet (default <code>192.168.1.x</code>).</p>
+<p>The module can also send its data over <strong>wired Ethernet</strong>. This needs a MIKROE <strong>ETH WIZ Click</strong> (MIKROE-1718) in the module's mikroBUS socket. It has not been tested yet. Other W5500 boards have a different pin layout and don't plug in. The moisture board uses the same socket, so a module can't have both.</p>
+
+<p>Leave <strong>WiFi / Ethernet</strong> enabled, select Ethernet mode in the module's web portal, and give the PC's wired adapter a static IP on the module's subnet (default <code>192.168.1.x</code>).</p>
 
 <blockquote><strong>Module setup page:</strong> the module's own settings (communication mode, sensor signals, WiFi credentials, firmware update) are configured on its built-in web page at <code>http://192.168.200.1</code>, reached while connected to the module's WiFi hotspot &mdash; see <a href="#15-module-web-portal">Module Web Portal</a>.</blockquote>
 
@@ -796,6 +801,7 @@ li { margin: 2px 0; }
 <table>
 <tr><th>Code</th><th>Language</th></tr>
 <tr><td>en</td><td>English</td></tr>
+<tr><td>bg</td><td>Bulgarian</td></tr>
 <tr><td>de</td><td>German</td></tr>
 <tr><td>fr</td><td>French</td></tr>
 <tr><td>hu</td><td>Hungarian</td></tr>
@@ -836,9 +842,9 @@ li { margin: 2px 0; }
 
 <table>
 <tr><th>Setting</th><th>Description</th></tr>
-<tr><td><strong>Communication &mdash; Mode</strong></td><td>WiFi (UDP), CAN bus, or Ethernet (UDP over a wired W5500 board). WiFi/Ethernet and CAN must match the tab enabled on the app's <a href="#13-comm">Comm</a> page &mdash; the app treats WiFi and Ethernet identically.</td></tr>
-<tr><td><strong>Communication &mdash; Ethernet subnet</strong></td><td>First three octets of the wired network (default <code>192.168.1</code>). The module takes IP <code>subnet.(50 + module ID)</code>; give the PC's wired adapter a static IP on the same subnet (e.g. <code>192.168.1.10</code>). In Ethernet mode the portal shows whether the W5500 board and cable link are detected.</td></tr>
-<tr><td><strong>Optical Sensor &mdash; Signals</strong></td><td><strong>Main + Comp</strong> (default): both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. <strong>Main only</strong>: only the main signal wire is connected &mdash; for example, when sharing the elevator sensor with another yield monitor through a harness that does not carry the complementary wire. Noise rejection is disabled in this mode.</td></tr>
+<tr><td><strong>Communication &mdash; Mode</strong></td><td>WiFi (UDP), CAN bus, or Ethernet (UDP over a wired ETH WIZ Click board). WiFi/Ethernet and CAN must match the tab enabled on the app's <a href="#13-comm">Comm</a> page &mdash; the app treats WiFi and Ethernet identically.</td></tr>
+<tr><td><strong>Communication &mdash; Ethernet subnet</strong></td><td>First three octets of the wired network (default <code>192.168.1</code>). The module takes IP <code>subnet.(50 + module ID)</code>; give the PC's wired adapter a static IP on the same subnet (e.g. <code>192.168.1.10</code>). In Ethernet mode the portal shows whether the Ethernet board and cable link are detected.</td></tr>
+<tr><td><strong>Optical Sensor &mdash; Signals</strong></td><td><strong>Main only</strong> (default): only the main signal wire is used. Short glitches are still filtered; only the comparison with the comp wire is off. <strong>Main + Comp</strong>: both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. Use only if the comp wire is connected. Without it nothing is recorded.</td></tr>
 <tr><td><strong>Optical Sensor &mdash; Polarity</strong></td><td><strong>PNP</strong> (default &mdash; output HIGH with beam clear, the common choice for this kind of sensor) or <strong>NPN</strong> (inverted logic). Select NPN if flow reads high with no grain and low with grain.</td></tr>
 </table>
 
@@ -876,7 +882,7 @@ li { margin: 2px 0; }
 
 <p>The <strong>Update Firmware</strong> link at the bottom of the portal opens the over-the-air update page. Select the compiled firmware file (<code>.bin</code>) and upload it &mdash; the module flashes itself and restarts. The installed firmware version is shown at the top of the portal page.</p>
 
-<blockquote><strong>Note:</strong> A firmware update that changes the stored settings layout resets the module to factory defaults. Reopen the portal afterwards and re-enter your settings.</blockquote>
+<blockquote><strong>Note:</strong> Updates normally keep the module's settings. Check them in the portal afterwards.</blockquote>
 
 <p class="back-link"><a href="#table-of-contents">&#8593; Contents</a></p>
 <div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
@@ -919,7 +925,7 @@ li { margin: 2px 0; }
 <li>Check the elevator optical sensor alignment and wiring</li>
 <li>Verify the Sensor Baseline is set correctly (set with elevator running empty)</li>
 <li>Confirm the processing delay is appropriate for your combine</li>
-<li>If the sensor's complementary wire is not connected, set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal &mdash; in Main + Comp mode a missing complementary signal causes erratic, low readings</li>
+<li>If the sensor's complementary wire is not connected, set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal &mdash; in Main + Comp mode without it, nothing is recorded and the app shows <code>NO COMP</code></li>
 </ul>
 
 <h3>Moisture reads incorrectly</h3>

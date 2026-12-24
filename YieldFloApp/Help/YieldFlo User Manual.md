@@ -43,12 +43,13 @@ YieldFlo receives GPS and section control data from AOG over a local network (UD
 
 - YieldFlo module (based on ESP32) mounted on the combine
 - Connected to the clean-grain elevator optical sensor
-- Connected to the capacitance moisture sensor (optional)
-- Communicates with the PC via WiFi or CAN bus
+- Connected to the capacitance moisture sensor (optional). With no temperature sensor, connect J7 pin 4 to ground. Left open, the app shows a false temperature.
+- An RPM sensor is not needed. The module has an input for one, but it is not currently used.
+- Communicates with the PC via WiFi, wired Ethernet or CAN bus
 
 ### Network
 
-- **WiFi mode:** by default the tablet runs its own hotspot and the module joins it — see [Comm](#13-comm). The PC and module can also share an existing WiFi network.
+- **WiFi mode:** on new installs the tablet runs its own hotspot and the module joins it — see [Comm](#13-comm). The PC and module can also share an existing WiFi network.
 - AOG must be running and broadcasting GPS/section data on the local network
 
 ### Recommended first-run setup
@@ -103,8 +104,8 @@ Two horizontal bar gauges below the data panels:
 | Indicator | Green | Orange | Red / Silver |
 |-----------|-------|--------|---------------|
 | **GPS** | AOG connected and sending position | — | No AOG data |
-| **Module** | Module data received within 5 s | Module connected but the sensor is not reading — shows `MODULE - NO SENSOR` | No module data |
-| **Job name** | Job recording (active) | Job paused | No active job (silver) |
+| **Module** | Module data received within 5 s | — | No module data |
+| **Job name** | Job recording (active) | Job paused. Alternates with `NO SENSOR` or `NO COMP` when there is a sensor problem | No active job (silver) |
 
 When YieldFlo displays a notification (e.g. export complete, error), a full-width message overlays the status bar for 10 seconds then clears automatically. Yellow text = informational; red text = error.
 
@@ -131,7 +132,7 @@ A job records yield, moisture, GPS position, and area for a single harvest sessi
 5. Enter any **Notes** for the job (optional)
 6. Press **Save** — this creates the job and starts it immediately (prompts for confirmation if another job is currently active)
 
-Recording begins automatically when harvesting conditions are met (speed > 0.5 km/h and AOG sections are on).
+Recording begins automatically when AOG sections are on.
 
 ### Managing jobs
 
@@ -146,16 +147,15 @@ Only one job can be active at a time.
 
 ### Auto-pause
 
-The job automatically pauses when harvesting stops:
+The job automatically pauses when AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground).
 
-- Machine speed falls below 0.5 km/h, **or**
-- AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground)
-
-When auto-paused the job name turns orange in the status bar. Recording resumes automatically when harvesting conditions return.
+When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.
 
 ### Sensor fault pause
 
-Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. The Module indicator turns orange and shows `NO SENSOR`, and a red message appears if this interrupts a pass.
+Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. `NO SENSOR` flashes in the job field, and a red message appears if this interrupts a pass.
+
+`NO COMP` means the module is set to Main + Comp but the comp wire has no signal. Set **Signals** to **Main only** in the module web portal.
 
 Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.
 
@@ -487,6 +487,8 @@ When opened from the menu, the yield map starts as a small floating 300×300 ove
 | Click the map | Expand to full-screen mode |
 | Drag the title bar | Move the overlay |
 
+The arrow shows the combine. The yield strip starts some distance behind it because of the processing delay, so it can be off the map when zoomed in.
+
 The mini map position is remembered between sessions.
 
 ### Full-screen mode
@@ -496,6 +498,7 @@ Click the map to expand to full screen. The toolbar at the top provides:
 | Control | Action |
 |---------|--------|
 | Job selector (drop-down) | Choose which job to display |
+| **▲** | Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Dragging the map also turns it off |
 | **─** / **+** | Zoom out / in |
 | **Recalculate** | Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's *current* calibration, then repaints the map and updates the job total — see below |
 | **Print** | Export the map as a PNG image — see below |
@@ -617,8 +620,9 @@ If something is stopping module data from reaching the app, the page tells you w
 |------|-------------|
 | **Enabled** | The module sends its data over WiFi or wired Ethernet. |
 | **Module** | Connection status, with the module's IP address when connected. |
+| **Firmware** | The module's firmware version. Shows `--` if the module's firmware is too old to report it. |
 | **Set Up Module WiFi** | Sends the network name and password to a module. See [Setting up a module's WiFi](#setting-up-a-modules-wifi). |
-| **Tablet Hotspot** | **On** (default): the tablet runs its own WiFi hotspot and the module joins it. **Off**: the module and tablet share an existing WiFi network instead. |
+| **Tablet Hotspot** | **On** (default on new installs): the tablet runs its own WiFi hotspot and the module joins it. **Off**: the module and tablet share an existing WiFi network instead. After updating from an older version it starts Off; turn it on here. |
 | **Hotspot** status | The hotspot's name and state. Red text explains a problem and what to do. |
 
 ### Tablet hotspot
@@ -639,6 +643,8 @@ The first time, the app may ask:
 3. Without the tablet hotspot, enter the password of the WiFi network the PC is on. With the hotspot, nothing needs typing.
 4. Press **Set Up Module** and confirm.
 
+If the module is on CAN or Ethernet, setup changes it to WiFi. This needs module firmware v2026.12.23 or later. In the app, enable **WiFi / Ethernet** and press **Save** first.
+
 Setup takes about a minute. The PC's WiFi leaves its network during that time, so do it when not harvesting — it cannot run while a job is recording. It is finished when the module's data arrives; if it fails, the message says why.
 
 ### PC WiFi on 5 GHz
@@ -652,7 +658,9 @@ The module only works on 2.4 GHz. If the tablet gets its internet from a WiFi ne
 
 ### Wired Ethernet
 
-The module can also send its data over **wired Ethernet** (W5500 board attached to the module). Leave **WiFi / Ethernet** enabled, select Ethernet mode in the module's web portal, and give the PC's wired adapter a static IP on the module's subnet (default `192.168.1.x`).
+The module can also send its data over **wired Ethernet**. This needs a MIKROE **ETH WIZ Click** (MIKROE-1718) in the module's mikroBUS socket. It has not been tested yet. Other W5500 boards have a different pin layout and don't plug in. The moisture board uses the same socket, so a module can't have both.
+
+Leave **WiFi / Ethernet** enabled, select Ethernet mode in the module's web portal, and give the PC's wired adapter a static IP on the module's subnet (default `192.168.1.x`).
 
 > **Module setup page:** the module's own settings (communication mode, sensor signals, WiFi credentials, firmware update) are configured on its built-in web page at `http://192.168.200.1`, reached while connected to the module's WiFi hotspot — see [Module Web Portal](#15-module-web-portal).
 
@@ -686,6 +694,7 @@ YieldFlo supports the following languages:
 | Code | Language |
 |------|----------|
 | en | English |
+| bg | Bulgarian |
 | de | German |
 | fr | French |
 | hu | Hungarian |
@@ -720,9 +729,9 @@ The YieldFlo module has a built-in settings page served from its own WiFi hotspo
 
 | Setting | Description |
 |---------|-------------|
-| **Communication — Mode** | WiFi (UDP), CAN bus, or Ethernet (UDP over a wired W5500 board). WiFi/Ethernet and CAN must match the tab enabled on the app's [Comm](#13-comm) page — the app treats WiFi and Ethernet identically. |
-| **Communication — Ethernet subnet** | First three octets of the wired network (default `192.168.1`). The module takes IP `subnet.(50 + module ID)`; give the PC's wired adapter a static IP on the same subnet (e.g. `192.168.1.10`). In Ethernet mode the portal shows whether the W5500 board and cable link are detected. |
-| **Optical Sensor — Signals** | **Main + Comp** (default): both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. **Main only**: only the main signal wire is connected — for example, when sharing the elevator sensor with another yield monitor through a harness that does not carry the complementary wire. Noise rejection is disabled in this mode. |
+| **Communication — Mode** | WiFi (UDP), CAN bus, or Ethernet (UDP over a wired ETH WIZ Click board). WiFi/Ethernet and CAN must match the tab enabled on the app's [Comm](#13-comm) page — the app treats WiFi and Ethernet identically. |
+| **Communication — Ethernet subnet** | First three octets of the wired network (default `192.168.1`). The module takes IP `subnet.(50 + module ID)`; give the PC's wired adapter a static IP on the same subnet (e.g. `192.168.1.10`). In Ethernet mode the portal shows whether the Ethernet board and cable link are detected. |
+| **Optical Sensor — Signals** | **Main only** (default): only the main signal wire is used. Short glitches are still filtered; only the comparison with the comp wire is off. **Main + Comp**: both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. Use only if the comp wire is connected. Without it nothing is recorded. |
 | **Optical Sensor — Polarity** | **PNP** (default — output HIGH with beam clear, the common choice for this kind of sensor) or **NPN** (inverted logic). Select NPN if flow reads high with no grain and low with grain. |
 
 Press **Save / Restart** to store the settings in the module and restart it.
@@ -756,7 +765,7 @@ If the module cannot join, it keeps trying in the background and the page shows 
 
 The **Update Firmware** link at the bottom of the portal opens the over-the-air update page. Select the compiled firmware file (`.bin`) and upload it — the module flashes itself and restarts. The installed firmware version is shown at the top of the portal page.
 
-> **Note:** A firmware update that changes the stored settings layout resets the module to factory defaults. Reopen the portal afterwards and re-enter your settings.
+> **Note:** Updates normally keep the module's settings. Check them in the portal afterwards.
 
 ---
 
@@ -794,7 +803,7 @@ The **Update Firmware** link at the bottom of the portal opens the over-the-air 
 - Check the elevator optical sensor alignment and wiring
 - Verify the Sensor Baseline is set correctly (set with elevator running empty)
 - Confirm the processing delay is appropriate for your combine
-- If the sensor's complementary wire is not connected, set **Signals** to **Main only** in the module web portal — in Main + Comp mode a missing complementary signal causes erratic, low readings
+- If the sensor's complementary wire is not connected, set **Signals** to **Main only** in the module web portal — in Main + Comp mode without it, nothing is recorded and the app shows `NO COMP`
 
 ### Moisture reads incorrectly
 
