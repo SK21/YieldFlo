@@ -166,7 +166,7 @@ Recording also stops if the yield sensor stops reading — the module reports a 
 
 `NO COMP` means the module is set to Main + Comp but the comp wire has no signal. Set **Signals** to **Main only** in the module web portal.
 
-Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.
+Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again. If it happens often, see [Sensor cuts out in heavy crop](#sensor-cuts-out-in-heavy-crop).
 
 The pass in progress is ended at the last good position, so the map shows a gap over the ground crossed while the sensor was down rather than filling it in with a yield that was never measured. That ground is not counted in the job's acres or bushels.
 
@@ -410,6 +410,16 @@ The tab is inactive when no job is recording, and says so if the crop has been c
 ### Manual factor adjustment
 
 The Yield Factor can also be adjusted manually in the **Yield Factor** field. Increase to raise yield readings; decrease to lower them.
+
+### Daily check
+
+1. Before cutting, run the empty elevator for 30 seconds
+2. Note the **Elev Flow** and the **Paddles** rate. They should be about the same each day
+3. If Elev Flow is higher than usual, clean the lenses and check again
+
+Write anything unusual in the job's **Notes**, with the time: lens cleaned, weedy or tough crop, elevator plugged, weighed loads.
+
+YieldFlo keeps the last 20 diagnostic logs in `Documents\YieldFlo\DiagLogs`. Copy them somewhere else if you want to keep them.
 
 ---
 
@@ -836,6 +846,15 @@ The **Update Firmware** link at the bottom of the portal opens the over-the-air 
 - Verify the Sensor Baseline is set correctly (set with elevator running empty)
 - Confirm the processing delay is appropriate for your combine
 - If the sensor's complementary wire is not connected, set **Signals** to **Main only** in the module web portal — in Main + Comp mode without it, nothing is recorded and the app shows `NO COMP`
+
+### Sensor cuts out in heavy crop
+
+The sensor needs a clear gap between paddles. If grain or dirt fills the gap, **Elev Flow** stays near 100%, the **Paddles** rate falls and recording keeps pausing.
+
+- Clean both sensor lenses
+- Slow down and see if the paddle rate recovers
+- Check the elevator chain, paddles and sensor position
+- Don't calibrate while this is happening. Ground and grain are missing, so the factor will be too high
 
 ### Moisture reads incorrectly
 

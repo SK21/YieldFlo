@@ -219,7 +219,7 @@ li { margin: 2px 0; }
 
 <p><code>NO COMP</code> means the module is set to Main + Comp but the comp wire has no signal. Set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal.</p>
 
-<p>Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.</p>
+<p>Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again. If it happens often, see <a href="#sensor-cuts-out-in-heavy-crop">Sensor cuts out in heavy crop</a>.</p>
 
 <p>The pass in progress is ended at the last good position, so the map shows a gap over the ground crossed while the sensor was down rather than filling it in with a yield that was never measured. That ground is not counted in the job's acres or bushels.</p>
 
@@ -492,6 +492,18 @@ li { margin: 2px 0; }
 <h3>Manual factor adjustment</h3>
 
 <p>The Yield Factor can also be adjusted manually in the <strong>Yield Factor</strong> field. Increase to raise yield readings; decrease to lower them.</p>
+
+<h3>Daily check</h3>
+
+<ol>
+<li>Before cutting, run the empty elevator for 30 seconds</li>
+<li>Note the <strong>Elev Flow</strong> and the <strong>Paddles</strong> rate. They should be about the same each day</li>
+<li>If Elev Flow is higher than usual, clean the lenses and check again</li>
+</ol>
+
+<p>Write anything unusual in the job's <strong>Notes</strong>, with the time: lens cleaned, weedy or tough crop, elevator plugged, weighed loads.</p>
+
+<p>YieldFlo keeps the last 20 diagnostic logs in <code>Documents\YieldFlo\DiagLogs</code>. Copy them somewhere else if you want to keep them.</p>
 
 <p class="back-link"><a href="#table-of-contents">&#8593; Contents</a></p>
 <div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
@@ -959,6 +971,17 @@ li { margin: 2px 0; }
 <li>Verify the Sensor Baseline is set correctly (set with elevator running empty)</li>
 <li>Confirm the processing delay is appropriate for your combine</li>
 <li>If the sensor's complementary wire is not connected, set <strong>Signals</strong> to <strong>Main only</strong> in the module web portal &mdash; in Main + Comp mode without it, nothing is recorded and the app shows <code>NO COMP</code></li>
+</ul>
+
+<h3 id="sensor-cuts-out-in-heavy-crop">Sensor cuts out in heavy crop</h3>
+
+<p>The sensor needs a clear gap between paddles. If grain or dirt fills the gap, <strong>Elev Flow</strong> stays near 100%, the <strong>Paddles</strong> rate falls and recording keeps pausing.</p>
+
+<ul>
+<li>Clean both sensor lenses</li>
+<li>Slow down and see if the paddle rate recovers</li>
+<li>Check the elevator chain, paddles and sensor position</li>
+<li>Don't calibrate while this is happening. Ground and grain are missing, so the factor will be too high</li>
 </ul>
 
 <h3>Moisture reads incorrectly</h3>
