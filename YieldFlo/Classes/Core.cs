@@ -555,5 +555,20 @@ namespace YieldFlo.Classes
             frm.FormClosed += (s, e) => forms.Remove(key);
             frm.Show();
         }
+
+        /// <summary>
+        /// Call when the units change. These pages show values in the units they were
+        /// opened with but save them in the current ones, so a page left open would store
+        /// a wrong number.
+        /// </summary>
+        public static void CloseUnitPages()
+        {
+            var pages = new[] { typeof(frmMenuCrops), typeof(frmMenuHeaders), typeof(frmMenuCalibrate),
+                                typeof(frmMenuJobs), typeof(frmJobReport) };
+            foreach (Type page in pages)
+            {
+                if (forms.TryGetValue(page.FullName, out Form open) && !open.IsDisposed) open.Close();
+            }
+        }
     }
 }

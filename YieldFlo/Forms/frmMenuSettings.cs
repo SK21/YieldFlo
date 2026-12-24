@@ -78,7 +78,9 @@ namespace YieldFlo.Forms
 
         private void btnSaveSettings_Click(object sender, EventArgs e)
         {
-            Properties.Settings.Default.Units = btnImperial.BackColor == ActiveColour ? "Imperial" : "Metric";
+            string units = btnImperial.BackColor == ActiveColour ? "Imperial" : "Metric";
+            if (units != Properties.Settings.Default.Units) FormManager.CloseUnitPages();
+            Properties.Settings.Default.Units = units;
             Properties.Settings.Default.ResumeJobOnStart = btnResumeOn.BackColor == ActiveColour;
 
             Properties.Settings.Default.Save();
