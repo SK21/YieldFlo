@@ -238,6 +238,10 @@ namespace YieldFlo.Forms
 
         private void UpdateStatusBar()
         {
+            // Changes without a button press when the module reports a work switch or the
+            // GPS source is changed.
+            if (Core.Collector != null && Core.Collector.ManuallyPaused != _shownPaused) SetJobButtons(true);
+
             bool gpsOk = Core.GPS.IsConnected;
             bool modOk = Core.ModuleConnected
                 && (DateTime.UtcNow - Core.LastModuleReceive).TotalSeconds < 5;
@@ -351,7 +355,7 @@ namespace YieldFlo.Forms
 
         private void btnStart_Click(object sender, EventArgs e)
         {
-            if (Core.Collector.IsRecording) return;
+            if (Core.Collector.IsRecording && !Core.Collector.ManuallyPaused) return;
 
             if (Core.Collector.ActiveJobId > 0)
             {
@@ -405,6 +409,8 @@ namespace YieldFlo.Forms
         private static readonly Color BtnOffFore   = Color.FromArgb(95, 95, 95);
         private static readonly Color BtnOffBorder = Color.FromArgb(70, 70, 70);
 
+        private bool _shownPaused;
+
         private void SetJobButtons(bool jobActive)
         {
             // jobActive param is ignored — button states are derived from the job
@@ -414,8 +420,8 @@ namespace YieldFlo.Forms
             // "light up" mid-harvest and thinks they need to press it.
             var col = Core.Collector;
             bool hasJob = col != null && col.ActiveJobId > 0;
-            // Manual pause zeroes both flags; auto-pause keeps IsAutoPaused set.
-            bool manuallyPaused = hasJob && !col.IsRecording && !col.IsAutoPaused;
+            bool manuallyPaused = hasJob && col.ManuallyPaused;
+            _shownPaused = manuallyPaused;
 
             // Start (▶) = create a new job (none active) or resume a manually
             // paused one. Icon is constant; availability shows via lit/dark colour.

@@ -117,6 +117,7 @@ namespace YieldFlo.Communication
                 {
                     // ── AOG GPS packets (PGN 33152 = 0x8180) ─────────────────
                     case 33152:
+                        if (Core.GPS.IsSerial) break;   // GPS comes from clsNmeaSerial
                         if (data.Length > 4)
                         {
                             switch (data[3])

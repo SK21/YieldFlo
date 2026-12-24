@@ -399,4 +399,13 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <data name="lgUnitKg" xml:space="preserve"><value>kg</value></data>
   <data name="lgUnitM" xml:space="preserve"><value>m</value></data>
 
+  <!-- GPS tab on the Comm page -->
+  <data name="lgGpsSource" xml:space="preserve"><value>GPS Source</value></data>
+  <data name="lgGpsSerial" xml:space="preserve"><value>Serial (NMEA)</value></data>
+  <data name="lgBaudRate" xml:space="preserve"><value>Baud Rate</value></data>
+  <data name="lgGpsNoData" xml:space="preserve"><value>No GPS data</value></data>
+  <data name="lgGpsNoFix" xml:space="preserve"><value>No fix</value></data>
+  <data name="lgGpsNoSpeed" xml:space="preserve"><value>No speed. Turn on VTG or RMC in the receiver.</value></data>
+  <data name="lgGpsPortInUse" xml:space="preserve"><value>This port is used by the CAN adapter. Choose another.</value></data>
+
 </root>

@@ -35,7 +35,7 @@ YieldFlo receives GPS and section control data from AOG over a local network (UD
 |------|-------------|
 | Operating system | Windows 10 or Windows 11 |
 | .NET Framework | 4.8 (pre-installed on Windows 10 May 2019 Update and later) |
-| AgOpenGPS | Running on the same PC or local network |
+| GPS | AgOpenGPS running on the same PC or local network, or a receiver with a serial NMEA output |
 
 **No installer is required.** Extract the YieldFlo folder to any location and run `YieldFlo.exe`.
 
@@ -50,7 +50,7 @@ YieldFlo receives GPS and section control data from AOG over a local network (UD
 ### Network
 
 - **WiFi mode:** on new installs the tablet runs its own hotspot and the module joins it — see [Comm](#13-comm). The PC and module can also share an existing WiFi network.
-- AOG must be running and broadcasting GPS/section data on the local network
+- AOG must be running and broadcasting GPS/section data on the local network, unless GPS comes from a serial receiver — see [GPS tab](#gps-tab)
 
 ### Recommended first-run setup
 
@@ -162,6 +162,12 @@ Recording also stops if the yield sensor stops reading — the module reports a 
 Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.
 
 The pass in progress is ended at the last good position, so the map shows a gap over the ground crossed while the sensor was down rather than filling it in with a yield that was never measured. That ground is not counted in the job's acres or bushels.
+
+### Without AgOpenGPS
+
+Without AgOpenGPS there are no sections. Press **Start** when the header enters the crop and **Pause** when it leaves. After **Pause**, the grain still in the combine is counted before the job pauses.
+
+A new or reopened job waits for **Start**. With a work switch fitted, the switch does this instead and the buttons are not needed.
 
 ### Manual pause and resume
 
@@ -684,6 +690,21 @@ Leave **WiFi / Ethernet** enabled, select Ethernet mode in the module's web port
 | **PCAN** | Peak PCAN-USB | Install the PEAK device driver package (includes PCAN-Basic) from peak-system.com — no files need to be copied. The COM Port setting is ignored — the first adapter found on PCAN USB channels 1–8 is used. |
 
 If CAN fails to start, the reason is written to the error log in `Documents\YieldFlo\Logs`.
+
+### GPS tab
+
+Sets where position and speed come from. Press **Save** to apply; no restart is needed.
+
+| Item | Description |
+|------|-------------|
+| **GPS Source** | **AgOpenGPS** (default), or **Serial (NMEA)** for a receiver connected to a COM port. |
+| **COM Port** | The receiver's port. The button beside it refreshes the list. |
+| **Baud Rate** | Must match the receiver. |
+| **Status** | Fix type and updates per second. Red text explains a problem. |
+
+The receiver must send GGA, and VTG or RMC, 5 times a second or more. Check its signal level before connecting it: a normal USB serial adapter is RS232.
+
+With a serial receiver, measure the header's **Ahead of Pivot** distance from the GPS antenna.
 
 ---
 

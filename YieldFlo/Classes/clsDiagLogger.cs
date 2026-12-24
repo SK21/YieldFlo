@@ -176,7 +176,9 @@ namespace YieldFlo.Classes
                         (Core.Collector?.ActiveJobId ?? -1).ToString(ci),
                         // 1/0 rather than True/False — these two are meant to be
                         // plotted against Sensor1 in a spreadsheet.
-                        ((Core.GPS?.SectionsActive ?? false) ? 1 : 0).ToString(ci),
+                        // Without AOG there are no sections: what stands in for them.
+                        ((Core.GPS.IsSerial ? Core.Collector?.HarvestActive ?? false
+                                            : Core.GPS.SectionsActive) ? 1 : 0).ToString(ci),
                         (Core.Collector?.PipelineCount ?? -1).ToString(ci),
                         ((Core.Collector?.IsDrainingTail ?? false) ? 1 : 0).ToString(ci),
                         (Core.LastSensor1Valid ? 1 : 0).ToString(ci),

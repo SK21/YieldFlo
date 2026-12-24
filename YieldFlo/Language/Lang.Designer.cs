@@ -328,5 +328,12 @@ namespace YieldFlo.Language
         internal static string lgKbCombineId            => Get("lgKbCombineId");
         internal static string lgJobColon               => Get("lgJobColon");
         internal static string lgDateColon              => Get("lgDateColon");
+        internal static string lgGpsSource              => Get("lgGpsSource");
+        internal static string lgGpsSerial              => Get("lgGpsSerial");
+        internal static string lgBaudRate               => Get("lgBaudRate");
+        internal static string lgGpsNoData              => Get("lgGpsNoData");
+        internal static string lgGpsNoFix               => Get("lgGpsNoFix");
+        internal static string lgGpsNoSpeed             => Get("lgGpsNoSpeed");
+        internal static string lgGpsPortInUse           => Get("lgGpsPortInUse");
     }
 }

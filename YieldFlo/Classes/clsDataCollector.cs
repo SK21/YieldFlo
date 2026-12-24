@@ -48,10 +48,22 @@ namespace YieldFlo.Classes
         private PendingPoint _lastDrained;
         private bool _lastDrainedUnwritten;
 
-        // Whether crop is entering the machine: AOG's sections, and the work switch too
-        // when the module has one. Everything that asks this asks here.
-        public bool HarvestActive => Core.GPS.SectionsActive
-            && (!Core.WorkSwitchFitted || Core.WorkSwitchOn);
+        // Set by Start and cleared by Pause. Only decides anything without AOG and
+        // without a work switch.
+        private bool _started;
+        public bool UsesStartPause => Core.GPS.IsSerial && !Core.WorkSwitchFitted;
+
+        // Whether crop is entering the machine. Everything that asks this asks here.
+        // With AOG: its sections, and the work switch too when the module has one.
+        // Without: the work switch, or Start and Pause when there isn't one.
+        public bool HarvestActive => Core.GPS.IsSerial
+            ? (Core.WorkSwitchFitted ? Core.WorkSwitchOn : _started)
+            : Core.GPS.SectionsActive && (!Core.WorkSwitchFitted || Core.WorkSwitchOn);
+
+        // Waiting for the operator to press Start. A manual pause zeroes both flags;
+        // an auto-pause keeps IsAutoPaused set.
+        public bool ManuallyPaused => ActiveJobId > 0
+            && (UsesStartPause ? !_started : !IsRecording && !IsAutoPaused);
 
         public bool IsRecording { get; private set; }
         public bool IsAutoPaused { get; private set; }  // true only when paused by AOG condition (not manually)
@@ -264,6 +276,7 @@ namespace YieldFlo.Classes
             MarkTotalsSaved();
             IsRecording  = false;
             IsAutoPaused = true;   // starts recording when sections come on
+            _started     = false;  // without AOG, waits for Start
         }
 
         public void RenameActiveJob(string name) => ActiveJobName = name;
@@ -271,6 +284,7 @@ namespace YieldFlo.Classes
         public void StopJob()
         {
             IsRecording = false;
+            _started = false;
             ResetPipeline();   // grain still in transit is abandoned on an explicit stop
             if (ActiveJobId > 0 && Core.Database != null)
             {
@@ -282,8 +296,18 @@ namespace YieldFlo.Classes
         }
 
         // Manual pause discards in-transit positions; their flow can't be
-        // matched after an arbitrary pause.
-        public void PauseJob() { IsRecording = false; IsAutoPaused = false; _pipeline.Clear(); _tailActive = false; }
+        // matched after an arbitrary pause. When Start and Pause stand in for AOG's
+        // sections, Pause ends the pass instead: no new area, but OnGpsUpdate still
+        // counts the grain in transit and then auto-pauses.
+        public void PauseJob()
+        {
+            _started = false;
+            if (UsesStartPause) return;
+            IsRecording = false;
+            IsAutoPaused = false;
+            _pipeline.Clear();
+            _tailActive = false;
+        }
 
         // Abandon everything in transit: buffered positions, the yield average
         // in progress, and any unwritten drained point that belonged to them.
@@ -308,6 +332,7 @@ namespace YieldFlo.Classes
         public void SuspendJob()
         {
             IsRecording = false;
+            _started = false;
             ResetPipeline();
             if (ActiveJobId > 0 && Core.Database != null)
                 Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalAcres, TotalBushels);
@@ -315,7 +340,14 @@ namespace YieldFlo.Classes
             ActiveJobName = "";
         }
 
-        public void ResumeJob() { IsRecording = false; IsAutoPaused = true; }  // re-arms auto-resume; recording starts when sections come on
+        // Re-arms auto-resume; recording starts when HarvestActive does.
+        public void ResumeJob()
+        {
+            _started = true;
+            if (UsesStartPause && IsRecording) return;   // last pass still draining
+            IsRecording = false;
+            IsAutoPaused = true;
+        }
 
         /// <summary>
         /// Loads a previously created job, restoring its accumulated totals.
@@ -348,6 +380,7 @@ namespace YieldFlo.Classes
             MarkTotalsSaved();
             IsRecording  = false;
             IsAutoPaused = true;   // auto-resumes once AOG connects and harvesting starts
+            _started     = false;  // without AOG, waits for Start
         }
 
         /// <summary>

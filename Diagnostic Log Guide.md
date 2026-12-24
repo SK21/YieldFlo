@@ -116,7 +116,7 @@ Common to both builds:
 | `SpeedKmh` | GPS | Ground speed at that moment |
 | `YieldRate` | app | Instantaneous yield computed from this packet |
 | `JobId` | app | Active job, or −1 when nothing is recording |
-| `Sections` | app | 1 = AOG sections on, 0 = off |
+| `Sections` | app | 1 = AOG sections on, 0 = off. Without AOG: the work switch, or Start and Pause |
 | `PipelineCount` | app | Positions buffered waiting for their grain to reach the sensor |
 | `Tail` | app | 1 while grain leaving the machine after a pass end is still being counted |
 | `S1Valid` | 5 Hz packet | 1 = the module's sensor reading is good. 0 = the `Sensor1` value was not measured |

@@ -3,6 +3,7 @@ using System.Drawing;
 using System.IO.Ports;
 using System.Windows.Forms;
 using YieldFlo.Classes;
+using YieldFlo.Communication;
 using YieldFlo.Language;
 
 namespace YieldFlo.Forms
@@ -11,6 +12,7 @@ namespace YieldFlo.Forms
     // frmMenuComm. The two Enabled boxes are exclusive — the app talks to the module over
     // WiFi/Ethernet (UDP) or CAN, never both. Nothing applies until Save; a change of
     // transport, driver or port still asks for a restart, the tablet hotspot applies at once.
+    // The third tab is where GPS comes from, AOG or a serial receiver; that applies at once too.
     public partial class frmMenuComm : Form
     {
         private bool _dragging;
@@ -103,7 +105,7 @@ namespace YieldFlo.Forms
                 {
                     if (c is Label) continue;           // labels keep their Designer colours
                     c.ForeColor = fore;
-                    if (c is Button btn && btn != btnRescanPorts)
+                    if (c is Button btn && btn != btnRescanPorts && btn != btnGpsRescan)
                     {
                         btn.BackColor = InactiveColour;
                         btn.ForeColor = Color.White;
@@ -144,6 +146,10 @@ namespace YieldFlo.Forms
             LoadCanPortCombo();
             cbCanPort.SelectedIndex = cbCanPort.FindStringExact(Properties.Settings.Default.CanPort);
 
+            SetToggle(btnGpsAog, btnGpsSerial, Properties.Settings.Default.GpsSource != "Serial");
+            LoadGpsPortCombo(Properties.Settings.Default.GpsPort);
+            cbGpsBaud.SelectedIndex = cbGpsBaud.FindStringExact(Properties.Settings.Default.GpsBaud.ToString());
+
             // tablet hotspot: Windows' current state, and whether the firewall lets module
             // data in from it
             SetToggle(btnHotspotOn, btnHotspotOff, Properties.Settings.Default.TabletHotspot);
@@ -160,6 +166,21 @@ namespace YieldFlo.Forms
                     cbCanPort.Items.Add(port);
             }
             catch { }
+        }
+
+        // The saved port stays in the list while its adapter is unplugged, so Save doesn't
+        // lose it.
+        private void LoadGpsPortCombo(string selected)
+        {
+            cbGpsPort.Items.Clear();
+            try
+            {
+                foreach (string port in SerialPort.GetPortNames())
+                    if (!cbGpsPort.Items.Contains(port)) cbGpsPort.Items.Add(port);
+            }
+            catch { }
+            if (!string.IsNullOrEmpty(selected) && !cbGpsPort.Items.Contains(selected)) cbGpsPort.Items.Add(selected);
+            cbGpsPort.SelectedIndex = cbGpsPort.FindStringExact(selected ?? "");
         }
 
         private void SetToggle(Button active, Button inactive, bool firstActive)
@@ -185,6 +206,10 @@ namespace YieldFlo.Forms
             LoadCanPortCombo();
             cbCanPort.SelectedIndex = cbCanPort.FindStringExact(current);
         }
+
+        private void btnGpsAog_Click(object sender, EventArgs e) => SetToggle(btnGpsAog, btnGpsSerial, true);
+        private void btnGpsSerial_Click(object sender, EventArgs e) => SetToggle(btnGpsAog, btnGpsSerial, false);
+        private void btnGpsRescan_Click(object sender, EventArgs e) => LoadGpsPortCombo(cbGpsPort.SelectedItem?.ToString());
 
         private void tmrStatus_Tick(object sender, EventArgs e) => UpdateStatus();
 
@@ -219,6 +244,33 @@ namespace YieldFlo.Forms
             lblCanStatus.ForeColor = connected ? OkabeIto.BluishGreen : OkabeIto.Vermillion;
 
             UpdateHotspotStatus();
+            UpdateGpsStatus();
+        }
+
+        // The source in use, not what is selected above it — that applies on Save.
+        private void UpdateGpsStatus()
+        {
+            bool ok = Core.GPS.IsConnected;
+            string text;
+            if (!Core.GPS.IsSerial)
+            {
+                text = "AgOpenGPS: " + (ok ? Lang.lgConnected : Lang.lgNotConnected);
+            }
+            else
+            {
+                clsNmeaSerial N = Core.GpsSerial;
+                text = Properties.Settings.Default.GpsPort + ": ";
+                if (!N.Receiving) text += Lang.lgGpsNoData;
+                else if (!ok || N.FixQuality == 0) { text += Lang.lgGpsNoFix; ok = false; }
+                else
+                {
+                    string fix = N.FixQuality == 4 ? "RTK" : N.FixQuality == 5 ? "RTK float" : N.FixQuality == 2 ? "DGPS" : "GPS";
+                    text += fix + ", " + N.UpdateRate.ToString("F0") + " Hz";
+                    if (!N.HasSpeed) { text += ".  " + Lang.lgGpsNoSpeed; ok = false; }
+                }
+            }
+            lblGpsStatus.Text = text;
+            lblGpsStatus.ForeColor = ok ? OkabeIto.BluishGreen : OkabeIto.Vermillion;
         }
 
         private static void ShowModule(Label lbl, bool inUse, bool connected, string suffix)
@@ -327,6 +379,18 @@ namespace YieldFlo.Forms
         private void btnSave_Click(object sender, EventArgs e)
         {
             bool wifi = ckWifi.Checked;
+            bool gpsSerial = btnGpsSerial.BackColor == ActiveColour;
+            string gpsPort = cbGpsPort.SelectedItem?.ToString() ?? "";
+
+            // Only SLCAN adapters use a COM port, and only one program part can have it open.
+            if (gpsSerial && !wifi && gpsPort != "" && cbCanDriver.SelectedItem?.ToString() == "SLCAN"
+                && gpsPort == cbCanPort.SelectedItem?.ToString())
+            {
+                tabComm.SelectedTab = tabGps;
+                frmMsgBox.Inform(this, Lang.lgGpsPortInUse, Lang.lgGPS);
+                return;
+            }
+
             Properties.Settings.Default.ModuleCommType = wifi ? "UDP" : "CAN";
 
             if (!wifi)
@@ -342,7 +406,15 @@ namespace YieldFlo.Forms
 
             Properties.Settings.Default.TabletHotspot = btnHotspotOn.BackColor == ActiveColour;
 
+            bool gpsChanged = gpsSerial != (Properties.Settings.Default.GpsSource == "Serial")
+                           || gpsPort != Properties.Settings.Default.GpsPort
+                           || cbGpsBaud.Text != Properties.Settings.Default.GpsBaud.ToString();
+            Properties.Settings.Default.GpsSource = gpsSerial ? "Serial" : "AOG";
+            Properties.Settings.Default.GpsPort = gpsPort;
+            if (int.TryParse(cbGpsBaud.Text, out int baud)) Properties.Settings.Default.GpsBaud = baud;
+
             Properties.Settings.Default.Save();
+            if (gpsChanged) Core.ApplyGpsSource();
             ApplyHotspot(Properties.Settings.Default.TabletHotspot && wifi);
             Props.ShowMessage(Lang.lgSettingsSaved);
 

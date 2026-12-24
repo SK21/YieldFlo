@@ -17,6 +17,7 @@ namespace YieldFlo.Classes
         public static UDPComm UDPmodule;                        // YieldFlo module    recv:30100 (WiFi mode)
         public static CanModuleComm CanModule = new CanModuleComm(); // YieldFlo module    CAN mode
         public static clsGPS GPS = new clsGPS();
+        public static clsNmeaSerial GpsSerial;                 // GPS without AOG (NMEA on a COM port)
         public static clsYieldCalculator Yield;
         public static clsDataCollector Collector;
         public static DB Database;
@@ -137,6 +138,7 @@ namespace YieldFlo.Classes
                 RestoreCalRunState();
                 Collector = new clsDataCollector();
 
+                GPS.IsSerial = Properties.Settings.Default.GpsSource == "Serial";
                 SeedDefaultData();
                 TryResumeLastJob();
 
@@ -157,6 +159,9 @@ namespace YieldFlo.Classes
                 UDPaog.Start();
                 if (!UDPaog.IsRunning)
                     Props.ShowMessage(Lang.lgAogUdpFailed, "", 3000, true);
+
+                GpsSerial = new clsNmeaSerial(MainForm);
+                ApplyGpsSource();
 
                 // CAN (only if configured)
                 if (Props.CanEnabled)
@@ -203,6 +208,7 @@ namespace YieldFlo.Classes
                 IsShuttingDown = true;
                 SafeTry(() => MainTimer.Enabled = false);
                 SafeTry(() => UDPaog?.Stop());
+                SafeTry(() => GpsSerial?.Stop());
                 SafeTry(() => UDPmodule?.Stop());
                 SafeTry(() => CanModule?.Stop());
                 if (Properties.Settings.Default.ResumeJobOnStart && Collector?.ActiveJobId > 0)
@@ -324,6 +330,15 @@ namespace YieldFlo.Classes
             Application.ApplicationExit += (s, ev) =>
                 System.Diagnostics.Process.Start(Application.ExecutablePath, args);
             Application.Exit();
+        }
+
+        /// <summary>Puts the saved GPS source into effect, at start-up and from the Comm page.</summary>
+        public static void ApplyGpsSource()
+        {
+            var s = Properties.Settings.Default;
+            GPS.IsSerial = s.GpsSource == "Serial";
+            if (GPS.IsSerial) GpsSerial.Start(s.GpsPort, s.GpsBaud);
+            else GpsSerial.Stop();
         }
 
         public static void RaiseColorChanged() => SafeEvent.Raise(ColorChanged);

@@ -100,5 +100,14 @@
     <Setting Name="HotspotDefaultSet" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
+    <Setting Name="GpsSource" Type="System.String" Scope="User">
+      <Value Profile="(Default)">AOG</Value>
+    </Setting>
+    <Setting Name="GpsPort" Type="System.String" Scope="User">
+      <Value Profile="(Default)"></Value>
+    </Setting>
+    <Setting Name="GpsBaud" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">19200</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

@@ -40,6 +40,16 @@ namespace YieldFlo.Forms
             this.cbCanPort = new System.Windows.Forms.ComboBox();
             this.btnRescanPorts = new System.Windows.Forms.Button();
             this.lblCanStatus = new System.Windows.Forms.Label();
+            this.tabGps = new System.Windows.Forms.TabPage();
+            this.lblGpsSource = new System.Windows.Forms.Label();
+            this.btnGpsAog = new System.Windows.Forms.Button();
+            this.btnGpsSerial = new System.Windows.Forms.Button();
+            this.lblGpsPort = new System.Windows.Forms.Label();
+            this.cbGpsPort = new System.Windows.Forms.ComboBox();
+            this.btnGpsRescan = new System.Windows.Forms.Button();
+            this.lblGpsBaud = new System.Windows.Forms.Label();
+            this.cbGpsBaud = new System.Windows.Forms.ComboBox();
+            this.lblGpsStatus = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnClose = new System.Windows.Forms.Button();
             this.tmrStatus = new System.Windows.Forms.Timer(this.components);
@@ -48,6 +58,7 @@ namespace YieldFlo.Forms
             this.tabComm.SuspendLayout();
             this.tabWifi.SuspendLayout();
             this.tabCan.SuspendLayout();
+            this.tabGps.SuspendLayout();
             this.SuspendLayout();
             //
             // pnlTitle
@@ -88,8 +99,9 @@ namespace YieldFlo.Forms
             //
             this.tabComm.Controls.Add(this.tabWifi);
             this.tabComm.Controls.Add(this.tabCan);
+            this.tabComm.Controls.Add(this.tabGps);
             this.tabComm.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.tabComm.ItemSize = new System.Drawing.Size(272, 26);
+            this.tabComm.ItemSize = new System.Drawing.Size(181, 26);
             this.tabComm.Location = new System.Drawing.Point(4, 8);
             this.tabComm.Name = "tabComm";
             this.tabComm.SelectedIndex = 0;
@@ -336,6 +348,127 @@ namespace YieldFlo.Forms
             this.lblCanStatus.TabIndex = 6;
             this.lblCanStatus.Text = Lang.lgAdapterColon + " --";
             //
+            // tabGps
+            //
+            this.tabGps.Controls.Add(this.lblGpsSource);
+            this.tabGps.Controls.Add(this.btnGpsAog);
+            this.tabGps.Controls.Add(this.btnGpsSerial);
+            this.tabGps.Controls.Add(this.lblGpsPort);
+            this.tabGps.Controls.Add(this.cbGpsPort);
+            this.tabGps.Controls.Add(this.btnGpsRescan);
+            this.tabGps.Controls.Add(this.lblGpsBaud);
+            this.tabGps.Controls.Add(this.cbGpsBaud);
+            this.tabGps.Controls.Add(this.lblGpsStatus);
+            this.tabGps.Location = new System.Drawing.Point(4, 30);
+            this.tabGps.Name = "tabGps";
+            this.tabGps.Padding = new System.Windows.Forms.Padding(3);
+            this.tabGps.Size = new System.Drawing.Size(544, 302);
+            this.tabGps.TabIndex = 2;
+            this.tabGps.Text = Lang.lgGPS;
+            this.tabGps.UseVisualStyleBackColor = true;
+            //
+            // lblGpsSource
+            //
+            this.lblGpsSource.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.lblGpsSource.Location = new System.Drawing.Point(8, 8);
+            this.lblGpsSource.Name = "lblGpsSource";
+            this.lblGpsSource.Size = new System.Drawing.Size(528, 26);
+            this.lblGpsSource.TabIndex = 0;
+            this.lblGpsSource.ForeColor = System.Drawing.Color.Silver;
+            this.lblGpsSource.Text = Lang.lgGpsSource;
+            //
+            // btnGpsAog
+            //
+            this.btnGpsAog.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnGpsAog.Location = new System.Drawing.Point(8, 38);
+            this.btnGpsAog.Name = "btnGpsAog";
+            this.btnGpsAog.Size = new System.Drawing.Size(260, 48);
+            this.btnGpsAog.TabIndex = 1;
+            this.btnGpsAog.FlatAppearance.BorderSize = 0;
+            this.btnGpsAog.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGpsAog.ForeColor = System.Drawing.Color.White;
+            this.btnGpsAog.UseVisualStyleBackColor = false;
+            this.btnGpsAog.Text = "AgOpenGPS";
+            this.btnGpsAog.Click += new System.EventHandler(this.btnGpsAog_Click);
+            //
+            // btnGpsSerial
+            //
+            this.btnGpsSerial.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnGpsSerial.Location = new System.Drawing.Point(276, 38);
+            this.btnGpsSerial.Name = "btnGpsSerial";
+            this.btnGpsSerial.Size = new System.Drawing.Size(260, 48);
+            this.btnGpsSerial.TabIndex = 2;
+            this.btnGpsSerial.FlatAppearance.BorderSize = 0;
+            this.btnGpsSerial.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGpsSerial.ForeColor = System.Drawing.Color.White;
+            this.btnGpsSerial.UseVisualStyleBackColor = false;
+            this.btnGpsSerial.Text = Lang.lgGpsSerial;
+            this.btnGpsSerial.Click += new System.EventHandler(this.btnGpsSerial_Click);
+            //
+            // lblGpsPort
+            //
+            this.lblGpsPort.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.lblGpsPort.Location = new System.Drawing.Point(8, 104);
+            this.lblGpsPort.Name = "lblGpsPort";
+            this.lblGpsPort.Size = new System.Drawing.Size(260, 26);
+            this.lblGpsPort.TabIndex = 3;
+            this.lblGpsPort.ForeColor = System.Drawing.Color.Silver;
+            this.lblGpsPort.Text = Lang.lgComPort;
+            //
+            // cbGpsPort
+            //
+            this.cbGpsPort.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
+            this.cbGpsPort.Location = new System.Drawing.Point(8, 136);
+            this.cbGpsPort.Name = "cbGpsPort";
+            this.cbGpsPort.Size = new System.Drawing.Size(188, 32);
+            this.cbGpsPort.TabIndex = 4;
+            this.cbGpsPort.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            //
+            // btnGpsRescan
+            //
+            this.btnGpsRescan.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnGpsRescan.Location = new System.Drawing.Point(204, 132);
+            this.btnGpsRescan.Name = "btnGpsRescan";
+            this.btnGpsRescan.Size = new System.Drawing.Size(64, 40);
+            this.btnGpsRescan.TabIndex = 5;
+            this.btnGpsRescan.BackColor = System.Drawing.Color.FromArgb(80, 80, 80);
+            this.btnGpsRescan.FlatAppearance.BorderSize = 0;
+            this.btnGpsRescan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGpsRescan.ForeColor = System.Drawing.Color.White;
+            this.btnGpsRescan.UseVisualStyleBackColor = false;
+            this.btnGpsRescan.Image = ((System.Drawing.Image)(resources.GetObject("btnRescanPorts.Image")));
+            this.btnGpsRescan.Click += new System.EventHandler(this.btnGpsRescan_Click);
+            //
+            // lblGpsBaud
+            //
+            this.lblGpsBaud.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.lblGpsBaud.Location = new System.Drawing.Point(276, 104);
+            this.lblGpsBaud.Name = "lblGpsBaud";
+            this.lblGpsBaud.Size = new System.Drawing.Size(260, 26);
+            this.lblGpsBaud.TabIndex = 6;
+            this.lblGpsBaud.ForeColor = System.Drawing.Color.Silver;
+            this.lblGpsBaud.Text = Lang.lgBaudRate;
+            //
+            // cbGpsBaud
+            //
+            this.cbGpsBaud.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
+            this.cbGpsBaud.Location = new System.Drawing.Point(276, 136);
+            this.cbGpsBaud.Name = "cbGpsBaud";
+            this.cbGpsBaud.Size = new System.Drawing.Size(260, 32);
+            this.cbGpsBaud.TabIndex = 7;
+            this.cbGpsBaud.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbGpsBaud.Items.AddRange(new object[] { "4800", "9600", "19200", "38400", "57600", "115200", "230400", "460800" });
+            //
+            // lblGpsStatus
+            //
+            this.lblGpsStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold);
+            this.lblGpsStatus.Location = new System.Drawing.Point(8, 190);
+            this.lblGpsStatus.Name = "lblGpsStatus";
+            this.lblGpsStatus.Size = new System.Drawing.Size(528, 44);
+            this.lblGpsStatus.TabIndex = 8;
+            this.lblGpsStatus.ForeColor = System.Drawing.Color.Silver;
+            this.lblGpsStatus.Text = "--";
+            //
             // btnSave
             //
             this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(0)))));
@@ -388,6 +521,7 @@ namespace YieldFlo.Forms
             this.pnlTitle.ResumeLayout(false);
             this.tabWifi.ResumeLayout(false);
             this.tabCan.ResumeLayout(false);
+            this.tabGps.ResumeLayout(false);
             this.tabComm.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);
             this.ResumeLayout(false);
@@ -417,6 +551,16 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.ComboBox cbCanPort;
         private System.Windows.Forms.Button   btnRescanPorts;
         private System.Windows.Forms.Label    lblCanStatus;
+        private System.Windows.Forms.TabPage  tabGps;
+        private System.Windows.Forms.Label    lblGpsSource;
+        private System.Windows.Forms.Button   btnGpsAog;
+        private System.Windows.Forms.Button   btnGpsSerial;
+        private System.Windows.Forms.Label    lblGpsPort;
+        private System.Windows.Forms.ComboBox cbGpsPort;
+        private System.Windows.Forms.Button   btnGpsRescan;
+        private System.Windows.Forms.Label    lblGpsBaud;
+        private System.Windows.Forms.ComboBox cbGpsBaud;
+        private System.Windows.Forms.Label    lblGpsStatus;
         private System.Windows.Forms.Button   btnSave;
         private System.Windows.Forms.Button   btnClose;
         private System.Windows.Forms.Timer    tmrStatus;

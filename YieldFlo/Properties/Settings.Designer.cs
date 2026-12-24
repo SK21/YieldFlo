@@ -320,5 +320,33 @@ namespace YieldFlo.Properties
             get { return ((bool)(this["HotspotDefaultSet"])); }
             set { this["HotspotDefaultSet"] = value; }
         }
+
+        // "AOG" or "Serial" — see Core.ApplyGpsSource
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("AOG")]
+        public string GpsSource
+        {
+            get { return ((string)(this["GpsSource"])); }
+            set { this["GpsSource"] = value; }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string GpsPort
+        {
+            get { return ((string)(this["GpsPort"])); }
+            set { this["GpsPort"] = value; }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("19200")]
+        public int GpsBaud
+        {
+            get { return ((int)(this["GpsBaud"])); }
+            set { this["GpsBaud"] = value; }
+        }
     }
 }

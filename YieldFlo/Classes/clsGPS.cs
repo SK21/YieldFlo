@@ -1,11 +1,15 @@
 namespace YieldFlo.Classes
 {
     /// <summary>
-    /// Holds the latest GPS fix received from AgOpenGPS via UDP.
-    /// Populated by UDPComm.HandleData when PGN 33152 / sub-type 100 or 208 arrives.
+    /// Holds the latest GPS fix, received from AgOpenGPS via UDP or from a receiver's
+    /// serial NMEA output. Populated by UDPComm.HandleData when PGN 33152 / sub-type 100
+    /// or 208 arrives, or by clsNmeaSerial.
     /// </summary>
     public class clsGPS
     {
+        // The source chosen on the Comm page: serial NMEA, or AOG when false.
+        public bool IsSerial { get; set; }
+
         public double Latitude { get; set; }
         public double Longitude { get; set; }
         public float Heading { get; set; }      // degrees
@@ -30,6 +34,22 @@ namespace YieldFlo.Classes
         {
             get => _sectionsActive && (System.DateTime.UtcNow - _sectionsAtUtc).TotalSeconds < 4.0;
             set { _sectionsActive = value; _sectionsAtUtc = System.DateTime.UtcNow; }
+        }
+
+        // Course over ground wanders when nearly stopped, and the header position is
+        // worked out from it, so below 1 km/h the last heading is kept.
+        private const float MinCourseSpeedKmh = 1.0f;
+
+        public void SetFromNmea(double latitude, double longitude, float altitude, byte fixQuality,
+                                float speedKmh, float? course)
+        {
+            Latitude = latitude;
+            Longitude = longitude;
+            Altitude = altitude;
+            FixQuality = fixQuality;
+            Speed = speedKmh;
+            if (course.HasValue && speedKmh >= MinCourseSpeedKmh) Heading = course.Value;
+            _lastFixUtc = System.DateTime.UtcNow;
         }
 
         public void ParseByteData(byte[] data, byte subType)
