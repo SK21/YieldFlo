@@ -12,9 +12,9 @@ namespace YieldFlo.Database
         public double Elevation { get; set; }   // metres
         public float Speed { get; set; }        // km/h
         public float Heading { get; set; }      // degrees
-        public double YieldRate { get; set; }   // bu/ac
+        public double YieldRate { get; set; }   // kg/ha
         public double Moisture { get; set; }    // %
-        public double AcresAccumulated { get; set; }
+        public double HaAccumulated { get; set; }
         public double Sensor1Raw { get; set; }
         public double Sensor2Raw { get; set; }
         public int ModuleRpm { get; set; }      // elevator RPM from the module packet; fixed reference 200 when no RPM sensor fitted

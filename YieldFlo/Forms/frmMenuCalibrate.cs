@@ -122,7 +122,7 @@ namespace YieldFlo.Forms
                 UpdateCalMeasuredLabel();
                 _calTimer.Start();
             }
-            else if ((Core.Yield?.CalRunBushels ?? 0) > 0)
+            else if ((Core.Yield?.CalRunKg ?? 0) > 0)
             {
                 UpdateCalMeasuredLabel();
             }
@@ -219,11 +219,11 @@ namespace YieldFlo.Forms
         {
             if (Props.IsMetric) return;
 
-            // Held as bushels across the switch so the same physical amount comes
+            // Held as kg across the switch so the same physical amount comes
             // back in the new unit. Reinterpreting the digits instead would turn
             // 21,500 lbs into 21,500 bu without a word.
-            double actualBu = DisplayMassToInternalBushels((double)numActualWeight.Value);
-            double fieldBu  = DisplayMassToInternalBushels((double)numFieldWeight.Value);
+            double actualMassKg = EntryToKg((double)numActualWeight.Value);
+            double fieldMassKg  = EntryToKg((double)numFieldWeight.Value);
 
             Properties.Settings.Default.ImperialMassUnit = Props.EntryInBushels ? "lbs" : "bu";
             Properties.Settings.Default.Save();
@@ -232,8 +232,8 @@ namespace YieldFlo.Forms
             // above the old ceiling would clamp.
             ApplyUnits();
 
-            numActualWeight.Value = ClampToBox(numActualWeight, InternalBushelsToDisplayMass(actualBu));
-            numFieldWeight.Value  = ClampToBox(numFieldWeight,  InternalBushelsToDisplayMass(fieldBu));
+            numActualWeight.Value = ClampToBox(numActualWeight, KgToEntry(actualMassKg));
+            numFieldWeight.Value  = ClampToBox(numFieldWeight,  KgToEntry(fieldMassKg));
 
             UpdateFieldImplied();
         }
@@ -361,7 +361,7 @@ namespace YieldFlo.Forms
             // been entered yet is a real measurement the operator may still be driving
             // to a scale to collect, and it can now be days old — so it is not thrown
             // away silently. Only asked when there is something to lose.
-            if (!(Core.Yield?.IsCalRunActive ?? false) && (Core.Yield?.CalRunBushels ?? 0) > 0)
+            if (!(Core.Yield?.IsCalRunActive ?? false) && (Core.Yield?.CalRunKg ?? 0) > 0)
             {
                 using var dlg = new frmMsgBox(
                     string.Format(Lang.lgCalRunDiscardPrompt, CalRunMeasuredText(), CalRunWhenText()),
@@ -394,31 +394,29 @@ namespace YieldFlo.Forms
             // test-weight sources (to catch a Props/Yield mismatch), and the
             // computed result, including the two paths where Apply does nothing.
             double enteredDisplay = (double)numActualWeight.Value;
-            double actualBushels  = DisplayMassToInternalBushels(enteredDisplay);
+            double actualKg  = EntryToKg(enteredDisplay);
             double oldFactor      = Core.Yield?.YieldFactor ?? 0;
-            double calRunBushels  = Core.Yield?.CalRunBushels ?? 0;
-            double twKgDisplay    = Props.TestWeightKgPerBu;
+            double calRunKg  = Core.Yield?.CalRunKg ?? 0;
             double twLbsYield     = Core.Yield?.TestWeightLbsBu ?? 0;
 
             string diag = "ApplyCal: "
                 + $"entered={enteredDisplay:F1} {Props.EntryMassUnit}, "
-                + $"actualBushels={actualBushels:F4}, "
-                + $"calRunBushels={calRunBushels:F4}, "
+                + $"actualKg={actualKg:F4}, "
+                + $"calRunKg={calRunKg:F4}, "
                 + $"oldFactor={oldFactor:F4}, "
-                + $"TWkgDisplay={twKgDisplay:F4}, TWlbsYield={twLbsYield:F4}, "
-                + $"TWlbsYield*0.453592={twLbsYield * 0.453592:F4}, "
+                + $"TWlbsYield={twLbsYield:F4}, "
                 + $"isMetric={Props.IsMetric}, running={Core.Yield?.IsCalRunActive}, "
                 + $"profileId={Core.ActiveProfileId}, cropId={Core.ActiveCropId}, "
                 + $"runProfileId={Core.Yield?.CalRunProfileId}, runCropId={Core.Yield?.CalRunCropId}, "
                 + $"interrupted={Core.Yield?.CalRunInterrupted}";
 
-            if (actualBushels <= 0)
+            if (actualKg <= 0)
             {
                 Props.WriteErrorLog(diag + " -> ABORT (entered weight <= 0)");
                 Props.ShowMessage(Lang.lgEnterWeighedAmt, "", 2000, true);
                 return;
             }
-            if (Core.Yield.CalRunBushels <= 0)
+            if (Core.Yield.CalRunKg <= 0)
             {
                 Props.WriteErrorLog(diag + " -> ABORT (no measured data)");
                 Props.ShowMessage(Lang.lgNoMeasuredData, "", 2000, true);
@@ -456,9 +454,9 @@ namespace YieldFlo.Forms
                 }
             }
 
-            double newFactor = Core.Yield.ComputeNewFactor(actualBushels);
+            double newFactor = Core.Yield.ComputeNewFactor(actualKg);
             Props.WriteErrorLog(diag + $" -> newFactor={newFactor:F4} "
-                + $"(ratio={actualBushels / calRunBushels:F4})");
+                + $"(ratio={actualKg / calRunKg:F4})");
 
             // Clamp to valid range and stage in the field — nothing takes
             // effect (Core.Yield, the database) until Save is pressed.
@@ -537,12 +535,10 @@ namespace YieldFlo.Forms
         /// <summary>The measured total on its own, in the display unit.</summary>
         private string CalRunMeasuredText()
         {
-            double bushels = Core.Yield?.CalRunBushels ?? 0;
-            if (Props.IsMetric)
-                return string.Format(Lang.lgMeasuredMetric, Props.DisplayMass(bushels));
-
-            double lbs = bushels * (Core.Yield?.TestWeightLbsBu ?? 60.0);
-            return string.Format(Lang.lgMeasuredImperial, bushels, lbs);
+            double kg = Core.Yield?.CalRunKg ?? 0;
+            return Props.IsMetric
+                ? string.Format(Lang.lgMeasuredMetric, Props.DisplayMass(kg))
+                : string.Format(Lang.lgMeasuredImperial, Props.DisplayMass(kg), kg / Props.KgPerLb);
         }
 
         /// <summary>
@@ -566,7 +562,7 @@ namespace YieldFlo.Forms
             // No run at all — after a clear, or before the first one. Back to the
             // placeholder rather than a measured "0.00 bu", which reads like a run
             // that recorded nothing.
-            if (y == null || (!y.IsCalRunActive && y.CalRunBushels <= 0 && !y.CalRunStartedUtc.HasValue))
+            if (y == null || (!y.IsCalRunActive && y.CalRunKg <= 0 && !y.CalRunStartedUtc.HasValue))
             {
                 lblCalMeasured.Text      = Lang.lgMeasuredBlank;
                 lblCalMeasured.ForeColor = Properties.Settings.Default.MainForeColour;
@@ -618,11 +614,11 @@ namespace YieldFlo.Forms
         // small and the operator would have no way to tell from the result.
 
         /// <summary>Live totals for the active job, or nulls when there is no job.</summary>
-        private (int jobId, string name, double acres, double bushels) ActiveJobTotals()
+        private (int jobId, string name, double ha, double kg) ActiveJobTotals()
         {
             var c = Core.Collector;
             if (c == null || c.ActiveJobId <= 0) return (-1, "", 0, 0);
-            return (c.ActiveJobId, c.ActiveJobName, c.TotalAcres, c.TotalBushels);
+            return (c.ActiveJobId, c.ActiveJobName, c.TotalHa, c.TotalKg);
         }
 
         // Resolving the crop costs two table reads, and UpdateFieldCalLabels runs
@@ -699,19 +695,19 @@ namespace YieldFlo.Forms
                 lblFieldJob.ForeColor = Properties.Settings.Default.MainForeColour;
             }
 
-            if (job.bushels <= 0)
+            if (job.kg <= 0)
             {
                 lblFieldMeasured.Text = Lang.lgFieldNoData;
                 lblFieldImplied.Text  = "";
                 return;
             }
 
-            double avg = job.acres > 0.001 ? job.bushels / job.acres : 0;
+            double avg = job.ha > 0.0004 ? job.kg / job.ha : 0;
             lblFieldMeasured.Text = Props.IsMetric
                 ? string.Format(Lang.lgFieldRecordedMetric,
-                      Props.DisplayMass(job.bushels), Props.DisplayArea(job.acres), Props.DisplayRate(avg))
+                      Props.DisplayMass(job.kg), Props.DisplayArea(job.ha), Props.DisplayRate(avg))
                 : string.Format(Lang.lgFieldRecordedImperial,
-                      job.bushels, Props.DisplayArea(job.acres), Props.DisplayRate(avg));
+                      Props.DisplayMass(job.kg), Props.DisplayArea(job.ha), Props.DisplayRate(avg));
 
             UpdateFieldImplied();
         }
@@ -729,20 +725,20 @@ namespace YieldFlo.Forms
             var job = ActiveJobTotals();
             double entered = (double)numFieldWeight.Value;
 
-            if (job.jobId <= 0 || job.acres <= 0.001 || entered <= 0)
+            if (job.jobId <= 0 || job.ha <= 0.0004 || entered <= 0)
             {
                 lblFieldImplied.Text = "";
                 return;
             }
 
-            double impliedBuAc = DisplayMassToInternalBushels(entered) / job.acres;
+            double impliedKgHa = EntryToKg(entered) / job.ha;
             lblFieldImplied.Text = string.Format(Lang.lgFieldImplied,
-                Props.DisplayRate(impliedBuAc), Props.RateUnit);
+                Props.DisplayRate(impliedKgHa), Props.RateUnit);
 
             // Orange once the entered weight implies a yield more than half again
             // the recorded one — the shape a job with missing acres makes.
-            double recordedBuAc = job.bushels / job.acres;
-            lblFieldImplied.ForeColor = (recordedBuAc > 0 && impliedBuAc > recordedBuAc * 1.5)
+            double recordedKgHa = job.kg / job.ha;
+            lblFieldImplied.ForeColor = (recordedKgHa > 0 && impliedKgHa > recordedKgHa * 1.5)
                 ? Color.Orange
                 : Color.Silver;
         }
@@ -751,13 +747,13 @@ namespace YieldFlo.Forms
         {
             var job = ActiveJobTotals();
             double enteredDisplay = (double)numFieldWeight.Value;
-            double actualBushels  = DisplayMassToInternalBushels(enteredDisplay);
+            double actualKg  = EntryToKg(enteredDisplay);
             double oldFactor      = Core.Yield?.YieldFactor ?? 0;
 
             string diag = "ApplyFieldCal: "
                 + $"entered={enteredDisplay:F1} {Props.EntryMassUnit}, "
-                + $"actualBushels={actualBushels:F4}, "
-                + $"jobId={job.jobId}, jobAcres={job.acres:F3}, jobBushels={job.bushels:F4}, "
+                + $"actualKg={actualKg:F4}, "
+                + $"jobId={job.jobId}, jobHa={job.ha:F3}, jobKg={job.kg:F4}, "
                 + $"oldFactor={oldFactor:F4}, "
                 + $"TWlbsYield={Core.Yield?.TestWeightLbsBu ?? 0:F4}, isMetric={Props.IsMetric}, "
                 + $"profileId={Core.ActiveProfileId}, cropId={Core.ActiveCropId}";
@@ -768,13 +764,13 @@ namespace YieldFlo.Forms
                 Props.ShowMessage(Lang.lgFieldNoJob, "", 2500, true);
                 return;
             }
-            if (actualBushels <= 0)
+            if (actualKg <= 0)
             {
                 Props.WriteErrorLog(diag + " -> ABORT (entered weight <= 0)");
                 Props.ShowMessage(Lang.lgEnterWeighedAmt, "", 2000, true);
                 return;
             }
-            if (job.bushels <= 0)
+            if (job.kg <= 0)
             {
                 Props.WriteErrorLog(diag + " -> ABORT (job has no recorded total)");
                 Props.ShowMessage(Lang.lgFieldNoData, "", 2500, true);
@@ -798,9 +794,9 @@ namespace YieldFlo.Forms
                 break;
             }
 
-            double newFactor = oldFactor * (actualBushels / job.bushels);
+            double newFactor = oldFactor * (actualKg / job.kg);
             Props.WriteErrorLog(diag + $" -> newFactor={newFactor:F4} "
-                + $"(ratio={actualBushels / job.bushels:F4})");
+                + $"(ratio={actualKg / job.kg:F4})");
 
             decimal clamped = (decimal)System.Math.Min((double)numFactor.Maximum,
                                System.Math.Max((double)numFactor.Minimum, newFactor));
@@ -830,17 +826,17 @@ namespace YieldFlo.Forms
             }
 
             // The collector writes the job row once a minute, so its stored
-            // total_volume can be up to a minute stale. RecalculateJob scales that
+            // total_kg can be up to a minute stale. RecalculateJob scales that
             // stored figure, so flush the live totals first or the rescale lands
             // on a number the operator never saw.
-            Core.Database.Jobs.UpdateTotals(job.jobId, job.acres, job.bushels);
+            Core.Database.Jobs.UpdateTotals(job.jobId, job.ha, job.kg);
 
             double headerWidthM = Core.Yield.HeaderWidthM;
             var (rows, newTotal) = Core.Database.YieldData.RecalculateJob(
                 job.jobId, Core.Yield.SensorBaseline, Core.Yield.YieldFactor,
-                headerWidthM, Core.Yield.TestWeightLbsBu);
+                headerWidthM);
 
-            if (rows > 0) Core.Collector?.SyncTotalBushels(job.jobId, newTotal);
+            if (rows > 0) Core.Collector?.SyncTotalKg(job.jobId, newTotal);
 
             Props.WriteErrorLog($"ApplyFieldCal recalc: jobId={job.jobId} rows={rows} "
                 + $"newTotal={newTotal:F4} factor={Core.Yield.YieldFactor:F4}");
@@ -858,28 +854,13 @@ namespace YieldFlo.Forms
             numActualWeight.Enabled = !running;
         }
 
-        // Weight entry (kg or lbs) → internal bushels
-        private double DisplayMassToInternalBushels(double value)
-        {
-            double twLbs = Core.Yield?.TestWeightLbsBu ?? 60.0;
-            if (Props.IsMetric)
-            {
-                double kgPerBu = twLbs * 0.453592;
-                return kgPerBu > 0 ? value / kgPerBu : 0;
-            }
-            // Already the internal unit — no conversion, and none of its rounding.
-            if (Props.EntryInBushels) return value;
-            return twLbs > 0 ? value / twLbs : 0;
-        }
+        // Weight entry (kg, lbs or bu) → kg
+        private double EntryToKg(double value) =>
+            Props.IsMetric ? value : value * (Props.EntryInBushels ? Props.KgPerBu() : Props.KgPerLb);
 
         /// <summary>Inverse of the above, for restating a typed amount in a new unit.</summary>
-        private double InternalBushelsToDisplayMass(double bushels)
-        {
-            double twLbs = Core.Yield?.TestWeightLbsBu ?? 60.0;
-            if (Props.IsMetric) return bushels * twLbs * 0.453592;
-            if (Props.EntryInBushels) return bushels;
-            return bushels * twLbs;
-        }
+        private double KgToEntry(double kg) =>
+            Props.IsMetric ? kg : kg / (Props.EntryInBushels ? Props.KgPerBu() : Props.KgPerLb);
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {

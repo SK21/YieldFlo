@@ -114,7 +114,7 @@ Common to both builds:
 | `PaddleHz` | 1 Hz packet | Completed paddle cycles per second |
 | `MinCycleMs` | 1 Hz packet | Shortest completed cycle that second. 255 = none completed |
 | `SpeedKmh` | GPS | Ground speed at that moment |
-| `YieldRate` | app | Instantaneous yield computed from this packet |
+| `YieldRate` | app | Instantaneous yield computed from this packet, bu/ac. Newer app versions log `YieldKgHa` in its place, in kg/ha |
 | `JobId` | app | Active job, or −1 when nothing is recording |
 | `Sections` | app | 1 = AOG sections on, 0 = off. Without AOG: the work switch, or Start and Pause |
 | `PipelineCount` | app | Positions buffered waiting for their grain to reach the sensor |

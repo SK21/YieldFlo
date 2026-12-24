@@ -1,6 +1,9 @@
 using System.Data.SQLite;
 using System;
+using System.Globalization;
+using System.IO;
 using YieldFlo.Classes;
+using YieldFlo.Language;
 
 namespace YieldFlo.Database
 {
@@ -10,6 +13,7 @@ namespace YieldFlo.Database
     public class DB
     {
         private readonly string _connectionString;
+        private readonly string _dbPath;
 
         public JobRepo Jobs { get; private set; }
         public YieldDataRepo YieldData { get; private set; }
@@ -21,6 +25,7 @@ namespace YieldFlo.Database
 
         public DB(string dbPath)
         {
+            _dbPath = dbPath;
             _connectionString = $"Data Source={dbPath};Foreign Keys=True;";
         }
 
@@ -31,6 +36,7 @@ namespace YieldFlo.Database
                 using var conn = OpenConnection();
                 CreateTables(conn);
                 MigrateSchema(conn);
+                ConvertToMetric(conn);
 
                 Jobs = new JobRepo(_connectionString);
                 YieldData = new YieldDataRepo(_connectionString);
@@ -107,8 +113,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     started_at   TEXT    NOT NULL DEFAULT (datetime('now')),
     ended_at     TEXT,
     status       TEXT    NOT NULL DEFAULT 'Active',
-    total_acres  REAL    NOT NULL DEFAULT 0,
-    total_volume REAL    NOT NULL DEFAULT 0
+    total_ha     REAL    NOT NULL DEFAULT 0,
+    total_kg     REAL    NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS calibrations (
@@ -130,9 +136,9 @@ CREATE TABLE IF NOT EXISTS yield_data (
     elevation          REAL    NOT NULL DEFAULT 0,
     speed              REAL    NOT NULL DEFAULT 0,
     heading            REAL    NOT NULL DEFAULT 0,
-    yield_rate         REAL    NOT NULL DEFAULT 0,
+    yield_kg_ha        REAL    NOT NULL DEFAULT 0,
     moisture           REAL    NOT NULL DEFAULT 0,
-    acres_accumulated  REAL    NOT NULL DEFAULT 0,
+    ha_accumulated     REAL    NOT NULL DEFAULT 0,
     sensor1_raw        REAL    NOT NULL DEFAULT 0,
     sensor2_raw        REAL    NOT NULL DEFAULT 0,
     rpm                INTEGER NOT NULL DEFAULT 0,
@@ -145,6 +151,62 @@ CREATE INDEX IF NOT EXISTS idx_yield_data_job ON yield_data(job_id);
 ";
             using var cmd = new SQLiteCommand(sql, conn);
             cmd.ExecuteNonQuery();
+        }
+
+        /// <summary>
+        /// Up to 1.1.0 yield was stored in bushels and acres. Converts such a database to kg
+        /// and hectares, once: the new column names are the mark that it is done, and they
+        /// stop an older YieldFlo from reading kg as bushels. All or nothing, and a copy of
+        /// the database is made first.
+        /// </summary>
+        private void ConvertToMetric(SQLiteConnection conn)
+        {
+            using (var cmd = new SQLiteCommand(
+                "SELECT COUNT(*) FROM pragma_table_info('jobs') WHERE name='total_volume'", conn))
+                if (Convert.ToInt32(cmd.ExecuteScalar()) == 0) return;
+
+            string backup = Path.Combine(Path.GetDirectoryName(_dbPath),
+                Path.GetFileNameWithoutExtension(_dbPath) + " before metric "
+                + DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + ".db");
+            try
+            {
+                // Not a file copy: recent rows can still be in the -wal file.
+                using (var dest = new SQLiteConnection($"Data Source={backup};"))
+                {
+                    dest.Open();
+                    conn.BackupDatabase(dest, "main", "main", -1, null, 0);
+                }
+
+                // The bushels were made with the job's crop. A job without one gets 60 lb/bu,
+                // the same as Props.CropTestWeight uses to show it.
+                string kgPerBu = "(COALESCE((SELECT c.test_weight FROM crops c "
+                    + "WHERE c.id = jobs.crop_id AND c.test_weight > 0), 60.0) * "
+                    + Props.KgPerLb.ToString(CultureInfo.InvariantCulture) + ")";
+                string haPerAc = Props.HaPerAcre.ToString(CultureInfo.InvariantCulture);
+
+                using (var tx = conn.BeginTransaction())
+                {
+                    using (var cmd = new SQLiteCommand($@"
+UPDATE yield_data SET
+    yield_rate = yield_rate * COALESCE((SELECT {kgPerBu} FROM jobs WHERE jobs.id = yield_data.job_id),
+                                       60.0 * {Props.KgPerLb.ToString(CultureInfo.InvariantCulture)}) / {haPerAc},
+    acres_accumulated = acres_accumulated * {haPerAc};
+UPDATE jobs SET total_volume = total_volume * {kgPerBu}, total_acres = total_acres * {haPerAc};
+ALTER TABLE yield_data RENAME COLUMN yield_rate TO yield_kg_ha;
+ALTER TABLE yield_data RENAME COLUMN acres_accumulated TO ha_accumulated;
+ALTER TABLE jobs RENAME COLUMN total_acres TO total_ha;
+ALTER TABLE jobs RENAME COLUMN total_volume TO total_kg;", conn, tx))
+                        cmd.ExecuteNonQuery();
+                    tx.Commit();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Nothing was converted, so the copy is no use, and one per try would pile up.
+                try { File.Delete(backup); } catch { }
+                throw new Exception(Lang.lgMetricConvertFailed + " " + ex.Message, ex);
+            }
+            Props.WriteActivityLog("Data converted to metric. Copy of the old data: " + backup);
         }
 
         private void MigrateSchema(SQLiteConnection conn)

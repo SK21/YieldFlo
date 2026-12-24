@@ -35,6 +35,7 @@ namespace YieldFlo.Forms
 
             RestorePosition();
             Core.Initialize(this);
+            if (Core.IsUserExitRequested) return;   // could not start
             Core.UpdateDisplay += Core_UpdateDisplay;
             Core.JobStateChanged += Core_JobStateChanged;
             Core.ColorChanged += Core_ColorChanged;
@@ -217,8 +218,8 @@ namespace YieldFlo.Forms
                 ? Color.FromArgb(50, 150, 220)   // blue for moisture
                 : Color.FromArgb(80, 80, 80);
 
-            double area = Props.DisplayArea(Core.Collector.TotalAcres);
-            double total = Props.DisplayMass(Core.Collector.TotalBushels);
+            double area = Props.DisplayArea(Core.Collector.TotalHa);
+            double total = Props.DisplayMass(Core.Collector.TotalKg);
             double avg = Props.DisplayRate(Core.Collector.AverageYield);
 
             double workRate = Props.DisplayMass(Core.Yield?.SmoothedWorkRate ?? 0);   // t/hr metric, bu/hr imperial

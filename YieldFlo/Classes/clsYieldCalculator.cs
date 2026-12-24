@@ -3,7 +3,7 @@ using System;
 namespace YieldFlo.Classes
 {
     /// <summary>
-    /// Converts raw optical sensor readings into instantaneous yield (bu/ac).
+    /// Converts raw optical sensor readings into instantaneous yield (kg/ha).
     /// The transport delay between the header and the clean-grain elevator
     /// sensor is handled by the position pipeline in clsDataCollector, which
     /// pairs the current sensor flow with the position harvested
@@ -17,15 +17,15 @@ namespace YieldFlo.Classes
         public int ProcessingDelaySec { get; set; } = 10;
 
         // Crop / header
-        public double TestWeightLbsBu { get; set; } = 60.0;    // lbs per bushel (wheat default)
+        public double TestWeightLbsBu { get; set; } = 60.0;    // lbs per bushel (wheat default); display of bushels only
         public double HeaderWidthM { get; set; } = 9.144;      // metres (30 ft default)
         public double HeaderFwdOffsetM { get; set; } = 0;      // metres the header sits AHEAD of the GPS antenna
 
         // Latest calculated values (read by DataCollector / UI)
-        public double InstantYield { get; private set; }        // bu/ac
+        public double InstantYield { get; private set; }        // kg/ha
         public double SmoothedYield { get; private set; }       // exponentially smoothed, display only
-        public double InstantWorkRate { get; private set; }     // bu/hr — grain throughput
-        public double SmoothedWorkRate { get; private set; }    // bu/hr, exponentially smoothed
+        public double InstantWorkRate { get; private set; }     // kg/hr — grain throughput
+        public double SmoothedWorkRate { get; private set; }    // kg/hr, exponentially smoothed
         public bool IsFlowing { get; private set; }
         public double CurrentRatio { get; private set; }        // latest baseline-corrected reading
 
@@ -33,14 +33,11 @@ namespace YieldFlo.Classes
         // tail drain so "still flowing" means the same thing in both places.
         public const double FlowStopRatio = 0.01;
 
-        private const double M2_PER_ACRE = 4046.856;
-        private const double KG_PER_BUSHEL_WHEAT = 27.215;     // approx — overridden by TestWeight
-        private const double LBS_PER_KG = 2.20462;
-        // 1 lb/ac = 1/(27.215*2.20462) bu/ac  →  use TestWeightLbsBu directly
+        private const double M2_PER_HA = 10000.0;
 
         // Calibration run accumulators
         public bool IsCalRunActive { get; private set; }
-        public double CalRunBushels { get; private set; }
+        public double CalRunKg { get; private set; }
 
         // When the run was started and stopped. A run is routinely left standing for
         // hours — Stop Run freezes the total and the operator weighs and enters it
@@ -51,8 +48,7 @@ namespace YieldFlo.Classes
         public DateTime? CalRunStoppedUtc { get; private set; }
 
         // The profile and crop the run was recorded under. ComputeNewFactor scales
-        // the CURRENT YieldFactor and the weight is converted with the CURRENT test
-        // weight, so applying a run after a crop change silently fits the wrong
+        // the CURRENT YieldFactor so applying a run after a crop change silently fits the wrong
         // reference and saves it to the wrong crop. Captured at Start so Apply can
         // tell.
         public int CalRunProfileId { get; private set; } = -1;
@@ -81,7 +77,7 @@ namespace YieldFlo.Classes
 
         public void StartCalRun()
         {
-            CalRunBushels     = 0;
+            CalRunKg     = 0;
             IsCalRunActive    = true;
             CalRunInterrupted = false;
             CalRunStartedUtc  = DateTime.UtcNow;
@@ -105,11 +101,11 @@ namespace YieldFlo.Classes
         /// would resume accumulating onto a total with an unmeasured hole in it.
         /// A run that was active at shutdown comes back flagged interrupted instead.
         /// </summary>
-        public void RestoreCalRun(double bushels, bool wasActive, bool interrupted,
+        public void RestoreCalRun(double kg, bool wasActive, bool interrupted,
                                   int profileId, int cropId,
                                   DateTime? startedUtc, DateTime? stoppedUtc)
         {
-            CalRunBushels     = bushels;
+            CalRunKg     = kg;
             IsCalRunActive    = false;
             CalRunInterrupted = interrupted || wasActive;
             CalRunProfileId   = profileId;
@@ -130,7 +126,7 @@ namespace YieldFlo.Classes
         /// </summary>
         public void ClearCalRun()
         {
-            CalRunBushels     = 0;
+            CalRunKg     = 0;
             IsCalRunActive    = false;
             CalRunInterrupted = false;
             CalRunStartedUtc  = null;
@@ -140,12 +136,12 @@ namespace YieldFlo.Classes
             SafeEvent.Raise(CalRunStateChanged, sender: this);
         }
 
-        /// <summary>Called by DataCollector each GPS tick to accumulate cal-run bushels.</summary>
-        public void AccumulateCalRun(double bushelsInc)
+        /// <summary>Called by DataCollector each GPS tick to accumulate cal-run kg.</summary>
+        public void AccumulateCalRun(double kgInc)
         {
             if (!IsCalRunActive) return;
 
-            CalRunBushels += bushelsInc;
+            CalRunKg += kgInc;
 
             DateTime now = DateTime.UtcNow;
             if ((now - _calRunLastSaveUtc).TotalSeconds >= AutosaveIntervalSec)
@@ -157,14 +153,14 @@ namespace YieldFlo.Classes
 
         /// <summary>
         /// Computes a corrected YieldFactor from the actual weighed mass.
-        /// actualBushels must be in internal bushels (already converted from display unit).
+        /// actualKg must be in kg (already converted from display unit).
         /// Pure calculation — does not change YieldFactor; the caller decides
         /// whether/when to apply the result (Save).
         /// </summary>
-        public double ComputeNewFactor(double actualBushels)
+        public double ComputeNewFactor(double actualKg)
         {
-            if (CalRunBushels <= 0) return YieldFactor;
-            return YieldFactor * (actualBushels / CalRunBushels);
+            if (CalRunKg <= 0) return YieldFactor;
+            return YieldFactor * (actualKg / CalRunKg);
         }
 
         // Display damping. 0.2 is the loosest coefficient that beats the block
@@ -177,7 +173,7 @@ namespace YieldFlo.Classes
         private bool _smoothSeeded = false;
         // Full-precision EMA state. The exposed properties are rounded for
         // display, but the state must not be: feeding a rounded value back in
-        // latches it. At 0.1 bu/ac with zeros arriving, 0.1*0.8 = 0.08 rounds
+        // latches it. At 0.1 with zeros arriving, 0.1*0.8 = 0.08 rounds
         // straight back to 0.1 and the readout never reaches zero.
         private double _emaYield = 0;
         private double _emaWork = 0;
@@ -192,20 +188,20 @@ namespace YieldFlo.Classes
         }
 
         /// <summary>
-        /// Grain mass rate in bushels/second from the sensor reading alone.
+        /// Grain mass rate in kg/second from the sensor reading alone.
         ///
         /// Deliberately independent of ground speed: this is what the elevator is
         /// delivering, not what the ground is yielding. Calculate() cannot be used
         /// for this — it returns 0 below 0.5 km/h, which is exactly the situation
         /// it is needed in, a combine crawling round a headland while the machine
-        /// finishes emptying. With no new ground being cut there is no bu/ac to
+        /// finishes emptying. With no new ground being cut there is no yield to
         /// compute, only mass.
         /// </summary>
-        public double CurrentBushelsPerSec()
+        public double CurrentKgPerSec()
         {
-            if (TestWeightLbsBu <= 0) return 0;
-            // CurrentRatio * YieldFactor is the calibrated flow in lbs/s
-            return CurrentRatio * YieldFactor / TestWeightLbsBu;
+            // CurrentRatio * YieldFactor is the calibrated flow in lbs/s. Still lbs, so
+            // that factors saved before the change to metric keep their meaning.
+            return CurrentRatio * YieldFactor * Props.KgPerLb;
         }
 
         /// <summary>
@@ -227,11 +223,11 @@ namespace YieldFlo.Classes
         /// the true yield and paints a cold streak on ground that yielded normally.
         /// Dividing by the width that did the cutting returns the field's actual
         /// yield. Mass is unaffected either way: the caller's acres carry the same
-        /// factor, so effective width cancels out of bushels entirely.
+        /// factor, so effective width cancels out of the mass entirely.
         /// </summary>
         public double Calculate(double speedKmh, double effectiveWidthM)
         {
-            if (speedKmh < 0.5 || effectiveWidthM <= 0 || TestWeightLbsBu <= 0)
+            if (speedKmh < 0.5 || effectiveWidthM <= 0)
             {
                 InstantYield = 0;
                 InstantWorkRate = 0;
@@ -256,21 +252,13 @@ namespace YieldFlo.Classes
             double speedMs = speedKmh / 3.6;
             double areaRateM2s = speedMs * effectiveWidthM;
 
-            // Grain flow index (arbitrary volume/s) — calibrated via YieldFactor
-            double grainFlowIndex = ratio * YieldFactor;
+            double kgPerSec = CurrentKgPerSec();
 
-            // Yield in lbs/m²·s / (area m²/s) → lbs/m²
-            // Then convert lbs/m² → bu/ac
-            // bu/ac = (lbs/m²) * M2_PER_ACRE / TestWeightLbsBu
-            double yieldLbsPerM2 = grainFlowIndex / areaRateM2s;
-            double yieldBuAc = yieldLbsPerM2 * M2_PER_ACRE / TestWeightLbsBu;
+            InstantYield = Math.Round(kgPerSec / areaRateM2s * M2_PER_HA, 1);
 
-            InstantYield = Math.Round(yieldBuAc, 1);
-
-            // Throughput (bu/hr). grainFlowIndex is the calibrated grain flow in
-            // lbs/s, so bu/hr = flow * 3600 / testweight — independent of ground
-            // speed and consistent with the accumulated bushel total.
-            InstantWorkRate = Math.Round(grainFlowIndex * 3600.0 / TestWeightLbsBu, 1);
+            // Throughput — independent of ground speed and consistent with the
+            // accumulated total.
+            InstantWorkRate = Math.Round(kgPerSec * 3600.0, 1);
 
             Smooth(InstantYield, InstantWorkRate);
 
@@ -315,12 +303,12 @@ namespace YieldFlo.Classes
         }
 
         /// <summary>
-        /// Calculate incremental acres from a distance travelled.
+        /// Calculate incremental hectares from a distance travelled.
         /// distanceM: metres travelled since last call.
         /// </summary>
-        public static double MetresToAcres(double distanceM, double headerWidthM)
+        public static double MetresToHa(double distanceM, double headerWidthM)
         {
-            return (distanceM * headerWidthM) / M2_PER_ACRE;
+            return (distanceM * headerWidthM) / M2_PER_HA;
         }
 
         public void ResetSmoothing()
@@ -340,20 +328,18 @@ namespace YieldFlo.Classes
         /// the live calculator mid-job.
         /// </summary>
         public static double ComputeYieldRate(double sensor1Raw, double speedKmh, double baseline,
-            double yieldFactor, double headerWidthM, double testWeightLbsBu)
+            double yieldFactor, double headerWidthM)
         {
-            if (speedKmh < 0.5 || headerWidthM <= 0 || testWeightLbsBu <= 0) return 0;
+            if (speedKmh < 0.5 || headerWidthM <= 0) return 0;
 
             double ratio = Math.Max(0.0, Math.Min(1.0, sensor1Raw - baseline));
             if (ratio <= 0.01) return 0;
 
             double speedMs = speedKmh / 3.6;
             double areaRateM2s = speedMs * headerWidthM;
-            double grainFlowIndex = ratio * yieldFactor;
-            double yieldLbsPerM2 = grainFlowIndex / areaRateM2s;
-            double yieldBuAc = yieldLbsPerM2 * M2_PER_ACRE / testWeightLbsBu;
+            double kgPerSec = ratio * yieldFactor * Props.KgPerLb;
 
-            return Math.Round(yieldBuAc, 1);
+            return Math.Round(kgPerSec / areaRateM2s * M2_PER_HA, 1);
         }
     }
 }

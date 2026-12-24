@@ -519,7 +519,7 @@ namespace YieldFlo.Forms
             {
                 _scaleMin   = minY;
                 _scaleMax   = maxY;
-                _scaleRange = Math.Max(0.1, maxY - minY);
+                _scaleRange = Math.Max(5, maxY - minY);
                 _scaleSet   = true;
 
                 UpdateLegendTicks();
@@ -796,21 +796,17 @@ namespace YieldFlo.Forms
             }
             if (profileId <= 0 || cropId <= 0) return;
 
-            double testWeightLbsBu = 60.0;
-            foreach (var c in Core.Database.Crops.GetAll())
-                if (c.id == cropId) { testWeightLbsBu = c.testWeight; break; }
-
             double headerWidthM = 9.144;
             foreach (var h in Core.Database.Headers.GetAll())
                 if (h.id == headerId) { headerWidthM = h.widthM; break; }
 
             var cal = Core.Database.Calibrations.GetLatest(profileId, cropId);
             var (rows, newTotal) = Core.Database.YieldData.RecalculateJob(
-                jobId, cal.baseline, cal.yieldFactor, headerWidthM, testWeightLbsBu);
+                jobId, cal.baseline, cal.yieldFactor, headerWidthM);
 
             // If this is the job currently recording, the collector's running total
             // must adopt the new figure or its next lifecycle write undoes the rescale.
-            if (rows > 0) Core.Collector?.SyncTotalBushels(jobId, newTotal);
+            if (rows > 0) Core.Collector?.SyncTotalKg(jobId, newTotal);
 
             RebuildSwaths(Core.Database.YieldData.GetByJob(jobId), jobId, center: false);
         }
