@@ -24,6 +24,7 @@ namespace YieldFlo.Forms
             this.cboJob           = new System.Windows.Forms.ComboBox();
             this.btnZoomOutFull   = new System.Windows.Forms.Button();
             this.btnZoomInFull    = new System.Windows.Forms.Button();
+            this.btnFollow        = new System.Windows.Forms.Button();
             this.btnPrint      = new System.Windows.Forms.Button();
             this.btnRecalc     = new System.Windows.Forms.Button();
             this.btnClose      = new System.Windows.Forms.Button();
@@ -126,6 +127,16 @@ namespace YieldFlo.Forms
             this.btnZoomInFull.Location  = new System.Drawing.Point(740, 6);  // repositioned by SetMiniMode
             this.btnZoomInFull.Click    += new System.EventHandler(this.btnZoomIn_Click);
 
+            this.btnFollow.Text      = "\u25B2";
+            this.btnFollow.Font      = btnFont;
+            this.btnFollow.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFollow.FlatAppearance.BorderSize = 0;
+            this.btnFollow.BackColor = System.Drawing.Color.FromArgb(50, 65, 85);
+            this.btnFollow.ForeColor = System.Drawing.Color.White;
+            this.btnFollow.Size      = new System.Drawing.Size(44, 36);
+            this.btnFollow.Location  = new System.Drawing.Point(444, 6);  // repositioned by SetMiniMode
+            this.btnFollow.Click    += new System.EventHandler(this.btnFollow_Click);
+
             this.btnPrint.Text      = Lang.lgPrint;
             this.btnPrint.Font      = btnFont;
             this.btnPrint.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -157,7 +168,7 @@ namespace YieldFlo.Forms
             this.btnClose.Click    += new System.EventHandler(this.btnClose_Click);
 
             this.pnlToolbar.Controls.AddRange(new System.Windows.Forms.Control[] {
-                cboJob, btnZoomOutFull, btnZoomInFull, btnPrint, btnRecalc, btnClose });
+                cboJob, btnFollow, btnZoomOutFull, btnZoomInFull, btnPrint, btnRecalc, btnClose });
 
             // ── Legend (full mode only) ────────────────────────────────────────
             this.pnlLegend.BackColor = System.Drawing.Color.FromArgb(15, 20, 30);
@@ -193,6 +204,7 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.ComboBox cboJob;
         private System.Windows.Forms.Button   btnZoomOutFull;
         private System.Windows.Forms.Button   btnZoomInFull;
+        private System.Windows.Forms.Button   btnFollow;
         private System.Windows.Forms.Button   btnPrint;
         private System.Windows.Forms.Button   btnRecalc;
         private System.Windows.Forms.Button   btnClose;

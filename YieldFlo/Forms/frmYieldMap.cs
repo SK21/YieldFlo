@@ -60,8 +60,12 @@ namespace YieldFlo.Forms
         // Live-update timer
         private System.Windows.Forms.Timer _liveTimer;
 
-        // Heading-up rotation state (mini mode only)
+        // Heading-up rotation state
         private float _lastBearing;
+
+        // Full map: stay on the combine, heading-up. Off each time it opens.
+        private bool _follow;
+        private bool Following => _isMini || _follow;
 
         // Suppresses cboJob_SelectedIndexChanged while the combo is being
         // rebuilt, so a list refresh can't recentre/rezoom the map.
@@ -121,18 +125,19 @@ namespace YieldFlo.Forms
 
         // Keep the mini map centred on the vehicle. Fires on the UI thread with each
         // display update (same event frmMain uses to refresh gauges). Full mode is
-        // left free so the operator can pan/zoom the whole field. Only Position is
-        // set — the current zoom is preserved.
+        // left free so the operator can pan/zoom the whole field, unless Follow is on.
+        // Only Position is set — the current zoom is preserved.
         private void Core_UpdateDisplay(object sender, EventArgs e)
         {
-            if (!_isMini || this.IsDisposed || !this.IsHandleCreated) return;
+            if (!Following || this.IsDisposed || !this.IsHandleCreated) return;
+            if (!_isMini && gmap.IsDragging) return;    // the drag is about to turn Follow off
             gmap.Invalidate();      // so the arrow goes away when the GPS does
             var gps = Core.GPS;
             if (gps == null || !gps.IsConnected) return;
             if (gps.Latitude == 0 && gps.Longitude == 0) return;
             gmap.Position = new PointLatLng(gps.Latitude, gps.Longitude);
 
-            // Heading-up (like AOG): rotate the mini map so the direction of
+            // Heading-up (like AOG): rotate the map so the direction of
             // travel points up. Rate-limited to >5° changes so tile redraws
             // don't fire on every GPS tick; GPS heading is noise when parked,
             // so below walking speed the last rotation is held.
@@ -148,13 +153,13 @@ namespace YieldFlo.Forms
             }
         }
 
-        // The combine, on the mini map. The yield strip starts one processing delay
+        // The combine, while the map follows it. The yield strip starts one processing delay
         // behind it, so zoomed in the strip can be off the map and only this shows
         // that the map is following.
         private void Gmap_Paint(object sender, PaintEventArgs e)
         {
             var gps = Core.GPS;
-            if (!_isMini || gps == null || !gps.IsConnected) return;
+            if (!Following || gps == null || !gps.IsConnected) return;
             if (gps.Latitude == 0 && gps.Longitude == 0) return;
 
             GPoint p = gmap.FromLatLngToLocal(new PointLatLng(gps.Latitude, gps.Longitude));
@@ -201,9 +206,29 @@ namespace YieldFlo.Forms
 
         // ── Mini / full mode ──────────────────────────────────────────────────
 
+        private void btnFollow_Click(object sender, EventArgs e) => SetFollow(!_follow);
+
+        // Turning it off goes back to north-up, at the same place and zoom.
+        private void SetFollow(bool on)
+        {
+            _follow = on;
+            btnFollow.BackColor = on ? Color.FromArgb(0, 110, 0) : btnZoomInFull.BackColor;
+            if (on)
+            {
+                Core_UpdateDisplay(this, EventArgs.Empty);
+            }
+            else if (!_isMini)
+            {
+                gmap.Bearing = 0;
+                _lastBearing = 0;
+                gmap.Invalidate();
+            }
+        }
+
         private void SetMiniMode(bool mini)
         {
             _isMini            = mini;
+            SetFollow(false);
             pnlToolbar.Visible = !mini;
             pnlLegend.Visible  = !mini;
             pnlMiniBar.Visible = mini;
@@ -227,10 +252,6 @@ namespace YieldFlo.Forms
                 gmap.CanDragMap      = true;
                 gmap.DragButton      = MouseButtons.Left;
 
-                // Full mode reviews the whole field north-up
-                gmap.Bearing = 0;
-                _lastBearing = 0;
-
                 int toolH   = pnlToolbar.Height;
                 int legendH = pnlLegend.Height;
                 pnlToolbar.Bounds = new Rectangle(0, 0, wa.Width, toolH);
@@ -245,6 +266,7 @@ namespace YieldFlo.Forms
                 btnZoomOutFull.Location = new Point(wa.Width - 208, 6);
                 btnPrint.Location       = new Point(wa.Width - 314, 6);
                 btnRecalc.Location      = new Point(wa.Width - 530, 6);
+                btnFollow.Location      = new Point(wa.Width - 580, 6);
 
                 // gmap is first in the Controls collection (= top of z-order);
                 // make sure toolbar and legend paint above it, and repaint the
@@ -284,7 +306,11 @@ namespace YieldFlo.Forms
             if (e.Button != MouseButtons.Left) return;
             int dx = Math.Abs(e.Location.X - _gmapClickStart.X);
             int dy = Math.Abs(e.Location.Y - _gmapClickStart.Y);
-            if (dx >= 6 || dy >= 6) return;
+            if (dx >= 6 || dy >= 6)
+            {
+                if (_follow) SetFollow(false);      // dragged away from the combine
+                return;
+            }
 
             if (_isMini)
             {
@@ -331,6 +357,7 @@ namespace YieldFlo.Forms
         private void cboJob_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_reloadingCombo) return;
+            if (_follow) SetFollow(false);          // looking at another job
             LoadYieldData();
         }
 
