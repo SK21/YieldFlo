@@ -90,6 +90,7 @@ namespace YieldFlo.Forms
             // Mini map follows the vehicle (like RateController): re-centre on the
             // current GPS fix each update. Unsubscribed on close.
             Core.UpdateDisplay += Core_UpdateDisplay;
+            gmap.Paint += Gmap_Paint;
             this.FormClosed += (s, ev) => Core.UpdateDisplay -= Core_UpdateDisplay;
 
             _liveTimer = new System.Windows.Forms.Timer { Interval = 2000 };
@@ -125,6 +126,7 @@ namespace YieldFlo.Forms
         private void Core_UpdateDisplay(object sender, EventArgs e)
         {
             if (!_isMini || this.IsDisposed || !this.IsHandleCreated) return;
+            gmap.Invalidate();      // so the arrow goes away when the GPS does
             var gps = Core.GPS;
             if (gps == null || !gps.IsConnected) return;
             if (gps.Latitude == 0 && gps.Longitude == 0) return;
@@ -144,6 +146,26 @@ namespace YieldFlo.Forms
                     gmap.Bearing = hdg;
                 }
             }
+        }
+
+        // The combine, on the mini map. The yield strip starts one processing delay
+        // behind it, so zoomed in the strip can be off the map and only this shows
+        // that the map is following.
+        private void Gmap_Paint(object sender, PaintEventArgs e)
+        {
+            var gps = Core.GPS;
+            if (!_isMini || gps == null || !gps.IsConnected) return;
+            if (gps.Latitude == 0 && gps.Longitude == 0) return;
+
+            GPoint p = gmap.FromLatLngToLocal(new PointLatLng(gps.Latitude, gps.Longitude));
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            e.Graphics.TranslateTransform(p.X, p.Y);
+            if (gps.Speed > 0.5f) e.Graphics.RotateTransform(gps.Heading - _lastBearing);
+            var arrow = new[] { new Point(0, -13), new Point(9, 11), new Point(0, 6), new Point(-9, 11) };
+            e.Graphics.FillPolygon(Brushes.White, arrow);
+            using (var outline = new Pen(Color.Black, 2f)) e.Graphics.DrawPolygon(outline, arrow);
+            e.Graphics.Restore(state);
         }
 
         private void LiveTimer_Tick(object sender, EventArgs e)
