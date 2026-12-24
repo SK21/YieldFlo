@@ -175,8 +175,10 @@ namespace YieldFlo.Forms
             cbGpsPort.Items.Clear();
             try
             {
+                // .NET can't open names without COM, such as com0com's CNCA0.
                 foreach (string port in SerialPort.GetPortNames())
-                    if (!cbGpsPort.Items.Contains(port)) cbGpsPort.Items.Add(port);
+                    if (port.StartsWith("COM", StringComparison.OrdinalIgnoreCase) && !cbGpsPort.Items.Contains(port))
+                        cbGpsPort.Items.Add(port);
             }
             catch { }
             if (!string.IsNullOrEmpty(selected) && !cbGpsPort.Items.Contains(selected)) cbGpsPort.Items.Add(selected);

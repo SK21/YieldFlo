@@ -103,9 +103,9 @@ Two horizontal bar gauges below the data panels:
 
 | Indicator | Green | Orange | Red / Silver |
 |-----------|-------|--------|---------------|
-| **GPS** | AOG connected and sending position | — | No AOG data |
+| **GPS** | Position received from AOG or the serial receiver | — | No position |
 | **Module** | Module data received within 5 s | — | No module data |
-| **Job name** | Job recording (active) | Job paused. Alternates with `NO SENSOR` or `NO COMP` when there is a sensor problem | No active job (silver) |
+| **Job name** | Job recording (active) | Job paused. Alternates with `NO SENSOR` or `NO COMP` when there is a sensor problem, or with `PRESS START` when moving without AgOpenGPS and **Start** has not been pressed | No active job (silver) |
 
 When YieldFlo displays a notification (e.g. export complete, error), a full-width message overlays the status bar for 10 seconds then clears automatically. Yellow text = informational; red text = error.
 

@@ -151,9 +151,9 @@ li { margin: 2px 0; }
 
 <table>
 <tr><th>Indicator</th><th>Green</th><th>Orange</th><th>Red / Silver</th></tr>
-<tr><td><strong>GPS</strong></td><td>AOG connected and sending position</td><td>—</td><td>No AOG data</td></tr>
+<tr><td><strong>GPS</strong></td><td>Position received from AOG or the serial receiver</td><td>—</td><td>No position</td></tr>
 <tr><td><strong>Module</strong></td><td>Module data received within 5 s</td><td>—</td><td>No module data</td></tr>
-<tr><td><strong>Job name</strong></td><td>Job recording (active)</td><td>Job paused. Alternates with <code>NO SENSOR</code> or <code>NO COMP</code> when there is a sensor problem</td><td>No active job (silver)</td></tr>
+<tr><td><strong>Job name</strong></td><td>Job recording (active)</td><td>Job paused. Alternates with <code>NO SENSOR</code> or <code>NO COMP</code> when there is a sensor problem, or with <code>PRESS START</code> when moving without AgOpenGPS and <strong>Start</strong> has not been pressed</td><td>No active job (silver)</td></tr>
 </table>
 
 <p>When YieldFlo displays a notification (e.g. export complete, error), a full-width message overlays the status bar for 10 seconds then clears automatically. Yellow text = informational; red text = error.</p>

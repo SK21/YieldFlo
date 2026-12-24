@@ -298,6 +298,11 @@ namespace YieldFlo.Forms
                 lblStatusJob.Text = compFault ? Lang.lgNoComp : Lang.lgNoSensor;
                 lblStatusJob.ForeColor = OkabeIto.Orange;
             }
+            else if (gpsOk && WaitingForStart && SensorAlertPhase())
+            {
+                lblStatusJob.Text = Lang.lgPressStart;
+                lblStatusJob.ForeColor = OkabeIto.Orange;
+            }
             else if (Core.Collector.ActiveJobId > 0)
             {
                 bool recording = Core.Collector.IsRecording;
@@ -321,6 +326,17 @@ namespace YieldFlo.Forms
                 //lblStatusJob.Font      = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Bold);
             }
         }
+
+        /// <summary>
+        /// Moving with a job that Start hasn't been pressed for. Only without AOG or a work
+        /// switch, when nothing else would begin recording. Not while the last grain drains.
+        /// </summary>
+        private static bool WaitingForStart =>
+            Core.Collector != null
+            && Core.Collector.UsesStartPause
+            && Core.Collector.ManuallyPaused
+            && !Core.Collector.IsRecording
+            && Core.GPS.Speed > 1;
 
         /// <summary>
         /// Which half of the 2-second alternation the sensor alert is in. Taken
@@ -399,11 +415,12 @@ namespace YieldFlo.Forms
         }
 
         // Full-strength colours for each job button when it is available.
-        // Okabe-Ito: same hues used for the status-bar dots, so "good/active",
-        // "warning/paused" and "bad/stopped" mean the same color everywhere.
+        // Okabe-Ito: same hues used for the status-bar dots, so "good/active" and
+        // "warning/paused" mean the same color everywhere. Stop is neutral: red looked
+        // like a warning, and it is never the next step.
         private static readonly Color StartActive = OkabeIto.BluishGreen;
         private static readonly Color PauseActive = OkabeIto.Orange;
-        private static readonly Color StopActive  = OkabeIto.Vermillion;
+        private static readonly Color StopActive  = Color.FromArgb(60, 60, 60);
         // Shared "unavailable" look — clearly off, not just a dimmed word.
         private static readonly Color BtnOffBack   = Color.FromArgb(40, 40, 40);
         private static readonly Color BtnOffFore   = Color.FromArgb(95, 95, 95);
@@ -434,6 +451,12 @@ namespace YieldFlo.Forms
             StyleJobButton(btnStart, StartActive);
             StyleJobButton(btnPause, PauseActive);
             StyleJobButton(btnStop,  StopActive);
+            if (btnStop.Enabled)
+            {
+                // Available, but not the next step: looks like Menu.
+                btnStop.FlatAppearance.BorderColor = btnMenu.FlatAppearance.BorderColor;
+                btnStop.FlatAppearance.BorderSize  = btnMenu.FlatAppearance.BorderSize;
+            }
         }
 
         // Make availability obvious at a glance: an enabled button shows its

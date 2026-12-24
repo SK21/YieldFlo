@@ -335,5 +335,6 @@ namespace YieldFlo.Language
         internal static string lgGpsNoFix               => Get("lgGpsNoFix");
         internal static string lgGpsNoSpeed             => Get("lgGpsNoSpeed");
         internal static string lgGpsPortInUse           => Get("lgGpsPortInUse");
+        internal static string lgPressStart             => Get("lgPressStart");
     }
 }
