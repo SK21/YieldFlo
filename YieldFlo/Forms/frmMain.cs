@@ -58,6 +58,9 @@ namespace YieldFlo.Forms
 
         private void SavePosition()
         {
+            // Windows reports a false position for a minimized window
+            if (WindowState != FormWindowState.Normal) return;
+
             Properties.Settings.Default.MainFormX = this.Location.X;
             Properties.Settings.Default.MainFormY = this.Location.Y;
             Properties.Settings.Default.Save();
@@ -67,21 +70,8 @@ namespace YieldFlo.Forms
         {
             int x = Properties.Settings.Default.MainFormX;
             int y = Properties.Settings.Default.MainFormY;
-            if (x < 0 || y < 0) return;
-
-            var pt = new System.Drawing.Point(x, y);
-            foreach (Screen s in Screen.AllScreens)
-            {
-                if (s.WorkingArea.Contains(pt))
-                {
-                    // Keep the whole window on screen, not just its corner.
-                    var wa = s.WorkingArea;
-                    this.Location = new System.Drawing.Point(
-                        Math.Max(wa.Left, Math.Min(x, wa.Right - this.Width)),
-                        Math.Max(wa.Top, Math.Min(y, wa.Bottom - this.Height)));
-                    return;
-                }
-            }
+            if (x == -1 && y == -1) return;     // nothing saved yet
+            FormPositions.MoveTo(this, new Point(x, y));
         }
 
         /// <summary>
@@ -155,6 +145,7 @@ namespace YieldFlo.Forms
 
         private void Drag_MouseUp(object sender, MouseEventArgs e)
         {
+            if (_dragging) SavePosition();
             _dragging = false;
         }
 

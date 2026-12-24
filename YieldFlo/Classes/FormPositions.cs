@@ -45,15 +45,28 @@ namespace YieldFlo.Classes
         {
             EnsureLoaded();
             if (!_positions.TryGetValue(frm.Name, out Point pt)) return;
+            MoveTo(frm, pt);
+        }
+
+        /// <summary>
+        /// Moves a form to a saved position, keeping all of it on that screen. Positions
+        /// can be negative: a screen left of or above the main one. Returns false if the
+        /// position isn't on a connected screen.
+        /// </summary>
+        public static bool MoveTo(Form frm, Point pt)
+        {
             foreach (Screen s in Screen.AllScreens)
             {
-                if (s.WorkingArea.Contains(pt))
-                {
-                    frm.StartPosition = FormStartPosition.Manual;
-                    frm.Location = pt;
-                    return;
-                }
+                Rectangle wa = s.WorkingArea;
+                if (!wa.Contains(pt)) continue;
+
+                frm.StartPosition = FormStartPosition.Manual;
+                frm.Location = new Point(
+                    Math.Max(wa.Left, Math.Min(pt.X, wa.Right - frm.Width)),
+                    Math.Max(wa.Top, Math.Min(pt.Y, wa.Bottom - frm.Height)));
+                return true;
             }
+            return false;
         }
 
         /// <summary>

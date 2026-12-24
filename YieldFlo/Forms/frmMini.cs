@@ -53,18 +53,9 @@ namespace YieldFlo.Forms
         {
             int x = Properties.Settings.Default.MiniFormX;
             int y = Properties.Settings.Default.MiniFormY;
-            if (x >= 0 && y >= 0)
-            {
-                var pt = new Point(x, y);
-                foreach (Screen s in Screen.AllScreens)
-                {
-                    if (s.WorkingArea.Contains(pt))
-                    {
-                        this.Location = pt;
-                        return;
-                    }
-                }
-            }
+            bool saved = x != -1 || y != -1;
+            if (saved && FormPositions.MoveTo(this, new Point(x, y))) return;
+
             // Default: same position as main form
             var main = Core.MainForm;
             if (main != null)
@@ -117,6 +108,10 @@ namespace YieldFlo.Forms
         {
             if (_dragging) { Left += e.X - _dragStart.X; Top += e.Y - _dragStart.Y; }
         }
-        private void Drag_MouseUp(object sender, MouseEventArgs e) => _dragging = false;
+        private void Drag_MouseUp(object sender, MouseEventArgs e)
+        {
+            if (_dragging) SavePosition();
+            _dragging = false;
+        }
     }
 }
