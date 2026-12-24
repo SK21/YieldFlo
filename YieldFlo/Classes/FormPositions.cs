@@ -49,24 +49,29 @@ namespace YieldFlo.Classes
         }
 
         /// <summary>
-        /// Moves a form to a saved position, keeping all of it on that screen. Positions
-        /// can be negative: a screen left of or above the main one. Returns false if the
-        /// position isn't on a connected screen.
+        /// Moves a form to a saved position, on the screen that shows most of it, and
+        /// keeps all of it on that screen. Positions can be negative: a screen left of or
+        /// above the main one. Returns false if no connected screen shows any of it.
         /// </summary>
         public static bool MoveTo(Form frm, Point pt)
         {
+            Rectangle best = Rectangle.Empty;
+            long bestArea = 0;
             foreach (Screen s in Screen.AllScreens)
             {
-                Rectangle wa = s.WorkingArea;
-                if (!wa.Contains(pt)) continue;
-
-                frm.StartPosition = FormStartPosition.Manual;
-                frm.Location = new Point(
-                    Math.Max(wa.Left, Math.Min(pt.X, wa.Right - frm.Width)),
-                    Math.Max(wa.Top, Math.Min(pt.Y, wa.Bottom - frm.Height)));
-                return true;
+                Rectangle shown = Rectangle.Intersect(s.WorkingArea, new Rectangle(pt, frm.Size));
+                long area = (long)shown.Width * shown.Height;
+                if (area <= bestArea) continue;
+                bestArea = area;
+                best = s.WorkingArea;
             }
-            return false;
+            if (bestArea == 0) return false;
+
+            frm.StartPosition = FormStartPosition.Manual;
+            frm.Location = new Point(
+                Math.Max(best.Left, Math.Min(pt.X, best.Right - frm.Width)),
+                Math.Max(best.Top, Math.Min(pt.Y, best.Bottom - frm.Height)));
+            return true;
         }
 
         /// <summary>
