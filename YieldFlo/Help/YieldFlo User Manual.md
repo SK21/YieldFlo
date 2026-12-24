@@ -526,7 +526,7 @@ Click the map to expand to full screen. The toolbar at the top provides:
 | Control | Action |
 |---------|--------|
 | Job selector (drop-down) | Choose which job to display |
-| **▲** | Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Dragging the map also turns it off |
+| **▲** | Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Remembered for next time. Dragging the map turns it off for now |
 | **─** / **+** | Zoom out / in |
 | **Recalculate** | Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's *current* calibration, then repaints the map and updates the job total — see below |
 | **Print** | Export the map as a PNG image — see below |

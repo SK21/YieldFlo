@@ -64,7 +64,8 @@ namespace YieldFlo.Forms
         // Heading-up rotation state
         private float _lastBearing;
 
-        // Full map: stay on the combine, heading-up. Off each time it opens.
+        // Full map: stay on the combine, heading-up. The button's state is saved; dragging
+        // the map or picking another job turns it off only until the full map next opens.
         private bool _follow;
         private bool Following => _isMini || _follow;
 
@@ -207,7 +208,20 @@ namespace YieldFlo.Forms
 
         // ── Mini / full mode ──────────────────────────────────────────────────
 
-        private void btnFollow_Click(object sender, EventArgs e) => SetFollow(!_follow);
+        private void btnFollow_Click(object sender, EventArgs e)
+        {
+            SetFollow(!_follow);
+            Properties.Settings.Default.MapFollow = _follow;
+            Properties.Settings.Default.Save();
+        }
+
+        // The active job, or the newest when none is.
+        private bool ShowingCurrentJob()
+        {
+            int active = Core.Collector?.ActiveJobId ?? -1;
+            int idx = cboJob.SelectedIndex;
+            return idx >= 0 && idx < _jobIds.Count && (active > 0 ? _jobIds[idx] == active : idx == 0);
+        }
 
         // Turning it off goes back to north-up, at the same place and zoom.
         private void SetFollow(bool on)
@@ -275,6 +289,8 @@ namespace YieldFlo.Forms
                 pnlToolbar.BringToFront();
                 pnlLegend.BringToFront();
                 pnlLegend.Invalidate();
+
+                SetFollow(Properties.Settings.Default.MapFollow && ShowingCurrentJob());
             }
         }
 
@@ -318,7 +334,8 @@ namespace YieldFlo.Forms
                 FormPositions.Save(this);
                 _savedFullZoom = gmap.Zoom;
                 SetMiniMode(false);
-                LoadYieldData();
+                // Showing the whole field would take a following map off the combine.
+                LoadYieldData(center: !(_follow && Core.GPS.IsConnected));
             }
             else
             {
