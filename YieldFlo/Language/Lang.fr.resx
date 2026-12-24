@@ -16,6 +16,7 @@
   <data name="lgSave"      xml:space="preserve"><value>Enregistrer</value></data>
   <data name="lgDelete"    xml:space="preserve"><value>Supprimer</value></data>
   <data name="lgLoad"      xml:space="preserve"><value>Charger</value></data>
+  <data name="lgResume" xml:space="preserve"><value>Reprendre</value></data>
   <data name="lgYes"       xml:space="preserve"><value>Oui</value></data>
   <data name="lgNo"        xml:space="preserve"><value>Non</value></data>
   <data name="lgOn"        xml:space="preserve"><value>Activé</value></data>

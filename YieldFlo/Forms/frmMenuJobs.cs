@@ -53,12 +53,14 @@ namespace YieldFlo.Forms
             Core.CropListChanged    += Core_CropListChanged;
             Core.HeaderListChanged  += Core_HeaderListChanged;
             Core.ProfileListChanged += Core_ProfileListChanged;
+            Core.JobStateChanged    += Core_JobStateChanged;
             this.FormClosed += (s, ev) =>
             {
                 Core.FieldListChanged   -= Core_FieldListChanged;
                 Core.CropListChanged    -= Core_CropListChanged;
                 Core.HeaderListChanged  -= Core_HeaderListChanged;
                 Core.ProfileListChanged -= Core_ProfileListChanged;
+                Core.JobStateChanged    -= Core_JobStateChanged;
             };
         }
 
@@ -84,6 +86,19 @@ namespace YieldFlo.Forms
         {
             if (this.IsDisposed || !this.IsHandleCreated) return;
             this.BeginInvoke((Action)RefreshProfileCombo);
+        }
+
+        // Start, Pause and Stop on the main screen work while this page is open.
+        private void Core_JobStateChanged(object sender, EventArgs e)
+        {
+            if (this.IsDisposed || !this.IsHandleCreated) return;
+            this.BeginInvoke((Action)UpdateResume);
+        }
+
+        // Only with no active job: a paused one is continued with Start.
+        private void UpdateResume()
+        {
+            btnResume.Enabled = Core.Collector.ActiveJobId <= 0 && Core.Database.Jobs.LastClosed() > 0;
         }
 
         private void RefreshFieldCombo()
@@ -203,6 +218,7 @@ namespace YieldFlo.Forms
                 _jobData.Add((j.id, j.name, j.status, date, j.profileId, j.cropId, j.headerId, j.fieldId, j.acres, j.volume, fname, j.notes));
             }
             SortJobs();
+            UpdateResume();
         }
 
         private void RefreshListFromData()
@@ -369,6 +385,14 @@ namespace YieldFlo.Forms
             }
         }
 
+        // ── Resume (the job stopped most recently) ────────────────────────────
+        private void btnResume_Click(object sender, EventArgs e)
+        {
+            int lastId = Core.Database.Jobs.LastClosed();
+            int idx = _jobData.FindIndex(j => j.jobId == lastId);
+            if (idx >= 0) StartSelectedJob(_jobData[idx]);
+        }
+
         // ── Load (resume selected job and start recording) ────────────────────
         private void btnLoad_Click(object sender, EventArgs e)
         {
@@ -468,8 +492,21 @@ namespace YieldFlo.Forms
             int headerId  = job.headerId  > 0 ? job.headerId  : Core.ActiveHeaderId;
 
             Core.LoadJobConfig(profileId, cropId, headerId);
+            // The list can be older than the job's totals: it is read when the page opens.
+            double acres = job.acres, volume = job.volume;
+            if (activeId == job.jobId)
+            {
+                acres  = Core.Collector.TotalAcres;
+                volume = Core.Collector.TotalBushels;
+            }
+            else
+            {
+                foreach (var j in Core.Database.Jobs.GetAll())
+                    if (j.id == job.jobId) { acres = j.acres; volume = j.volume; break; }
+            }
+
             Core.Database.Jobs.Reopen(job.jobId);
-            Core.Collector.LoadJob(job.jobId, job.jobName, job.acres, job.volume);
+            Core.Collector.LoadJob(job.jobId, job.jobName, acres, volume);
             Core.RaiseJobStateChanged();
             LoadRecentJobs();
             SelectInitialJob();

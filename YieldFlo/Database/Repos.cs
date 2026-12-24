@@ -96,6 +96,17 @@ namespace YieldFlo.Database
             cmd.ExecuteNonQuery();
         }
 
+        /// <summary>The job stopped most recently, or -1.</summary>
+        public int LastClosed()
+        {
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            using var cmd = new SQLiteCommand(
+                "SELECT id FROM jobs WHERE status='Complete' ORDER BY ended_at DESC, id DESC LIMIT 1", conn);
+            object id = cmd.ExecuteScalar();
+            return id == null ? -1 : Convert.ToInt32(id);
+        }
+
         public void Reopen(int jobId)
         {
             using var conn = new SQLiteConnection(_cs);

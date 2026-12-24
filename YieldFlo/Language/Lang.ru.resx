@@ -16,6 +16,7 @@
   <data name="lgSave"      xml:space="preserve"><value>Сохранить</value></data>
   <data name="lgDelete"    xml:space="preserve"><value>Удалить</value></data>
   <data name="lgLoad"      xml:space="preserve"><value>Загрузить</value></data>
+  <data name="lgResume" xml:space="preserve"><value>Возобновить</value></data>
   <data name="lgYes"       xml:space="preserve"><value>Да</value></data>
   <data name="lgNo"        xml:space="preserve"><value>Нет</value></data>
   <data name="lgOn"        xml:space="preserve"><value>Вкл</value></data>

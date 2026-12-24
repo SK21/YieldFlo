@@ -140,10 +140,17 @@ The jobs list shows all saved jobs with their status, date, area, and linked fie
 
 | Action | Description |
 |--------|-------------|
-| **Load** | Make a saved job the active job (prompts if another job is already active) |
+| **Resume** | Continue the last job that was stopped. Available when no job is active |
+| **Load** | Continue any job in the list (prompts if another job is already active) |
 | **Delete** | Permanently remove a job and all its recorded data — cannot be undone |
 
 Only one job can be active at a time.
+
+### Continuing a job the next day
+
+If YieldFlo was closed with the job still active, the job reloads at the next start (see **Resume Job on Start** in Settings).
+
+If the job was stopped, press **Menu → Jobs → Resume**. For an older job, select it and press **Load**. New area and grain are added to the job's totals and map.
 
 ### Auto-pause
 
@@ -700,7 +707,7 @@ Sets where position and speed come from. Press **Save** to apply; no restart is 
 | **GPS Source** | **AgOpenGPS** (default), or **Serial (NMEA)** for a receiver connected to a COM port. |
 | **COM Port** | The receiver's port. The button beside it refreshes the list. |
 | **Baud Rate** | Must match the receiver. |
-| **Status** | Fix type and updates per second. Red text explains a problem. |
+| **Status** | Fix type, updates per second and speed. Red text explains a problem. |
 
 The receiver must send GGA, and VTG or RMC, 5 times a second or more. Check its signal level before connecting it: a normal USB serial adapter is RS232.
 

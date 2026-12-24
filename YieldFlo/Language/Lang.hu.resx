@@ -16,6 +16,7 @@
   <data name="lgSave"      xml:space="preserve"><value>Mentés</value></data>
   <data name="lgDelete"    xml:space="preserve"><value>Törlés</value></data>
   <data name="lgLoad"      xml:space="preserve"><value>Betöltés</value></data>
+  <data name="lgResume" xml:space="preserve"><value>Folytatás</value></data>
   <data name="lgYes"       xml:space="preserve"><value>Igen</value></data>
   <data name="lgNo"        xml:space="preserve"><value>Nem</value></data>
   <data name="lgOn"        xml:space="preserve"><value>Be</value></data>

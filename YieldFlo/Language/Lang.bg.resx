@@ -70,6 +70,7 @@
   <data name="lgSave" xml:space="preserve"><value>Запази</value></data>
   <data name="lgDelete" xml:space="preserve"><value>Изтрий</value></data>
   <data name="lgLoad" xml:space="preserve"><value>Зареди</value></data>
+  <data name="lgResume" xml:space="preserve"><value>Възобнови</value></data>
   <data name="lgSaveApply" xml:space="preserve"><value>Запази &amp;&amp; Приложи</value></data>
   <data name="lgYes" xml:space="preserve"><value>Да</value></data>
   <data name="lgNo" xml:space="preserve"><value>Не</value></data>

@@ -31,6 +31,7 @@ namespace YieldFlo.Forms
             this.lblNotesLabel   = new System.Windows.Forms.Label();
             this.txtNotes        = new System.Windows.Forms.TextBox();
             this.btnNew          = new System.Windows.Forms.Button();
+            this.btnResume       = new System.Windows.Forms.Button();
             this.btnLoad         = new System.Windows.Forms.Button();
             this.btnSave         = new System.Windows.Forms.Button();
             this.btnDelete       = new System.Windows.Forms.Button();
@@ -66,6 +67,7 @@ namespace YieldFlo.Forms
             this.lvJobs.Size        = new System.Drawing.Size(590, 174);
             this.lvJobs.View        = System.Windows.Forms.View.Details;
             this.lvJobs.FullRowSelect   = true;
+            this.lvJobs.MultiSelect     = false;
             this.lvJobs.HideSelection   = false;
             this.lvJobs.HeaderStyle     = System.Windows.Forms.ColumnHeaderStyle.Clickable;
             this.lvJobs.BorderStyle     = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -115,33 +117,39 @@ namespace YieldFlo.Forms
             this.txtNotes.Multiline     = true;
             this.txtNotes.ScrollBars    = System.Windows.Forms.ScrollBars.Vertical;
 
-            // ── Bottom row: New / Load / Save / Delete / Close ────────────────
+            // ── Bottom row: New / Resume / Load / Save / Delete / Close ───────
             this.btnNew.Text      = Lang.lgNew;      this.btnNew.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnNew.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNew.Size      = new System.Drawing.Size(112, 44); this.btnNew.Location = new System.Drawing.Point(4, 476);
+            this.btnNew.Size      = new System.Drawing.Size(80, 44); this.btnNew.Location = new System.Drawing.Point(4, 476);
             this.btnNew.Click    += new System.EventHandler(this.btnNew_Click);
+
+            this.btnResume.Text      = Lang.lgResume; this.btnResume.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnResume.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnResume.Size      = new System.Drawing.Size(110, 44); this.btnResume.Location = new System.Drawing.Point(88, 476);
+            this.btnResume.Enabled   = false;
+            this.btnResume.Click    += new System.EventHandler(this.btnResume_Click);
 
             this.btnLoad.Text      = Lang.lgLoad;    this.btnLoad.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnLoad.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLoad.Size      = new System.Drawing.Size(112, 44); this.btnLoad.Location = new System.Drawing.Point(122, 476);
+            this.btnLoad.Size      = new System.Drawing.Size(92, 44); this.btnLoad.Location = new System.Drawing.Point(202, 476);
             this.btnLoad.Enabled   = false;
             this.btnLoad.Click    += new System.EventHandler(this.btnLoad_Click);
 
             this.btnSave.Text      = Lang.lgSave;    this.btnSave.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSave.Size      = new System.Drawing.Size(112, 44); this.btnSave.Location = new System.Drawing.Point(240, 476);
+            this.btnSave.Size      = new System.Drawing.Size(96, 44); this.btnSave.Location = new System.Drawing.Point(298, 476);
             this.btnSave.Enabled   = false;
             this.btnSave.Click    += new System.EventHandler(this.btnSave_Click);
 
             this.btnDelete.Text      = Lang.lgDelete; this.btnDelete.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDelete.Size      = new System.Drawing.Size(112, 44); this.btnDelete.Location = new System.Drawing.Point(358, 476);
+            this.btnDelete.Size      = new System.Drawing.Size(100, 44); this.btnDelete.Location = new System.Drawing.Point(398, 476);
             this.btnDelete.Enabled   = false;
             this.btnDelete.Click    += new System.EventHandler(this.btnDelete_Click);
 
             this.btnJobsClose.Text      = Lang.lgClose; this.btnJobsClose.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnJobsClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnJobsClose.Size      = new System.Drawing.Size(110, 44); this.btnJobsClose.Location = new System.Drawing.Point(476, 476);
+            this.btnJobsClose.Size      = new System.Drawing.Size(92, 44); this.btnJobsClose.Location = new System.Drawing.Point(502, 476);
             this.btnJobsClose.Click    += new System.EventHandler(this.btnJobsClose_Click);
 
             this.pnlContent.Controls.AddRange(new System.Windows.Forms.Control[] {
@@ -149,7 +157,7 @@ namespace YieldFlo.Forms
                 lblJobName, txtJobName, lblFieldLabel, cboField,
                 lblCropLabel, cboCrop, lblHeaderLabel, cboHeader, lblProfileLabel, cboProfile,
                 lblNotesLabel, txtNotes,
-                btnNew, btnLoad, btnSave, btnDelete, btnJobsClose });
+                btnNew, btnResume, btnLoad, btnSave, btnDelete, btnJobsClose });
 
             // ── Form ──────────────────────────────────────────────────────────
             this.ClientSize      = new System.Drawing.Size(602, 580);
@@ -188,6 +196,7 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Label    lblNotesLabel;
         private System.Windows.Forms.TextBox  txtNotes;
         private System.Windows.Forms.Button   btnNew;
+        private System.Windows.Forms.Button   btnResume;
         private System.Windows.Forms.Button   btnLoad;
         private System.Windows.Forms.Button   btnSave;
         private System.Windows.Forms.Button   btnDelete;

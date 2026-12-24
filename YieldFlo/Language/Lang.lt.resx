@@ -16,6 +16,7 @@
   <data name="lgSave"      xml:space="preserve"><value>Išsaugoti</value></data>
   <data name="lgDelete"    xml:space="preserve"><value>Ištrinti</value></data>
   <data name="lgLoad"      xml:space="preserve"><value>Įkelti</value></data>
+  <data name="lgResume" xml:space="preserve"><value>Tęsti</value></data>
   <data name="lgYes"       xml:space="preserve"><value>Taip</value></data>
   <data name="lgNo"        xml:space="preserve"><value>Ne</value></data>
   <data name="lgOn"        xml:space="preserve"><value>Įjungti</value></data>

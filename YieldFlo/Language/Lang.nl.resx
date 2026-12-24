@@ -16,6 +16,7 @@
   <data name="lgSave"      xml:space="preserve"><value>Opslaan</value></data>
   <data name="lgDelete"    xml:space="preserve"><value>Verwijderen</value></data>
   <data name="lgLoad"      xml:space="preserve"><value>Laden</value></data>
+  <data name="lgResume" xml:space="preserve"><value>Hervatten</value></data>
   <data name="lgYes"       xml:space="preserve"><value>Ja</value></data>
   <data name="lgNo"        xml:space="preserve"><value>Nee</value></data>
   <data name="lgOn"        xml:space="preserve"><value>Aan</value></data>

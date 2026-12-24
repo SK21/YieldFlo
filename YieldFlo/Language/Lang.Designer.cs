@@ -34,6 +34,7 @@ namespace YieldFlo.Language
         internal static string lgSave           => Get("lgSave");
         internal static string lgDelete         => Get("lgDelete");
         internal static string lgLoad           => Get("lgLoad");
+        internal static string lgResume         => Get("lgResume");
         internal static string lgYes            => Get("lgYes");
         internal static string lgNo             => Get("lgNo");
         internal static string lgOn             => Get("lgOn");

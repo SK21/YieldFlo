@@ -70,6 +70,7 @@
   <data name="lgSave" xml:space="preserve"><value>Save</value></data>
   <data name="lgDelete" xml:space="preserve"><value>Delete</value></data>
   <data name="lgLoad" xml:space="preserve"><value>Load</value></data>
+  <data name="lgResume" xml:space="preserve"><value>Resume</value></data>
   <data name="lgYes" xml:space="preserve"><value>Yes</value></data>
   <data name="lgNo" xml:space="preserve"><value>No</value></data>
   <data name="lgOn" xml:space="preserve"><value>On</value></data>
