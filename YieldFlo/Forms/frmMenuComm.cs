@@ -254,9 +254,10 @@ namespace YieldFlo.Forms
         {
             bool ok = Core.GPS.IsConnected;
             string text;
+            string speed = ", " + Props.DisplaySpeed(Core.GPS.Speed).ToString("F1") + " " + Props.SpeedUnit;
             if (!Core.GPS.IsSerial)
             {
-                text = "AgOpenGPS: " + (ok ? Lang.lgConnected : Lang.lgNotConnected);
+                text = "AgOpenGPS: " + (ok ? Lang.lgConnected + speed : Lang.lgNotConnected);
             }
             else
             {
@@ -269,6 +270,7 @@ namespace YieldFlo.Forms
                     string fix = N.FixQuality == 4 ? "RTK" : N.FixQuality == 5 ? "RTK float" : N.FixQuality == 2 ? "DGPS" : "GPS";
                     text += fix + ", " + N.UpdateRate.ToString("F0") + " Hz";
                     if (!N.HasSpeed) { text += ".  " + Lang.lgGpsNoSpeed; ok = false; }
+                    else text += speed;
                 }
             }
             lblGpsStatus.Text = text;
