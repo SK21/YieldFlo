@@ -409,5 +409,6 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <data name="lgGpsNoSpeed" xml:space="preserve"><value>No speed. Turn on VTG or RMC in the receiver.</value></data>
   <data name="lgGpsPortInUse" xml:space="preserve"><value>This port is used by the CAN adapter. Choose another.</value></data>
   <data name="lgPressStart" xml:space="preserve"><value>PRESS START</value></data>
+  <data name="lgOtherField" xml:space="preserve"><value>This job is in another field. Continue?</value></data>
 
 </root>

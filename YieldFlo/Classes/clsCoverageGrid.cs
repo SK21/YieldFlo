@@ -100,6 +100,20 @@ namespace YieldFlo.Classes
         private readonly Queue<double> _pendingLengths = new Queue<double>();
         private double _pendingDistanceM;
 
+        // Another field: this far from the job's own ground, for this long. In the 2026
+        // data the farthest restart in the same field was 398 m, and the nearest one in
+        // another field 1.2 km, apart from fields that touch, which this can't tell.
+        private const double OtherFieldM = 800;
+        private const double OtherFieldSec = 5;
+
+        // Tiles cut while away from the job's own ground. Left out of the distance until
+        // the operator says they belong, or a moment's cutting on the road would count as
+        // the job's ground and the question would never come.
+        private readonly HashSet<long> _awayTiles = new HashSet<long>();
+        private bool _away;
+        private bool _asked;
+        private double _awaySec;
+
         private bool _originSet;
         private double _lat0, _lon0, _mPerDegLon;
         private bool _capacityWarned;
@@ -116,6 +130,67 @@ namespace YieldFlo.Classes
             _pendingDistanceM = 0;
             _originSet = false;
             _capacityWarned = false;
+            AcceptField();
+        }
+
+        /// <summary>
+        /// Call for each position while cutting, before it is marked. True once, when the
+        /// machine has been cutting in another field for a few seconds.
+        /// </summary>
+        public bool InOtherField(double lat, double lon, bool passStart, double dtSec)
+        {
+            if (_asked) return false;
+
+            if (passStart)
+            {
+                _away = FarFromJob(lat, lon);
+                if (!_away) _awaySec = 0;
+                return false;
+            }
+
+            if (!_away) return false;
+            _awaySec += dtSec;
+            if (_awaySec < OtherFieldSec) return false;
+
+            // Look again: the pass may have started on a bad fix.
+            _away = FarFromJob(lat, lon);
+            _awaySec = 0;
+            _asked = _away;
+            return _away;
+        }
+
+        /// <summary>The ground cut since the question belongs to the job.</summary>
+        public void AcceptField()
+        {
+            _awayTiles.Clear();
+            _away = false;
+            _asked = false;
+            _awaySec = 0;
+        }
+
+        // Measured to the edge of the nearest 64 m tile, so it can read a little short.
+        // False for a job with no ground yet.
+        private bool FarFromJob(double lat, double lon)
+        {
+            if (!_originSet) return false;
+
+            const double tileM = TileCells * CellSizeM;
+            double x = (lon - _lon0) * _mPerDegLon;
+            double y = (lat - _lat0) * DegToM;
+            bool any = false;
+
+            foreach (long key in _tiles.Keys)
+            {
+                if (_awayTiles.Contains(key)) continue;
+                any = true;
+
+                double x0 = (int)(key >> 32) * tileM;
+                double y0 = (int)(key & 0xFFFFFFFF) * tileM;
+                double dx = Math.Max(0, Math.Max(x0 - x, x - x0 - tileM));
+                double dy = Math.Max(0, Math.Max(y0 - y, y - y0 - tileM));
+                if (dx * dx + dy * dy <= OtherFieldM * OtherFieldM) return false;
+            }
+            return any;
         }
 
         /// <summary>
@@ -312,6 +387,7 @@ namespace YieldFlo.Classes
                 }
                 tile = new byte[TileBytes];
                 _tiles[tileKey] = tile;
+                if (_away) _awayTiles.Add(tileKey);
             }
 
             int bit = BitIndex(key);

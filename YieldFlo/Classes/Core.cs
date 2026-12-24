@@ -96,6 +96,7 @@ namespace YieldFlo.Classes
         public static event EventHandler UpdateDisplay;
         public static event EventHandler GpsUpdated;
         public static event EventHandler JobStateChanged;
+        public static event EventHandler OtherField;
         public static event EventHandler FieldListChanged;
         public static event EventHandler CropListChanged;
         public static event EventHandler HeaderListChanged;
@@ -343,6 +344,7 @@ namespace YieldFlo.Classes
 
         public static void RaiseColorChanged() => SafeEvent.Raise(ColorChanged);
         public static void RaiseJobStateChanged()   => SafeEvent.Raise(JobStateChanged);
+        public static void RaiseOtherField()        => SafeEvent.Raise(OtherField);
         public static void RaiseFieldListChanged()   => SafeEvent.Raise(FieldListChanged);
         public static void RaiseCropListChanged()    => SafeEvent.Raise(CropListChanged);
         public static void RaiseHeaderListChanged()  => SafeEvent.Raise(HeaderListChanged);

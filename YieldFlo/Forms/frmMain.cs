@@ -37,6 +37,7 @@ namespace YieldFlo.Forms
             Core.Initialize(this);
             Core.UpdateDisplay += Core_UpdateDisplay;
             Core.JobStateChanged += Core_JobStateChanged;
+            Core.OtherField += Core_OtherField;
             Core.ColorChanged += Core_ColorChanged;
 
             _msgTimer = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -181,6 +182,32 @@ namespace YieldFlo.Forms
             bool active = Core.Collector.IsRecording;
             SetJobButtons(active);
             UpdateStatusBar();
+        }
+
+        // Posted, so the position that raised it is recorded first. Recording carries on
+        // while the question is open.
+        private void Core_OtherField(object sender, EventArgs e) => BeginInvoke((Action)AskOtherField);
+
+        private void AskOtherField()
+        {
+            var col = Core.Collector;
+            int jobId = col.ActiveJobId;
+            if (jobId <= 0 || Core.IsShuttingDown) return;
+
+            System.Media.SystemSounds.Exclamation.Play();
+            // The main form is hidden while the mini screen is up.
+            bool stay = frmMsgBox.Ask(Visible ? this : null, Lang.lgOtherField, col.ActiveJobName);
+            if (col.ActiveJobId != jobId) return;
+
+            if (stay)
+            {
+                col.AcceptField();
+                return;
+            }
+
+            col.StopJob();
+            Core.RaiseJobStateChanged();
+            FormManager.ShowForm(new frmMenuJobs());
         }
 
         private void Core_ColorChanged(object sender, EventArgs e)

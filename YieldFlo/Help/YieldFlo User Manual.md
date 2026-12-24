@@ -152,6 +152,10 @@ If YieldFlo was closed with the job still active, the job reloads at the next st
 
 If the job was stopped, press **Menu → Jobs → Resume**. For an older job, select it and press **Load**. New area and grain are added to the job's totals and map.
 
+### Wrong field
+
+If cutting starts more than 800 m (half a mile) from the job's earlier ground, YieldFlo asks **This job is in another field. Continue?** Recording carries on until you answer. **Yes** keeps recording in this job. **No** stops the job and opens the Jobs page, to start or load the right one. Closer fields are not noticed, so check the job name at each new field.
+
 ### Auto-pause
 
 The job automatically pauses when AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground).

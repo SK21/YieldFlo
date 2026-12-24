@@ -309,6 +309,9 @@ namespace YieldFlo.Classes
             _tailActive = false;
         }
 
+        /// <summary>The operator says this field belongs to the job.</summary>
+        public void AcceptField() => _coverage.AcceptField();
+
         // Abandon everything in transit: buffered positions, the yield average
         // in progress, and any unwritten drained point that belonged to them.
         private void ResetPipeline()
@@ -534,6 +537,10 @@ namespace YieldFlo.Classes
                 double acresInc = 0;
                 double newFraction = 1.0;
                 DateTime now = DateTime.UtcNow;
+
+                double cutSec = passStart ? 0 : Math.Min((now - _lastFixTime).TotalSeconds, 1.0);
+                if (_coverage.InOtherField(lat, lon, passStart, cutSec)) Core.RaiseOtherField();
+
                 if (!passStart)
                 {
                     double distM = HaversineMetres(_lastLat, _lastLon, lat, lon);
