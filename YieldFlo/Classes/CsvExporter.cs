@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using YieldFlo.Database;
@@ -58,14 +59,12 @@ namespace YieldFlo.Classes
                     double yieldKgHa = yieldTha * 1000.0;
                     double haAcc     = p.AcresAccumulated * 0.404686;
 
-                    sb.AppendLine(
-                        $"{p.Timestamp:yyyy-MM-dd HH:mm:ss}," +
-                        $"{p.Latitude:F7},{p.Longitude:F7}," +
-                        $"{headerWidthM:F3},{yieldKgHa:F1},{p.Elevation:F1}," +
-                        $"{p.Speed:F2},{p.Heading:F1}," +
-                        $"{p.Moisture:F1}," +
-                        $"{haAcc:F4}," +
-                        $"{p.Sensor1Raw:F4}");
+                    // Always a decimal point, whatever the app's language: a decimal comma
+                    // splits the columns, and RC then reads the wrong positions.
+                    sb.AppendLine(string.Format(CultureInfo.InvariantCulture,
+                        "{0:yyyy-MM-dd HH:mm:ss},{1:F7},{2:F7},{3:F3},{4:F1},{5:F1},{6:F2},{7:F1},{8:F1},{9:F4},{10:F4}",
+                        p.Timestamp, p.Latitude, p.Longitude, headerWidthM, yieldKgHa, p.Elevation,
+                        p.Speed, p.Heading, p.Moisture, haAcc, p.Sensor1Raw));
                 }
 
                 File.WriteAllText(path, sb.ToString());
