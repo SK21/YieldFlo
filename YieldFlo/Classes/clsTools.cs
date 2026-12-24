@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -82,13 +81,6 @@ namespace YieldFlo.Classes
             int Length = Data.Length;
             byte cr = CRC(Data, Length - 1, Start);
             return cr == Data[Length - 1];
-        }
-
-        public bool PrevInstance()
-        {
-            string PrsName = Process.GetCurrentProcess().ProcessName;
-            Process[] All = Process.GetProcessesByName(PrsName);
-            return All.Length > 1;
         }
 
         public bool UseLightContrast()

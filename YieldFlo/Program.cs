@@ -18,7 +18,7 @@ namespace YieldFlo
             Application.ThreadException += (s, e) => Log(e.Exception);
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Log(e.ExceptionObject as Exception);
 
-            // --restarted flag: skip PrevInstance check (old process may still be exiting)
+            // --restarted flag: the old copy may still be closing, so wait for it
             bool isRestarted = false;
             string langArg   = null;
             foreach (string a in args)
@@ -26,7 +26,14 @@ namespace YieldFlo
                 if (a == "--restarted") isRestarted = true;
                 if (a.StartsWith("--lang=")) langArg = a.Substring(7);
             }
-            Classes.Core.IsRestartedInstance = isRestarted;
+
+            // Before anything loads: a second copy must not touch the settings, database,
+            // network or hotspot.
+            if (!Classes.clsSingleInstance.Claim(isRestarted))
+            {
+                Classes.clsSingleInstance.ShowRunningCopy();
+                return;
+            }
 
             // Apply language: prefer command-line arg (avoids settings version-path issues),
             // fall back to saved setting, then AOG registry setting, then English.

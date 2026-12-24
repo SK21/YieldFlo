@@ -85,7 +85,6 @@ namespace YieldFlo.Classes
         public static bool IsShuttingDown { get; private set; }
         public static bool IsRestarting { get; private set; }
         public static bool IsUserExitRequested { get; private set; }
-        public static bool IsRestartedInstance { get; set; }
 
         // Events
         public static event EventHandler UpdateDisplay;
@@ -117,8 +116,6 @@ namespace YieldFlo.Classes
             try
             {
                 MainForm = frm;
-
-                if (!IsRestartedInstance && Tls.PrevInstance()) Application.Exit();
 
                 Props.CheckFolders();
 
@@ -316,7 +313,7 @@ namespace YieldFlo.Classes
             IsRestarting = true;
             // Pass language + restarted flag as args so:
             //   1. Language is received directly (bypasses any settings version-path mismatch)
-            //   2. PrevInstance() check is skipped (old process may still be in cleanup when new one starts)
+            //   2. The new copy waits for this one to close (see clsSingleInstance)
             // Start AFTER ApplicationExit so UDP ports are released before new instance binds them.
             string args = "--restarted" + (language != null ? $" --lang={language}" : "");
             Application.ApplicationExit += (s, ev) =>
