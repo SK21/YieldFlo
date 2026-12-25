@@ -28,7 +28,7 @@ namespace YieldFlo.Forms
             this.btnPrint      = new System.Windows.Forms.Button();
             this.btnRecalc     = new System.Windows.Forms.Button();
             this.btnClose      = new System.Windows.Forms.Button();
-            this.pnlLegend     = new System.Windows.Forms.Panel();
+            this.picLegend     = new System.Windows.Forms.PictureBox();
 
             this.SuspendLayout();
 
@@ -171,10 +171,9 @@ namespace YieldFlo.Forms
                 cboJob, btnFollow, btnZoomOutFull, btnZoomInFull, btnPrint, btnRecalc, btnClose });
 
             // ── Legend (full mode only) ────────────────────────────────────────
-            this.pnlLegend.BackColor = System.Drawing.Color.FromArgb(15, 20, 30);
-            this.pnlLegend.Bounds    = new System.Drawing.Rectangle(0, 560, 800, 42);
-            this.pnlLegend.Visible   = false;
-            this.pnlLegend.Paint    += new System.Windows.Forms.PaintEventHandler(this.pnlLegend_Paint);
+            this.picLegend.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
+            this.picLegend.Visible  = false;
+            this.gmap.Controls.Add(this.picLegend);
 
 
             // ── Form (starts in mini size, SetMiniMode will resize) ───────────
@@ -188,7 +187,7 @@ namespace YieldFlo.Forms
             this.Name            = "frmYieldMap";
             this.Text            = Lang.lgTitleYieldMap;
             this.Controls.AddRange(new System.Windows.Forms.Control[] {
-                gmap, pnlMiniBar, pnlToolbar, pnlLegend });
+                gmap, pnlMiniBar, pnlToolbar });
             this.Load += new System.EventHandler(this.frmYieldMap_Load);
 
             this.ResumeLayout(false);
@@ -208,6 +207,6 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Button   btnPrint;
         private System.Windows.Forms.Button   btnRecalc;
         private System.Windows.Forms.Button   btnClose;
-        private System.Windows.Forms.Panel   pnlLegend;
+        private System.Windows.Forms.PictureBox picLegend;
     }
 }

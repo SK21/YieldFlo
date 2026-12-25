@@ -27,9 +27,6 @@ namespace YieldFlo.Forms
         // Click-vs-drag detection on gmap in mini mode
         private Point _gmapClickStart;
 
-        // Precomputed legend tick text (set on a full rebuild, drawn in pnlLegend_Paint)
-        private string[] _tickText;
-
         // GDI brushes/pens owned by the current swath overlay. Polygons share these;
         // they must be disposed on every full rebuild — leaking ~6000 handles per
         // rebuild exhausts the 10k GDI limit (coverage and legend go blank once
@@ -44,6 +41,7 @@ namespace YieldFlo.Forms
         private int    _drawnRawCount;               // raw points already turned into swaths
         private double _scaleMin, _scaleMax, _scaleRange;
         private double _testWeight;     // the drawn job's crop, lb/bu
+        private string _cropName = "";
         private bool   _scaleSet;
         private Dictionary<int, SolidBrush> _brushCache;  // shared across rebuild + append
         private Pen    _stroke;
@@ -245,7 +243,6 @@ namespace YieldFlo.Forms
             _isMini            = mini;
             SetFollow(false);
             pnlToolbar.Visible = !mini;
-            pnlLegend.Visible  = !mini;
             pnlMiniBar.Visible = mini;
             this.TopMost       = true;
 
@@ -258,6 +255,7 @@ namespace YieldFlo.Forms
                 gmap.Bounds          = new Rectangle(0, 44, 300, 270);
                 pnlMiniBar.Bounds    = new Rectangle(0, 0, 300, 44);
                 FormPositions.Restore(this);
+                ShowLegend();
             }
             else
             {
@@ -268,10 +266,8 @@ namespace YieldFlo.Forms
                 gmap.DragButton      = MouseButtons.Left;
 
                 int toolH   = pnlToolbar.Height;
-                int legendH = pnlLegend.Height;
                 pnlToolbar.Bounds = new Rectangle(0, 0, wa.Width, toolH);
-                gmap.Bounds       = new Rectangle(0, toolH, wa.Width, wa.Height - toolH - legendH);
-                pnlLegend.Bounds  = new Rectangle(0, wa.Height - legendH, wa.Width, legendH);
+                gmap.Bounds       = new Rectangle(0, toolH, wa.Width, wa.Height - toolH);
 
                 gmap.Zoom = _savedFullZoom;
 
@@ -284,11 +280,9 @@ namespace YieldFlo.Forms
                 btnFollow.Location      = new Point(wa.Width - 580, 6);
 
                 // gmap is first in the Controls collection (= top of z-order);
-                // make sure toolbar and legend paint above it, and repaint the
-                // legend now that it is visible again.
+                // make sure the toolbar paints above it.
                 pnlToolbar.BringToFront();
-                pnlLegend.BringToFront();
-                pnlLegend.Invalidate();
+                ShowLegend();
 
                 SetFollow(Properties.Settings.Default.MapFollow && ShowingCurrentJob());
             }
@@ -400,6 +394,7 @@ namespace YieldFlo.Forms
             _stroke        = null;
             _scaleSet      = false;
             _drawnRawCount = 0;
+            ShowLegend();
         }
 
         private void LoadYieldData(bool center = true)
@@ -481,10 +476,13 @@ namespace YieldFlo.Forms
             // Header width can change between jobs; resolve it on a full rebuild only.
             _headerWidthM = 9.144;
             _testWeight   = 0;
+            _cropName     = "";
             foreach (var j in Core.Database.Jobs.GetAll())
             {
                 if (j.id != jobId) continue;
                 _testWeight = Props.CropTestWeight(j.cropId);
+                foreach (var c in Core.Database.Crops.GetAll())
+                    if (c.id == j.cropId) { _cropName = c.name; break; }
                 if (j.headerId > 0)
                 {
                     foreach (var h in Core.Database.Headers.GetAll())
@@ -519,6 +517,14 @@ namespace YieldFlo.Forms
                     maxY = vals[(int)Math.Ceiling(0.98 * (vals.Count - 1))];
                     if (maxY <= minY) { minY = vals[0]; maxY = vals[vals.Count - 1]; }
                 }
+
+                // One yield everywhere: put it in the middle band (RateController's rule).
+                if (maxY - minY < 0.01)
+                {
+                    double pad = Math.Max(0.05 * maxY, 1.0);
+                    minY = Math.Max(0, maxY - pad);
+                    maxY += pad;
+                }
             }
 
             var newOverlay = new GMapOverlay("yield");
@@ -529,17 +535,16 @@ namespace YieldFlo.Forms
             {
                 // No positive yields yet — show an empty overlay, no scale/legend.
                 _scaleSet = false;
-                _tickText = null;
-                pnlLegend.Invalidate();
+                ShowLegend();
             }
             else
             {
                 _scaleMin   = minY;
                 _scaleMax   = maxY;
-                _scaleRange = Math.Max(0.1, maxY - minY);
+                _scaleRange = maxY - minY;
                 _scaleSet   = true;
 
-                UpdateLegendTicks();
+                ShowLegend();
 
                 _brushCache = new Dictionary<int, SolidBrush>();
                 _stroke     = new Pen(Color.FromArgb(0, Color.Black));
@@ -599,33 +604,98 @@ namespace YieldFlo.Forms
                 a.Latitude, a.Longitude, b.Latitude, b.Longitude, a.Heading, b.Heading, _headerWidthM, MaxBridgeMeters);
             if (corners == null) return;   // points coincide or spatial gap too large
 
-            double t   = Math.Max(0, Math.Min(1, (b.YieldRate - _scaleMin) / _scaleRange));
-            int    key = (int)Math.Round(t * 100);
-            if (!_brushCache.TryGetValue(key, out SolidBrush fill))
+            int band = YieldBand(b.YieldRate);
+            if (!_brushCache.TryGetValue(band, out SolidBrush fill))
             {
-                fill = new SolidBrush(Color.FromArgb(210, YieldToColor(key / 100.0)));
-                _brushCache[key] = fill;
+                fill = new SolidBrush(Color.FromArgb(210, BandColors[band]));
+                _brushCache[band] = fill;
                 _overlayGdi.Add(fill);
             }
 
             overlay.Polygons.Add(new GMapPolygon(corners, "s") { Fill = fill, Stroke = _stroke });
         }
 
-        // Recomputes the 5 legend tick labels from the frozen scale. Called only on a
-        // full rebuild, so the legend no longer flickers/rescales on every live tick.
-        private void UpdateLegendTicks()
+        // Shows the legend for the frozen scale, top right on the full-screen map. Redrawn
+        // only on a full rebuild, so it does not flicker or rescale on every live tick.
+        // Same look as RateController's yield legend.
+        private void ShowLegend()
         {
-            var texts = new string[5];
-            double[] tStops = { 0.0, 0.25, 0.5, 0.75, 1.0 };
-            for (int i = 0; i < 5; i++)
-            {
-                double disp = Props.DisplayRate(_scaleMin + tStops[i] * (_scaleMax - _scaleMin), _testWeight);
-                string num  = Props.IsMetric ? $"{disp:F1}" : $"{disp:F0}";
-                texts[i]    = (i == 0 || i == 4) ? $"{num} {Props.RateUnit}" : num;
-            }
-            _tickText = texts;
-            pnlLegend.Invalidate();
+            bool show = !_isMini && _scaleSet;
+            picLegend.Visible = show;
+            if (!show) return;
+
+            var old = picLegend.Image;
+            picLegend.Image = DrawLegend();
+            old?.Dispose();
+            picLegend.Location = new Point(gmap.Width - picLegend.Width - 10, 10);
         }
+
+        private Bitmap DrawLegend()
+        {
+            const int margin = 10, swatch = 20, gap = 10, dashGap = 6, itemHeight = 25, titlePad = 8;
+
+            // Enough decimals that no two bands read the same; t/ha always has one.
+            double step = Props.DisplayRate(_scaleRange, _testWeight) / BandColors.Length;
+            string format = step >= 1 && !Props.IsMetric ? "F0" : step >= 0.1 ? "F1" : "F2";
+            string title = $"{(string.IsNullOrWhiteSpace(_cropName) ? Lang.lgYield : _cropName)} ({Props.RateUnit})";
+
+            // The end bands are open: everything below, everything above.
+            var lo = new string[BandColors.Length];
+            var hi = new string[BandColors.Length];
+            for (int i = 0; i < BandColors.Length; i++)
+            {
+                lo[i] = i == 0 ? "0" : BandEdge(i).ToString(format);
+                hi[i] = i == BandColors.Length - 1 ? "" : BandEdge(i + 1).ToString(format);
+            }
+
+            using (var font = new Font("Microsoft Sans Serif", 14f))
+            using (var titleFont = new Font(font, FontStyle.Underline))
+            {
+                float loWidth = 0, hiWidth = 0, dashWidth;
+                SizeF titleSize;
+                using (var tmp = new Bitmap(1, 1))
+                using (var g = Graphics.FromImage(tmp))
+                {
+                    titleSize = g.MeasureString(title, titleFont);
+                    dashWidth = g.MeasureString("-", font).Width;
+                    foreach (string s in lo) loWidth = Math.Max(loWidth, g.MeasureString(s, font).Width);
+                    foreach (string s in hi) hiWidth = Math.Max(hiWidth, g.MeasureString(s, font).Width);
+                }
+
+                int content = swatch + gap + (int)Math.Ceiling(loWidth + dashGap + dashWidth + dashGap + hiWidth);
+                int width   = Math.Max(120, Math.Max((int)Math.Ceiling(titleSize.Width), margin + content + margin));
+                int top     = margin + (int)Math.Ceiling(titleSize.Height) + titlePad;
+                var bmp     = new Bitmap(width, top + BandColors.Length * itemHeight + margin);
+
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.Clear(Color.Black);
+                    g.DrawString(title, titleFont, Brushes.White, (width - titleSize.Width) / 2f, margin);
+
+                    int left = Math.Max(margin, (width - content) / 2);
+                    for (int i = 0; i < BandColors.Length; i++)
+                    {
+                        int y = top + i * itemHeight;
+                        var box = new Rectangle(left, y + (itemHeight - swatch) / 2, swatch, swatch);
+                        using (var brush = new SolidBrush(BandColors[i])) g.FillRectangle(brush, box);
+                        g.DrawRectangle(Pens.White, box);
+
+                        float textX = left + swatch + gap;
+                        float dashX = textX + loWidth + dashGap;
+                        float textY = y + (itemHeight - g.MeasureString("0", font).Height) / 2f;
+                        g.DrawString(lo[i], font, Brushes.White, textX, textY);
+                        g.DrawString("-", font, Brushes.White, dashX, textY);
+                        g.DrawString(hi[i], font, Brushes.White,
+                            dashX + dashWidth + dashGap + hiWidth - g.MeasureString(hi[i], font).Width, textY);
+                    }
+                }
+                return bmp;
+            }
+        }
+
+        // The lower edge of a band, in the units shown.
+        private double BandEdge(int band) =>
+            Props.DisplayRate(_scaleMin + _scaleRange * band / BandColors.Length, _testWeight);
 
         // Builds a header-width ribbon quad from point 1 to point 2. The two long
         // edges are offset perpendicular to the travel direction by half the header
@@ -675,35 +745,22 @@ namespace YieldFlo.Forms
             };
         }
 
-        // 5-stop Blue → Cyan → Green → Yellow → Red (matches OEM yield monitor convention)
-        private static readonly (double T, int R, int G, int B)[] YieldStops =
+        // Five solid bands, lowest yield first. The same colours as RateController's yield
+        // map, so the two agree. They go from dark to light, which also reads without red/green.
+        private static readonly Color[] BandColors =
         {
-            (0.00,   0,   0, 220),  // Blue
-            (0.25,   0, 210, 210),  // Cyan
-            (0.50,   0, 200,   0),  // Green
-            (0.75, 230, 230,   0),  // Yellow
-            (1.00, 220,   0,   0),  // Red
+            Color.FromArgb(140,   0,   0),  // Dark red
+            Color.FromArgb(215,  25,  28),  // Red
+            Color.FromArgb(244, 109,  67),  // Red-orange
+            Color.FromArgb(253, 174,  97),  // Orange
+            Color.FromArgb(255, 220,   0),  // Yellow
         };
 
-        private static Color YieldToColor(double t)
+        private int YieldBand(double yield)
         {
-            t = Math.Max(0, Math.Min(1, t));
-            for (int i = 1; i < YieldStops.Length; i++)
-            {
-                if (t <= YieldStops[i].T)
-                {
-                    double span = YieldStops[i].T - YieldStops[i - 1].T;
-                    double u    = (t - YieldStops[i - 1].T) / span;
-                    int r = Clamp((int)(YieldStops[i - 1].R + u * (YieldStops[i].R - YieldStops[i - 1].R)));
-                    int g = Clamp((int)(YieldStops[i - 1].G + u * (YieldStops[i].G - YieldStops[i - 1].G)));
-                    int b = Clamp((int)(YieldStops[i - 1].B + u * (YieldStops[i].B - YieldStops[i - 1].B)));
-                    return Color.FromArgb(r, g, b);
-                }
-            }
-            return Color.FromArgb(220, 0, 0);
+            int band = (int)((yield - _scaleMin) / _scaleRange * BandColors.Length);
+            return Math.Max(0, Math.Min(BandColors.Length - 1, band));
         }
-
-        private static int Clamp(int v) => v < 0 ? 0 : v > 255 ? 255 : v;
 
         private void CenterOnData(List<YieldDataPoint> points)
         {
@@ -769,19 +826,14 @@ namespace YieldFlo.Forms
                 Properties.Settings.Default.LastExportFolder = Path.GetDirectoryName(sfd.FileName);
                 Properties.Settings.Default.Save();
 
-                // Capture gmap + legend into a single bitmap
-                int totalH = gmap.Height + (pnlLegend.Visible ? pnlLegend.Height : 0);
-                using (var bmp = new Bitmap(gmap.Width, totalH))
+                // The map, with the legend over it as on the screen
+                using (var bmp = new Bitmap(gmap.Width, gmap.Height))
                 {
                     gmap.DrawToBitmap(bmp, new Rectangle(0, 0, gmap.Width, gmap.Height));
-                    if (pnlLegend.Visible)
+                    if (picLegend.Visible)
                     {
-                        using (var legendBmp = new Bitmap(pnlLegend.Width, pnlLegend.Height))
-                        {
-                            pnlLegend.DrawToBitmap(legendBmp, new Rectangle(0, 0, legendBmp.Width, legendBmp.Height));
-                            using (var g = Graphics.FromImage(bmp))
-                                g.DrawImage(legendBmp, 0, gmap.Height);
-                        }
+                        using (var g = Graphics.FromImage(bmp))
+                            g.DrawImage(picLegend.Image, picLegend.Bounds);
                     }
                     bmp.Save(sfd.FileName, ImageFormat.Png);
                 }
@@ -832,53 +884,14 @@ namespace YieldFlo.Forms
             RebuildSwaths(Core.Database.YieldData.GetByJob(jobId), jobId, center: false);
         }
 
-        // ── Legend paint ──────────────────────────────────────────────────────
-
-        private void pnlLegend_Paint(object sender, PaintEventArgs e)
-        {
-            var g    = e.Graphics;
-            int w    = (sender as Panel).Width;
-            int h    = (sender as Panel).Height;
-
-            // Gradient bar (top 16 px)
-            using (var pen = new Pen(Color.Black))
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    double t = (double)x / Math.Max(1, w - 1);
-                    pen.Color = YieldToColor(t);
-                    g.DrawLine(pen, x, 0, x, 16);
-                }
-            }
-
-            var texts = _tickText;
-            if (texts == null) return;
-
-            double[] tStops = { 0.0, 0.25, 0.5, 0.75, 1.0 };
-            using var tickPen = new Pen(Color.White);
-            using var font    = new Font("Microsoft Sans Serif", 11f);
-            using var brush   = new SolidBrush(Color.White);
-
-            for (int i = 0; i < 5; i++)
-            {
-                int   tickX = (int)(tStops[i] * (w - 1));
-                g.DrawLine(tickPen, tickX, 15, tickX, 19);
-
-                SizeF sz     = g.MeasureString(texts[i], font);
-                float labelX = i == 0 ? tickX
-                             : i == 4 ? tickX - sz.Width
-                             :           tickX - sz.Width / 2f;
-                float labelY = h - sz.Height - 1;
-                g.DrawString(texts[i], font, brush, labelX, labelY);
-            }
-        }
-
         // ── Close ─────────────────────────────────────────────────────────────
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             if (_isMini) FormPositions.Save(this);
             ClearSwathOverlay();
+            picLegend.Image?.Dispose();
+            picLegend.Image = null;
             base.OnFormClosed(e);
         }
     }

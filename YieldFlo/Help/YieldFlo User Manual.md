@@ -492,17 +492,17 @@ The yield map displays a colour-coded spatial plot of yield rate across the harv
 
 ### Colour scale
 
-Yield is mapped to a five-colour gradient:
+The yield range is split into five bands:
 
 | Colour | Yield |
 |--------|-------|
-| Blue | Lowest |
-| Cyan | Low |
-| Green | Mid |
-| Yellow | High |
-| Red | Highest |
+| Dark red | Lowest |
+| Red | Low |
+| Red-orange | Mid |
+| Orange | High |
+| Yellow | Highest |
 
-The legend at the bottom of the full-screen map shows the low and high yield values for the current data set.
+The legend at the top right of the full-screen map shows the crop, the unit and the range of each colour. The colours match the yield map in Rate Controller.
 
 ### Mini mode
 
