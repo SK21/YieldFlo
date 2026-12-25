@@ -600,6 +600,8 @@ The export folder is remembered for subsequent exports. The CSV format is compat
 | Moisture_pct | Grain moisture (%) |
 | HaAccumulated | Cumulative area at this point (ha) |
 | Sensor1Raw | Raw elevator sensor ratio |
+| BushelWeight_kg | Weight of one bushel of the crop (kg) |
+| Crop | Crop name |
 
 ---
 
