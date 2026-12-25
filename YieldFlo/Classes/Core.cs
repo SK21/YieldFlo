@@ -47,6 +47,7 @@ namespace YieldFlo.Classes
         // uses FlowReading; LastSensor1 stays what the module sent.
         private const double SensorHoldSec = 2.0;
         private static DateTime _lastGoodSensor = DateTime.MinValue;
+        private static DateTime _lastFlow = DateTime.MinValue;      // last reading above 0
         public static double FlowReading      { get; private set; }
 
         /// <summary>The sensor is out, but briefly enough to go on with the last reading.</summary>
@@ -60,12 +61,15 @@ namespace YieldFlo.Classes
             LastSensor1Valid = ok;
             LastSensor1 = ok ? reading : 0;
 
-            if (ok)
+            // Just after a dropout the module can send a good 0, before it has timed a whole
+            // paddle. That is still the dropout: a running elevator never reads 0.
+            if (ok) _lastGoodSensor = DateTime.UtcNow;
+            if (ok && reading > 0)
             {
-                _lastGoodSensor = DateTime.UtcNow;
+                _lastFlow = DateTime.UtcNow;
                 FlowReading = reading;
             }
-            else if (!SensorHeld)
+            else if ((DateTime.UtcNow - _lastFlow).TotalSeconds >= SensorHoldSec)
             {
                 FlowReading = 0;
             }
