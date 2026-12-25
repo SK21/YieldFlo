@@ -13,6 +13,7 @@ namespace YieldFlo.Forms
         public frmMini()
         {
             InitializeComponent();
+            Icon = Core.MainForm?.Icon ?? Icon;     // this window is on the taskbar while the main one is hidden
         }
 
         private void frmMini_Load(object sender, EventArgs e)
