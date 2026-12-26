@@ -620,7 +620,9 @@ The export folder is remembered for subsequent exports. The CSV format is compat
 | **Header width** | feet | metres |
 | **Bushel weight** | lb/bu | Not used |
 
-Changing units takes effect immediately. Historical data is stored internally in acres and bushels and converted for display.
+Changing units takes effect immediately. Data is stored in metric and converted for display.
+
+Versions up to 1.1.1 stored bushels and acres. The first start of a newer version converts the saved jobs, and keeps a copy of the old data beside it: **YieldFlo before metric** and the date. An older version can't open the converted data. To go back to one, close YieldFlo, delete **YieldFlo.db** and rename the copy to **YieldFlo.db**. Jobs recorded since are lost.
 
 ### Resume Job on Start
 
