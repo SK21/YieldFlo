@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YieldFlo – Ръководство за потребителя</title>
+<style>body { font-family: Segoe UI, Arial, sans-serif; font-size: 11pt; max-width: 900px; margin: 40px auto; color: #222; }
+h1 { font-size: 22pt; border-bottom: 2px solid #333; padding-bottom: 6px; }
+h2 { font-size: 15pt; border-bottom: 1px solid #aaa; margin-top: 1.4em; }
+h3 { font-size: 12pt; margin-top: 1.2em; }
+h4 { font-size: 11pt; }
+table { border-collapse: collapse; width: 100%; margin: 0.8em 0; font-size: 10pt; }
+th { background: #dde4ee; text-align: left; padding: 5px 8px; border: 1px solid #aaa; }
+td { padding: 4px 8px; border: 1px solid #ccc; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f8fc; }
+code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; font-size: 10pt; }
+pre { background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+blockquote { border-left: 4px solid #aaa; margin: 0.5em 0 0.5em 1em; padding: 4px 12px; color: #555; background: #f9f9f9; }
+hr { border: none; border-top: 1px solid #ccc; margin: 1.5em 0; }
+a { color: #1a56cc; text-decoration: underline; cursor: pointer; }
+ul, ol { margin: 0.4em 0 0.4em 1.5em; }
+li { margin: 2px 0; }
+.back-link { text-align: right; margin: 1.8em 0 0; font-size: 10pt; }
+.btn-icon { width: 28px; height: 28px; vertical-align: middle; margin-right: 8px; border-radius: 5px; }
+@media print {
+  a { color: #1a56cc; }
+  div[style*="page-break-before"] { page-break-before: always; break-before: page; }
+  table { page-break-inside: avoid; }
+}</style>
+</head>
+<body>
+<h1 id="yieldflo-ръководство-за-потребителя">YieldFlo – Ръководство за потребителя</h1>
+
+<p>YieldFlo е приложение за следене на добива, което работи заедно с AgOpenGPS (AOG). По време на жътва то непрекъснато записва добива, влажността и GPS позицията и създава карти на добива и отчети за задачите.</p>
+
+<p>YieldFlo получава GPS данни и данни за секциите от AOG по локалната мрежа (UDP). Хардуерният модул YieldFlo се свързва към елеватора за чисто зърно и към сензора за влажност на комбайна и изпраща показанията към програмата на компютъра.</p>
+
+<blockquote>Имената на бутоните в това ръководство са такива, каквито се виждат в програмата при избран <strong>български</strong> език. Страницата <strong>Comm</strong> и уеб страницата на модула засега са само на английски – там имената са дадени на английски, а в скоби е преводът им.</blockquote>
+
+<hr>
+
+<h2 id="съдържание">Съдържание</h2>
+
+<ol>
+<li><a href="#1-първи-стъпки">Първи стъпки</a></li>
+<li><a href="#2-основен-екран">Основен екран</a></li>
+<li><a href="#3-задачи">Задачи</a></li>
+<li><a href="#4-култури">Култури</a></li>
+<li><a href="#5-хедери">Хедери</a></li>
+<li><a href="#6-профили">Профили</a></li>
+<li><a href="#7-полета">Полета</a></li>
+<li><a href="#8-калибровка-на-добива">Калибровка на добива</a></li>
+<li><a href="#9-калибровка-на-влажността">Калибровка на влажността</a></li>
+<li><a href="#10-карта-на-добива">Карта на добива</a></li>
+<li><a href="#11-отчет-за-задача">Отчет за задача</a></li>
+<li><a href="#12-настройки">Настройки</a></li>
+<li><a href="#13-комуникация-с-модула-comm">Комуникация с модула (Comm)</a></li>
+<li><a href="#14-език">Език</a></li>
+<li><a href="#15-уеб-страница-на-модула">Уеб страница на модула</a></li>
+<li><a href="#16-отстраняване-на-проблеми">Отстраняване на проблеми</a></li>
+</ol>
+
+<hr>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="1-първи-стъпки">1. Първи стъпки</h2>
+
+<h3>Изисквания</h3>
+
+<table>
+<tr><th>Елемент</th><th>Изискване</th></tr>
+<tr><td>Операционна система</td><td>Windows 10 или Windows 11</td></tr>
+<tr><td>.NET Framework</td><td>4.8 (вече инсталиран в Windows 10 от версия May 2019 Update нататък)</td></tr>
+<tr><td>AgOpenGPS</td><td>Работи на същия компютър или в същата локална мрежа</td></tr>
+</table>
+
+<p><strong>Не е нужна инсталация.</strong> Разархивирайте папката YieldFlo където пожелаете и стартирайте <code>YieldFlo.exe</code>.</p>
+
+<h3>Хардуерен модул</h3>
+
+<ul>
+<li>Модул YieldFlo (на базата на ESP32), монтиран на комбайна</li>
+<li>Свързан към оптичния сензор на елеватора за чисто зърно</li>
+<li>Свързан към капацитивния сензор за влажност (по избор). Ако няма температурен сензор, свържете извод 4 на J7 към маса. Ако изводът остане свободен, програмата показва невярна температура.</li>
+<li>Сензор за обороти не е нужен. Модулът има вход за такъв, но в момента той не се използва.</li>
+<li>Комуникира с компютъра чрез WiFi, кабелен Ethernet или CAN шина</li>
+</ul>
+
+<h3>Мрежа</h3>
+
+<ul>
+<li><strong>WiFi режим:</strong> при нови инсталации таблетът създава собствена WiFi точка за достъп (hotspot) и модулът се свързва към нея – вижте <a href="#13-комуникация-с-модула-comm">Комуникация с модула (Comm)</a>. Компютърът и модулът могат да използват и обща съществуваща WiFi мрежа.</li>
+<li>AOG трябва да работи и да изпраща GPS данни и данни за секциите в локалната мрежа</li>
+</ul>
+
+<h3>Препоръчителни настройки при първо стартиране</h3>
+
+<p>При първото стартиране YieldFlo създава култури, хедер и профил по подразбиране. Преди да започнете първата си задача:</p>
+
+<ol>
+<li>Отворете <strong>Меню → Настройки</strong> и изберете мерни единици – <strong>Имперски</strong> (bu/ac) или <strong>Метрични</strong> (т/ха)</li>
+<li>Включете захранването на модула и отворете <strong>Меню → Comm</strong>. Отговорете с <strong>Yes</strong> (Да) на въпросите, които се появят, и изчакайте <strong>Module: Connected</strong> (модулът е свързан)</li>
+<li>Отворете <strong>Меню → Профили</strong> и въведете ID на комбайна</li>
+<li>Отворете <strong>Меню → Култури</strong> и добавете или редактирайте културите, които прибирате</li>
+<li>Отворете <strong>Меню → Хедери</strong> и въведете точната работна ширина</li>
+<li>Отворете <strong>Меню → Полета</strong> и добавете имена на полета, ако желаете</li>
+</ol>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="2-основен-екран">2. Основен екран</h2>
+
+<p>Основният екран показва данните от жътвата на живо и състоянието на задачата.</p>
+
+<h3>Бутони в лентата с инструменти</h3>
+
+<p>Отляво надясно, както са подредени на екрана:</p>
+
+<table>
+<tr><th>Бутон</th><th>Действие</th></tr>
+<tr><td><img class="btn-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAO5SURBVGhD7ZjbK3xRFMd//9W4xaCYXELKg0spGpIn4YFikoR4cylPUjQpt1JueXIr5cWLXMIDKQ+E3C/L77vqnOYcy8zeZ6ZO6qz61HTWd/Y+33P2Ze3zz+fz+f8T+qvAAH7QX8Uz4DaeAbfxDLiNZ8BtPAPRyMnJobKyMjGXKBJiIC8v78e1lJQU2tnZocfHR2poaPiRz8rKYuzXdYnLAJ7wwsIC3d7e0uDgoCWXkZFBV1dXhOju7rbkCgsL6fT0lE5OTqixsdGS08WxgeLiYtrf3+cbRIyPj1vy6enpdH5+zrnOzk5LrrS0lF5fXzn39vZGfX19lrwOjgzk5+fT4eEh38DHxweNjY2R3++3aKIZAMFg0Gzj6+uLenp6fmhU0DaQmppKm5ub3DGeYkdHh6iLZQBg7uzt7bEGbdXX14u6aGgbGBgY4A4Rvb29ogaoGAAwcXZ2xrqjoyPKzMwUdb+hZQCdXV9fc2dra2uixkDVAMBENuaEfTGIhZYB4+ljaYy1vusYAEtLS6zFW7DPp2goG0hKSqLd3V3uZHl5WdREomsA4x+TGVFXVydqJJQNFBUV0c3NDXcQCoVETSS6BrBvYG9ADA8PixoJZQO1tbXc+Pv7O1VVVYmaSHQNgNXVVdYvLi6KeQllA01NTdz43d0dFRQUiJpI8EQvLi74P11dXaLGTjgcZv3GxoaYl1A20NzczI2jbJBqHztpaWnmRoX/Sho7U1NTrN/e3hbzEsoGsNQhnp6euBSQNHYqKyuptbWVzUh5O/Pz89zH+vq6mJdQNlBeXk4vLy+8UsRbgEkkJyebqxzehKSRUDaAHdJYJUZHR0VNPKBCvb+/5/ZVJz1QNgDm5ua4g4ODA+VhoQoqUsTDwwOVlJSIGgktAziYGNHe3i5qnICd15jwKFGwaUo6CS0DqERxykJgjc/NzRV1umBIIj4/P7nMljS/oWUA1NTUmIUXnhZMSTpVsMQ+Pz9zexiikiYa2gbA0NAQd4jArqlTfEXS0tJiTtzj42NHb9SRAYzR6elp7hiB5a+6ulrUSuAwj2GD4yTi8vKSKioqRG0sHBkAWLcnJib4BhAosWdmZngMS18boEdB2N/fb05YBH5jj7HrVXFswKCtrc0s2ozA1wYUZqhtJicneYfFWzKGCwITdnZ2ls/XUruqxG0ABAIBLoFxGIkVMLGysiJ+K3JCQgwYZGdn842NjIzw5Mbhf2tri2sblAf4AKCzSamQUANu4BlwG8+A23gG3MYz4DZ/3ICPvgHrsDkSFjQkVwAAAABJRU5ErkJggg==" alt="Exit icon"><strong>Изход</strong></td><td>Затваря YieldFlo</td></tr>
+<tr><td><img class="btn-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAS4SURBVGhD7ZjpK31dFMef/8qcWUoIhReIMg8hZHj1mMlMGaIMeSVjEm9MeUckkkyRqcxlfGFYv993u/t2Hetc+16e56buqk9u9vfss7/n7LPWOucfBwcHj7/8+1uBAfyg34rdgK2xG7A1dgO2xm5Ai4+PD8XHx1NRURFVVVVRdXU1lZSUUGZmJoWGhrLHfIcfMeDk5CQWOD4+TsfHx/T6+kpc3Nzc0PLyMjU2NlJwcDA7l6V820BGRgYtLi4alvgeb29vdHFxQQcHB7S3t0cnJyd0f39vGH2Ps7MzamtrIw8PD3ZeVaw24OLiQt3d3fT8/GxYEtHq6io1NTVRYmIiBQQEkLu7O7m5uYltFRkZKbYV7tLt7a3hCKL19XWKi4tjz6GCVQa8vLxoenrasASizc1Nys/PF1uJ02sJDw+noaEh41a7urqirKwsVvsVFhtwdXWlmZkZcWLEwMAAeXt7s9qvyM3NpfPzczHP3d0dJScnszpzWGygp6dHnBDR1dXFaiwhOjpaPCMIJICgoCBWp4dFBlJTU417fnBwkNVYQ0JCgvG5mJqaYjV6KBvA1kEKRGxvb387e2hpaGgQcyODpaWlsRoOZQPI8/IEeXl5n8Y9PT2puLiYYmJiPo2pgGy1sbEhzjE3N0eOjo6sTouygYmJCTH52toam23Ky8vFODKKNQ8jKCsrE3M8PDxQREQEq9GiZAB5/PT0VEyOKsppkMuvr6+FBn85E7iqqAeYTzsG/P396fLyUsxRWVnJarQoGUBvg5yNBxi/OQ3AouUCcCeSkpI+jGdnZ9PT0xPNzs7qbpH5+Xlx/NjYGDuuRckAKigC7QEqLKeRYNFYPEK7nerr68X/0WI4Ozt/OE7S29srNGhPuHEtSgbQUSJwYrQHnMYUmEDjhjA1IefZ2trSNYAtKjUqlV3JQE1NjZgUjRnSKafRgkWbPhNRUVHGO2nOgLxLSNV6GlOUDKCfR6Bi6j2AHDAht9Ph4aHY1whzBtChIpDtVFKpkgFZA9ASoxHjNHog6+DOmYY5A9Ik+i1uXIuSgbCwMGOpLywsZDUSXDUYrq2tFXtettAogDL0DKBFx9ZBdHZ2fhrnUDKARa2srIiJsRhOI8EV/yqQDLgHFCn65eVFaNLT0z+NcygZADI74E6EhISwGuDn5yduP7YNrrSW3d1dam1tZY+V2wfHojXhNFqUDQQGBhqzyvDwMKsxBVtED04fGxtLj4+PYv6WlhZWw6FsAMgMgYqck5PDaqwBtUVu0aOjI/L19WV1HBYZwKuk7BjxUo6XEU5nCXgWRkdHxZyIgoICVqeHRQYAFi2rLBo8vIxwOhVw5UdGRsRciP7+flZnDosNALyA4x0WgYca1RP9PKfVAxlHviAhkN2QRjmtOawyAFJSUkQ6lIHPI6WlpWabPbQhqM7INuhKZeDK6z3cX2G1AYCva5OTk4ZlvAc61oWFBerr6xOpt66ujtrb28WikUZNv9rt7++LQsfNrcq3DEjwdQ65X/v1TS92dnaoubnZomyjx48YkKAKV1RUiKyytLRkLF5ozPAhrKOjQ1RY1SKlwo8a0IIUae3eVuU/NfB/YDdga+wGbI3dgK355QYc6A/ZSOwuy+eZOgAAAABJRU5ErkJggg==" alt="─ icon"><strong>─</strong></td><td>Превключва към компактен (мини) изглед – вижте по-долу</td></tr>
+<tr><td><img class="btn-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIhSURBVGhD7Zi7iiJBFIb3vbwHookGooEogggaiW8g7Q2v6AsYGBsoKqipT2Ci4l0UczHyhp6ZKnaXabcGqsfqrp3dOvDR0NX8pz6L5jT+0Ol05nek7woSkPR6PXxXhABvhABvhABvhABv/h8Bg8EAgUAAQqEQBINB1UD5DoeDuAcSVAJWqxX6/T5cLhdA9Xg8VOFX7XY7iEajxL08QyUQj8d/RgOcz2fVOJ1OcLvdcJ/hcIhPnbSfj1AJlMtlHLper8Hv94PX6wWfz8cct9sN1WoV91oul2AymYj7+QiVQLFYxKGTyYS4zpJMJoN7zWYz9gK0oa+gtJcQcLlckM/noVQq4edoqVQqEIvFZFkItPZZLxIvC3S7Xbz2lbrf7+DxeGR5mgskk0mYTqd4TQmr1QrPFpvNJsvTXIA1XATQPYvFogiz2fxHDkJzgWw2C5vNBrbbLb7Sst/vYTAYgN1ul+VpLtDpdPDaV+p6vfJ/iZ1OJ0iSBKlUChKJBDXpdBoikYgsC6G5AGs0F0CDLJfLKR5k6ANRDLJ3Xhb4JwaZ0WjE95XynIPgIsAS1QXQr016hhWFQuF3L+YC4/GYuM4SNB9Qzedz9gLH4xG/eL1eD19Z0263YTQa4V6LxYLqtKkE0P9Bh8MBB2tVtVqNuJdnqAQQ4XAY6vU6tFotaDQaqtBsNvEpoKH42dfqM9QCfytCgDdCgDdCgDdCgDdCgC96eANXUfkOYTVm9AAAAABJRU5ErkJggg==" alt="Menu icon"><strong>Меню</strong></td><td>Отваря главното меню</td></tr>
+<tr><td><img class="btn-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAVWSURBVGhD7ZhZTJRXFMfHfd8fXOKWuMQ3l/jkWqPRuMTtWX1xeTFsZbMii0IfVLRKQbHQaCACkQoIsjQGkILshVRKKasIDZRNZNFSWU7zP+UjA3NmvDPQTkjmJD+YzP1/937/b+4999xPp3PQfaGz0/mMW/iPvY7GLTYD1sZmwNrYDFgbm4ERLPNcRtvvbKdTYafI7gc7cnjqQBeiLtCh4EO03m89TXGaIl5nMWNhYNqX0+jk9ycpojCCalpryFi0f2yntIo0colzodU+q8W+zGa0Bg4GH6SMqozBW/w3+vr7qKqlivLf5lNubS6VNJTwzetHQ0cDeSV50YJLC8R+lbHUwAznGeSf5s83q0VqeSpPm803NtPSK0tpjuscmuUyixZ9tYjW+a6jE6EnKDQnlJq7mgevIMp+k01bbmwRx1DCEgO4objXcYO3QJRZnclzfILDBFE/kg1fb6CgzKAh8/g19t/bL2o/i7kGZrrMpPiSeB4YcTP1Js12nS1qP8fhB4epvr2e+2ntbqWdd3eKOpOYa+B2+m0eEHE54bKoMYet/luHFn5FcwWt9F4p6oxijgEs2N7+Xh7sVtotUWMJePLvPrzjfsPyw0SNUVQNIFXmvMnhQbDwsIgl3Y47O+hq8lXaeH2j2G4Mpxgn7hsPaG/gXlEjomrgeMhxHqB/oJ9/CUmDRZzwawLrMKfd4905C0nakeCBFNYV8rVPip+IGhFVA9ikEOmV6TTJcZKogYHE0kTWafGq5pVyhjkbcZav6ezppLXX1ooaA1QMLLmyhGrbarnzi9EXRQ2AAS1DYWF29XTxZ6TLgIwAWu61XLxOA+2NHY18zfnI86LGABUDqG0Qn/o+0abrm0QN0DeADIX1oE0LRGVLJZ0OP21yv0j+LZm1wVnBYrsBKgYwKKK6tZoWeywWNUDfgE+yD3+HUgGf3398z98jooujjT4I7O6IlLIUmugwUdQMQ8WA/VN77rTgbQGXB5IG6BvwTfEd1oZyIfLnyKHdF4v86HdHh2mA2zM3bs+qzqLpztMN2g1QMeAY48idojAzlVVMGQBnws9Q99/d3I5AlhqpQaWKwOLHrj+y3QAVA6jnEagqF15aKGqAvgG/H/2GvkdxF/s6lr9HtH1o40p0nvu8YdcD7CEIlN2THScbtBugYgCFGgIl8Zpra0QN0Dfg+syVDy8ezz14umiBdlPVZ3hBOOuiiqLEdgNUDOAkpS3CYyHHRA2AAW0ji/klZtiegLSK1GhsDwGYnqWNpayHcUljgIqBqU5T6WXlS+4Y9bykAfq/gBbYuUOyQ2iVzyrxGn32fLuHU/XAwADturtL1BigYgBgSiBauluMTiMYePH7C9YhkLWMlR0SKOQQRfVFXHtJGgNUDazwWjF0kgr8KVDUwAAyS9mfZeSd5E1z3eaKOolt32yjnt4e7h9pW9KIqBoAnomePAAGwmFE0gBzbhwgG6HCRSDTzXefL+pEzDGAjrEXIOra60Z3lh0EU0XLPJj/Rx4cEXVGMccAwE03dTbxgMgsyotNALu6Nu8RmHaSziTmGgAH7h3gxYzApoTDiNKuqQcyDnZbLVCtmkqxRrHEAMCTL28qHxye+LR2LvKcyRdWOPzvC9pHj/Ie8XRB4D/WlqRXwlIDAPX7w9yHw94N4RUJKkmcmVGYOcc6c3nwuPDx0CalRfEfxSY3RiVGY0ADZ1hs/R1/dQzemvHAJpVXm8epEu+XpP7MYiwMaODtG8qF+1n3Kak0iV94oSzGGzuU0jjk7A7Yrb5JqTCWBkaCgzpQqiot5b808L9gM2BtbAasjc2AtRnfBnT0D1SSTXkvZLHVAAAAAElFTkSuQmCC" alt="Start icon"><strong>Старт</strong></td><td>Започва нова задача (отваря менюто „Задачи“) или продължава паузираната активна задача</td></tr>
+<tr><td><img class="btn-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAUSSURBVGhD7Zh5UJVVGMZv+77XtEw1TdvUf9X0V03btE3LTMtMaSmRimYZm4AsKouKI4SGBARigixCoqSCaKkoAoIskgrEDkIDsUWsOQq8+bxxme9e3ns593KLYea+Mz+Y+c7znXOe757lPUfnOkf3svMcXeBsRYc/LnN1NFuxG5hp7AZmGruBmcZuwJjVX95H4QHPU2LkfNoV70y7t7tSWtwSitnwNq1zf5zc510lvmctNjGw3OEa+mHTh1RasIO6OxrJVAwP9VJtRQ7tSfakQOeHxLosZdoGYja8RfVVueNd/DdGR0eo6496OldfTM11RdTWcpY7r42+3jbKTvcnn0W3ifWqYrUBj8+uo5ysMO6sPmoqjvCwCfV5mlYtvZe8FtxEno43kK/THbTW7THauvEDKszZSgN9neNvEDXVnqBQ32fENlSwygA6dKZkz3gXiBqq83iMu35ymag3Jnj5E5T3S9SEefwa0evfELVTYbEBT8fr6WzZPm4YcSTzG/L6/EZROxWxIe9Qb08r1zM40E2bA18Qdeaw2MDR/Zu4QURmmp+osYQwv2cnJn5ney0FfP2gqDOFRQYwYUdHLnJjOVkbRY014MsPDf7J9RYfTxQ1plA2gKWyqbaQG8HEwySWdNaSkejOdeMDRa57VdRIKBuIC3ufGxgbG+VfQtLAVHK0I0UEvTSpDKvSjthFFOzx5KQygHdbGku5jfLCnaJGQtkANilEXeVRcvv0ClGDlQjR1V5HKxbcbFCWnR7AZSV5yQbPtcAg4vxwP61xe1TUGKNkYNXSe6inq5krT9+2TNSAhIi5rOntbqGVX9xtUIY5gzhdnGHwXIv/V/dfWlLbWZe6ZbGoMUbJAHIbxMjIBQrxfkrUgG3hH7Gup7OJ/JbcZVB2eF8Il001PKp+PcC6/MMxYrkxSgaSohy40u6OhklfVostDGB3R/x2+uCljfFyUaNFycDuBBeu9FxDCacHkgbYwsDelBWsa6jOJw+Ha0WNFiUDGdvduFIkZshtJA2whQFkqojGmgLe9SWNFiUDyOcRyCp9nG4XNcAWBg7sCmId0m63eVeKGi1KBvTLI1LiNa6PiBpgCwMleUmsO3UiTSw3RskATlLDQ39xxXFh74kaEB/+MWuw5E42EMpl5UXpBs+1YHi2t1ayLuvHlaLGGCUD7vOvprqqY1wx8nlJA/T7APJ938V3GpTpk8CKskyD51q+W/sKL9VjY2O0OehFUWOMkgGwN8WLOzDY32VyGAW5PMzrOIaL8W4dFfw6VZ85xKmG9rkWJHKI1qZTnHtJGmOUDfgve2DiJHX850hRA8wdasxNym/9n6OLF85z/Vi2JY2EsgGwf+dqbgAN4TAiaazBe+EtnOEisNJ5L7xV1ElYZAAVYy9AIN+ZzllWD4aKfuXB+I8NfVfUmcIiAwCd7u/r4AZxklKdbBLY1fXjHoGMVdKZw2IDIHr9mzyZEUMDPXwYUdk1tWDFwW6rj9yDESbTdHNYZQDgy3e01Yw3j1NaIaXGOpm9sMLhPyr4NTqZm8DDBYH/mFuSXgWrDQDk70XH4g3uhnBFgkwS+T8Ss5+SPDg9KM1Pmdik9PF7c7nZjVGFaRnQgzMstv6/h/vGu2Y6sEk115/kpRL3S1J9lmATA3pw+4aTVP6h76myPJsvvJAW48aurCCVr2FwXlbdpFSwqQFjcFAHKlmltfynBv4P7AZmGruBmcZuYKaZ5QZ09A+HCdmMuVKCOgAAAABJRU5ErkJggg==" alt="Pause icon"><strong>Пауза</strong></td><td>Ръчно спира записа временно</td></tr>
+<tr><td><img class="btn-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAUPSURBVGhD7ZhZTJRXFMfHfY/bg0vUmLjERzU+adQajcYlcXnWB+OSuGtcHjRqEbeKUEuhGjWFQgHlpQQti1YWF0CguCBJsaAICgFZtSpV4HT+h7mT6TfnG+58TDshmZP84OH+5977/757zz33swXbbF8F2Wxf91Rs+HPCZqOeSsCAvwkY8DcBA/4mYMDIt+PHU9S8efTL+vWUumsXpe3ZQze3bqX4FSsocvp0Otmvn/g7q/jEwKkBAyhx3Toqjo+nphcvyCw+NTXRy4wMun3gAIVPniz25S3dNhC/fDm9ys52TLEzOtraqLGsjN7k59PrvDyqLS7mybvG++pqyjp2jM6NHCn2q4tlA6cHDaLc8+d5sipe3rnDy+byrFkUNm4cnR02jM4MGUIho0dTxLRplLh2LRVdvUof6uocvyCqysmhK7Nni2PoYMkAJvRHUpJjCkSV9+7xGj/Rq5eoN/LDjBlUEBnpNI+38fPSpaK2K7w2cGbwYCpNTuaBETkhIXR26FBR2xUJK1dSS1UV9/Oxvp6i588XdZ7w2kBeWBgPiMg4fFjUeMOVOXOcG7/h+XP6btIkUWeGVwawYdu/fOHBckNDRY0V8OQ/NTZyv09iYkSNGdoGkCpf5+byINh42MSSzirp+/Zx33hAsYsXixoJbQPX16zhATra2/lNGNu/GT6ckjdupPS9ezkTSaTt3k2pO3fS5Zkz3X6PB1JdWMhjlCQmurWboW0AhxSiIjOTgvv0cWu/sWkTt+sE0u2p/v1N+/j73TuKmDrVrV1Cy0DY2LHUXFHBnafs2CFq1BLA4FUPHtCru3c5vSoqsrKosbycNViCyGbGPi5MmEDva2pYc3PLFrd2CS0DqG0Q7Z8/i68fYIkgMHEsp9MDB/KyUOCJYwkhKu/fN91DZamprPn90iWx3YiWgaQNG7hTPMHQMWNEjauBk337ipqU7dtZgzdiZgCnO6IsLY2Ce/cWNa5oGVBPrrqggMsDSaMMeJqcjua3Q4c6NXhL9rcoaVzRMoDMgkBhhtpG0vjKACpVBPaRtE+MaBlAPY9AVRkyapSo8ZWB7KAg1qDsNluKrmgZQKGGQEn8/ZQpokZNDgNL7UClSU8GnsbGsubZtWtiuxEtA7hJtTY3c8fXV68WNWqf4B6AlIp0C1OKX7dt4wMKYZaFsDzrSkpYk3HkiFu7hJYBpEDkcQTqeUmjzgGdwIkrGYhZtIhTNXV0UPSCBW7tEloGwO2DB3nwD2/fissIl5jy9HTefFgibtifOv4jzSIpSHcHFHKImqIirr2M7RLaBi5MnOi8SRVERIga5G1kDjxdU0xS449z51Jbayv3j+UoaSS0DYDMo0d5AAyEy4iksQJObpQXCGS6cyNGiDoJrwygY5wFiJbKym7dZRVYKirzYP0nrFol6szwygDApP+qreUBcZPS3WwSONXVukdkHT8u6jzhtQEQt2wZb2bEx4YGzkA6p6YryDjY8Cryw8PFMr0rLBkAePL1paWO4e1lhv22dmPzZo8frHD5j12yhB5HR3emS3vgP/aWpNfBsgGA+v1xVNS/vg3hEwkqSdyZUZjd2r+fy4PiuDjnIaWi5tEj04NRl24ZUOAOi6O/taXFMTUPYT+k3jx8yKkS35ek/rzBJwYU+PqGm1ThxYv0Z0qK8wDDFfJZQgJ/hvlp4ULtQ0oHnxowog4vnarSKv+pgf+DgAF/EzDgbwIG/E0PN2CjfwCA2AFhBdY7qgAAAABJRU5ErkJggg==" alt="Stop icon"><strong>Стоп</strong></td><td>Спира и затваря текущата задача (иска потвърждение)</td></tr>
+</table>
+
+<p>Екранът с менюто има бутон <strong>?</strong> в заглавната лента, който отваря това ръководство.</p>
+
+<h3>Панели с данни</h3>
+
+<table>
+<tr><th>Панел</th><th>Описание</th></tr>
+<tr><td><strong>ДОБИВ</strong></td><td>Моментен добив (bu/ac или т/ха), изгладен по последните показания</td></tr>
+<tr><td><strong>ВЛАЖНОСТ</strong></td><td>Влажност на зърното в % на живо от капацитивния сензор</td></tr>
+<tr><td>Обобщение</td><td>Обща ожъната площ, общо количество и среден добив за текущата задача</td></tr>
+</table>
+
+<h3>Индикатори на сензорите</h3>
+
+<p>Два хоризонтални индикатора под панелите с данни:</p>
+
+<ul>
+<li><strong>Поток:</strong> процент на запушване на лъча от зърното в елеватора за чисто зърно. По-висока стойност = повече зърно.</li>
+<li><strong>Влага:</strong> относително показание на сензора за влажност в обхват 0–30%.</li>
+</ul>
+
+<h3>Лента за състояние</h3>
+
+<table>
+<tr><th>Индикатор</th><th>Зелено</th><th>Оранжево</th><th>Червено / сребристо</th></tr>
+<tr><td><strong>GPS</strong></td><td>AOG е свързан и изпраща позиция</td><td>—</td><td>Няма данни от AOG</td></tr>
+<tr><td><strong>Модул</strong></td><td>Получени данни от модула през последните 5 сек.</td><td>—</td><td>Няма данни от модула</td></tr>
+<tr><td><strong>Име на задачата</strong></td><td>Задачата записва (активна)</td><td>Задачата е на пауза. Редува се с <code>НЯМА СЕНЗОР</code> или <code>НЯМА КОМПЛ.</code> при проблем със сензора</td><td>Няма активна задача (сребристо)</td></tr>
+</table>
+
+<p>Когато YieldFlo показва съобщение (например завършен експорт или грешка), то се появява върху цялата лента за състояние за 10 секунди и след това изчезва. Жълт текст = информация; червен текст = грешка.</p>
+
+<h3>Компактен (мини) изглед</h3>
+
+<p>Натиснете <strong>─</strong> в горния десен ъгъл на основния екран, за да превключите към малък плаващ прозорец, който показва само текущия добив. Това е удобно, когато YieldFlo и AgOpenGPS работят на един монитор.</p>
+
+<p>Малкият прозорец може да се мести навсякъде по екрана. Натиснете бутона за възстановяване в него, за да се върнете към пълния екран. Позицията му се запомня между стартиранията.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="3-задачи">3. Задачи</h2>
+
+<p><strong>Меню: Меню → Задачи</strong></p>
+
+<p>Задачата записва добива, влажността, GPS позицията и площта за една жътвена сесия. Всяка задача е свързана с култура, хедер и профил.</p>
+
+<h3>Започване на задача</h3>
+
+<ol>
+<li>Натиснете <strong>Меню</strong> на основния екран, после <strong>Задачи</strong></li>
+<li>Натиснете <strong>Нов</strong> – подготвя се чернова на задача с име по подразбиране и текущите култура/хедер/профил, а падащото меню <strong>Поле</strong> става активно</li>
+<li>Изберете <strong>Поле</strong> (по избор) – името на полето заменя името по подразбиране; <strong>Име на задачата</strong> може да се промени и след това</li>
+<li>Променете <strong>Култура</strong>, <strong>Хедер</strong> и <strong>Профил</strong>, ако е нужно</li>
+<li>Въведете <strong>Бележки</strong> за задачата (по избор)</li>
+<li>Натиснете <strong>Запази</strong> – задачата се създава и стартира веднага (ако вече има друга активна задача, програмата пита за потвърждение)</li>
+</ol>
+
+<p>Записът започва автоматично, когато секциите в AOG са включени.</p>
+
+<h3>Управление на задачите</h3>
+
+<p>Списъкът показва всички запазени задачи със статус, дата, площ и поле. Щракнете върху заглавието на колона, за да сортирате по нея.</p>
+
+<table>
+<tr><th>Действие</th><th>Описание</th></tr>
+<tr><td><strong>Зареди</strong></td><td>Прави избраната задача активна (пита, ако вече има друга активна задача)</td></tr>
+<tr><td><strong>Изтрий</strong></td><td>Изтрива задачата и всички записани данни за нея завинаги – не може да се отмени</td></tr>
+</table>
+
+<p>Само една задача може да бъде активна в даден момент.</p>
+
+<h3>Автоматична пауза</h3>
+
+<p>Задачата автоматично минава на пауза, когато AOG изключи всички секции на хедера (например при обръщане на синора или при движение по вече ожъната площ).</p>
+
+<p>При автоматична пауза името на задачата в лентата за състояние става оранжево. Записът продължава автоматично, когато секциите се включат отново.</p>
+
+<h3>Пауза при повреда на сензора</h3>
+
+<p>Записът спира и когато сензорът за добив престане да отчита – модулът съобщи за грешка в сензора, данните от модула спрат да пристигат или сензорът не отчете нищо в продължение на 30 секунди по време на жътва. В полето на задачата мига <code>НЯМА СЕНЗОР</code>, а ако това прекъсне минаване, се появява червено съобщение.</p>
+
+<p><code>НЯМА КОМПЛ.</code> означава, че модулът е настроен на Main + Comp (основен + комплементарен), но по комплементарния проводник няма сигнал. В уеб страницата на модула задайте <strong>Signals</strong> (Сигнали) на <strong>Main only</strong> (Само основен).</p>
+
+<p>Почистете лещата на сензора и проверете свързването му. Записът продължава автоматично, щом сензорът започне да отчита отново.</p>
+
+<p>Текущото минаване се прекратява в последната добра позиция, така че картата показва празнина над площта, премината, докато сензорът не е работил, вместо да я запълва с добив, който никога не е измерен. Тази площ не се включва в площта и количеството на задачата.</p>
+
+<h3>Ръчна пауза и продължаване</h3>
+
+<p>Натиснете <strong>Пауза</strong> на основния екран, за да спрете записа ръчно. Натиснете <strong>Старт</strong>, за да продължите.</p>
+
+<h3>Спиране на задача</h3>
+
+<p>Натиснете <strong>Стоп</strong> → потвърдете. Задачата се запазва и затваря. Всички обобщени стойности се записват в базата данни. Задачата остава в списъка и може да се разгледа в отчета за задача.</p>
+
+<h3>Възобновяване при стартиране</h3>
+
+<p>Ако в Настройки е включено <strong>Възобнови задачата при стартиране</strong>, активната задача се зарежда автоматично при повторно стартиране на YieldFlo. Полезно е, ако компютърът се рестартира по време на жътвения ден.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="4-култури">4. Култури</h2>
+
+<p><strong>Меню: Меню → Култури</strong></p>
+
+<p>Културите съдържат параметрите за конкретното зърно, които се използват при изчисляване на добива и в отчетите.</p>
+
+<h3>Настройки на културата</h3>
+
+<table>
+<tr><th>Поле</th><th>Описание</th></tr>
+<tr><td><strong>Име</strong></td><td>Име на културата (напр. Пшеница, Царевица, Рапица)</td></tr>
+<tr><td><strong>Категория</strong></td><td>Категория на зърното</td></tr>
+<tr><td><strong>Тегло на бушел</strong></td><td>Показва се при мерни единици <strong>Имперски</strong> (bu/ac). Фиксираното тегло на бушел за културата в lb/bu – пшеница 60, ечемик 48, овес 34. Преобразува ожънатата маса в бушели.</td></tr>
+<tr><td><strong>Хектол. тегло</strong></td><td>Показва се при мерни единици <strong>Метрични</strong> (т/ха). Същата настройка в кг/хл – както е посочена в бележката от приемането на зърното.</td></tr>
+<tr><td><strong>Пазарна влажност</strong></td><td>Стандартна влажност за отчитане на добива (напр. 14,5% за пшеница)</td></tr>
+</table>
+
+<h3>Добавяне на култура</h3>
+
+<ol>
+<li>Натиснете <strong>Нов</strong> и въведете име на културата</li>
+<li>Задайте хектолитровото тегло и пазарната влажност</li>
+<li>Натиснете <strong>Запази</strong></li>
+</ol>
+
+<p>Изберете култура от списъка, за да я редактирате. Винаги трябва да съществува поне една култура.</p>
+
+<p>Изберете култура и натиснете <strong>Изтрий</strong>, за да я премахнете – ще бъдете помолени да потвърдите. Култура, използвана в запазена задача, не може да се изтрие.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="5-хедери">5. Хедери</h2>
+
+<p><strong>Меню: Меню → Хедери</strong></p>
+
+<p>Хедерите задават работната ширина на жътварката. Ширината се използва за изчисляване на ожънатата площ за всяка точка и за изчертаване на ивиците върху картата на добива.</p>
+
+<h3>Настройки на хедера</h3>
+
+<table>
+<tr><th>Поле</th><th>Описание</th></tr>
+<tr><td><strong>Име</strong></td><td>Име на хедера (напр. „Хедер 9 м“, „Царевичен 8 реда“)</td></tr>
+<tr><td><strong>Тип</strong></td><td>Тип хедер</td></tr>
+<tr><td><strong>Ширина</strong></td><td>Работна ширина във футове или метри според настройката <strong>Мерни единици</strong></td></tr>
+<tr><td><strong>Пред т. на въртене</strong></td><td>Разстоянието, на което хедерът е пред позицията, която AOG изпраща. Въведете разстоянието <strong>pivot-to-header</strong> от настройките на инвентара в AOG. Така записаното покритие се премества към хедера и границите на минаванията върху картата съвпадат с мястото, където хедерът действително е минал.</td></tr>
+</table>
+
+<h3>Добавяне на хедер</h3>
+
+<ol>
+<li>Натиснете <strong>Нов</strong> и въведете име на хедера</li>
+<li>Въведете работната ширина</li>
+<li>Въведете разстоянието от точката на въртене до хедера от настройките на инвентара в AOG</li>
+<li>Натиснете <strong>Запази</strong></li>
+</ol>
+
+<p>Винаги трябва да съществува поне един хедер. Промените по хедера влизат в сила, когато се стартира или зареди задача.</p>
+
+<p>Изберете хедер и натиснете <strong>Изтрий</strong>, за да го премахнете – ще бъдете помолени да потвърдите. Хедер, използван в запазена задача, не може да се изтрие.</p>
+
+<blockquote><strong>Забележка – покритието започва малко преди това на AOG:</strong> AOG включва секциите си <em>по-рано</em> с предварителното си изпреварване (заради времето за отваряне на клапаните), но оцветява собственото си покритие само там, където продуктът реално се прилага. YieldFlo записва по сигнала за секциите, затова всяко минаване на картата на добива може да започва метър-два преди оцветеното покритие в AOG. <em>Краищата</em> на минаванията съвпадат точно. Това е нормално и безвредно при жътва – хедерът няма закъснение на клапани – и може да се премахне при тестове, като изпреварването на секциите в AOG се зададе на нула.</blockquote>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="6-профили">6. Профили</h2>
+
+<p><strong>Меню: Меню → Профили</strong></p>
+
+<p>Профилите съдържат настройките за конкретен комбайн и калибровките. Използвайте отделен профил за всеки комбайн, ако YieldFlo работи на няколко машини.</p>
+
+<h3>Настройки на профила</h3>
+
+<table>
+<tr><th>Поле</th><th>Описание</th></tr>
+<tr><td><strong>Име</strong></td><td>Име на профила (напр. JD 9600, Case 2388)</td></tr>
+<tr><td><strong>ID на комбайна</strong></td><td>Идентификатор на модула – трябва да съвпада с конфигурацията на модула</td></tr>
+<tr><td><strong>Отместване на влажността</strong></td><td>Постоянно отместване, добавяно към всички показания за влажност в този профил</td></tr>
+<tr><td><strong>Скала на влажността</strong></td><td>Коефициент в %/импулс за сензора за влажност</td></tr>
+<tr><td><strong>Отместване на температурата</strong></td><td>Отместване на температурата (°C)</td></tr>
+<tr><td><strong>Скала на температурата</strong></td><td>Коефициент в °C/импулс за температурния сензор</td></tr>
+</table>
+
+<blockquote><strong>Забележка:</strong> Стойностите за калибровка на влажността и температурата се задават в <strong>Меню → Калибр. влажност</strong> и се запазват автоматично в активния профил.</blockquote>
+
+<h3>Добавяне на профил</h3>
+
+<ol>
+<li>Натиснете <strong>Нов</strong> и въведете име на профила</li>
+<li>Въведете ID на комбайна, така че да съвпада с модула</li>
+<li>Натиснете <strong>Запази</strong></li>
+</ol>
+
+<p>Винаги трябва да съществува поне един профил.</p>
+
+<p>Изберете профил и натиснете <strong>Изтрий</strong>, за да го премахнете – ще бъдете помолени да потвърдите. Профил, използван в запазена задача, не може да се изтрие.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="7-полета">7. Полета</h2>
+
+<p><strong>Меню: Меню → Полета</strong></p>
+
+<p>Полетата са незадължителни имена на местоположения, които могат да се присвояват на задачите за по-добра организация и отчетност.</p>
+
+<h3>Добавяне на поле</h3>
+
+<ol>
+<li>Натиснете <strong>Нов</strong> и въведете име на полето</li>
+<li>Натиснете <strong>Запази</strong></li>
+</ol>
+
+<p>Полетата не са задължителни. Задача може да се създаде и без избрано поле.</p>
+
+<p>Изберете поле и натиснете <strong>Изтрий</strong>, за да го премахнете – ще бъдете помолени да потвърдите. Поле, използвано в запазена задача, не може да се изтрие.</p>
+
+<h3>Импортиране на полета от AgOpenGPS</h3>
+
+<p>Натиснете <strong>Импортирай</strong>, за да отворите списък с имената на полетата, намерени в папките на AgOpenGPS и TWOL (<code>Documents\AgOpenGPS\Fields</code> и <code>Documents\TWOL\Fields</code>). Полетата, които вече съществуват в YieldFlo, се показват, но не могат да бъдат избрани отново. Отметнете полетата, които искате (или натиснете <strong>Избери всички</strong>), и натиснете <strong>Импортирай</strong>, за да ги добавите – импортира се само името на полето, не и границите му.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="8-калибровка-на-добива">8. Калибровка на добива</h2>
+
+<p><strong>Меню: Меню → Калибр. добив</strong></p>
+
+<p>Калибровката на добива привежда показанието на сензора в елеватора в съответствие с реалната маса на ожънатото зърно. Тук се задават два параметъра:</p>
+
+<ul>
+<li><strong>Базово ниво</strong> (на сензора) – показанието при работещи лопатки, но без зърно. То е свойство на машината, а не на културата: пази се в активния <strong>профил</strong> и не се променя при смяна на културата.</li>
+<li><strong>Коеф. на добива</strong> (коефициент на добива) – множител, който привежда показанието на сензора към претеглено контролно количество</li>
+</ul>
+
+<h3>Задаване на базовото ниво</h3>
+
+<ol>
+<li>Пуснете елеватора за чисто зърно празен (без зърно)</li>
+<li>Отворете <strong>Меню → Калибр. добив</strong></li>
+<li>Натиснете <strong>Задай база</strong> – програмата измерва 5 секунди и записва резултата в полето <strong>Базово ниво</strong></li>
+<li>Натиснете <strong>Запази</strong></li>
+</ol>
+
+<p>Нищо не влиза в сила и нищо не се запазва, докато не натиснете <strong>Запази</strong> – това важи и за „Задай база“, и за „Изчисли“.</p>
+
+<blockquote><strong>Съвет:</strong> Оставете празния елеватор да работи поне 10 секунди, преди да зададете базовото ниво, за да се стабилизира показанието.</blockquote>
+
+<p>Базово ниво над 0,25 оцветява полето <strong>Базово ниво</strong> в оранжево и <strong>Запази</strong> иска потвърждение. Празен елеватор трябва да дава доста по-ниско показание – проверете за зърно или замърсяване в елеватора и изпълнете <strong>Задай база</strong> отново. Ако сте сигурни, че високата стойност е вярна, можете да я запазите.</p>
+
+<h3>Показание „Шум“</h3>
+
+<p>До бутона <strong>Задай база</strong> показанието <strong>Шум</strong> показва колко електрически смущения в секунда модулът отхвърля от сигнала на оптичния сензор, осреднено за последните 5 секунди. При изправна инсталация то е <strong>0</strong>; стойността става оранжева, когато се отхвърлят смущения, и показва <strong>--</strong>, когато няма свързан модул.</p>
+
+<p>Нарастващ шум – особено ако расте със скоростта на елеватора – означава електрически смущения по кабела на сензора (статичен разряд от елеватора, протрит или разхлабен кабел, който се клати от вибрациите, или наводки от близки кабели). Модулът автоматично филтрира тези смущения от показанието за добива, но е добре постоянният шум да се отстрани при източника: проверете трасето и екранирането на кабела, състоянието на конекторите и заземяването от стойката на сензора и корпуса на елеватора към шасито. Показанието работи и в двата режима на сигнала, включително „Само основен“.</p>
+
+<p>При фърмуер на модула, който го поддържа, до „Шум“ се появява втора стойност: <strong>G:n/s</strong> – колко пъти в секунда модулът отхвърля фалшиви сигнали за лопатка, предизвикани от зърно, пресичащо лъча между лопатките. За разлика от шума това не е електрическа неизправност – ниска стойност, която расте с потока, е нормална и не изисква действие. Показва се и при WiFi, и при CAN връзка и се скрива, ако фърмуерът на модула е по-стар от тази функция.</p>
+
+<h3>Показание „Лопатки“</h3>
+
+<p>Под бутона <strong>Задай база</strong> показанието <strong>Лопатки</strong> показва колко лопатки в секунда вижда сензорът, осреднено за последните 5 секунди. Показва <strong>--</strong>, когато няма свързан модул или фърмуерът на модула е по-стар от тази функция.</p>
+
+<p>Използвайте го, за да проверите дали сензорът засича всяка лопатка: стойността трябва да съвпада с честотата, изчислена от скоростта на елеватора и разстоянието между лопатките, и да се променя пропорционално на оборотите на елеватора. Показание наполовина от очакваното означава, че сензорът пропуска лопатки (проблем с подравняването или обхвата). При комбайни, където сензорът се споделя с друг оптичен монитор на добива, стойността може да се сравни директно с резултата от калибровката на сензора на другия монитор – обикновено той се показва на екрана за калибровка на сензора като процент на запушване при дадена честота в Hz.</p>
+
+<h3>Закъснение при обработка</h3>
+
+<p>Закъснението при обработка (полето <strong>Закъснение</strong>) отчита времето, за което зърното стига от хедера до сензора в елеватора. Задайте стойността (в секунди) според вашия комбайн. Обичайният обхват е 4–12 секунди.</p>
+
+<h3>Два начина за калибровка</h3>
+
+<p>Долната половина на екрана „Калибр. добив“ има два раздела. И двата изчисляват нов коефициент на добива по един и същи начин – като сравняват измереното от сензора с реално тегло – и се различават само по това откъде идва измерената стойност.</p>
+
+<table>
+<tr><th>Раздел</th><th>Измерена стойност</th><th>Кога се използва</th></tr>
+<tr><td><strong>Калибровъчен цикъл</strong></td><td>Минаване, което започвате и спирате ръчно</td><td>Можете да претеглите отделно едно ремарке или бункер</td></tr>
+<tr><td><strong>Калибровка по цяло поле</strong></td><td>Текущата сума на активната задача</td><td>Зърното е минало през кантар и знаете общото количество за задачата</td></tr>
+</table>
+
+<h3>Мерни единици за теглото</h3>
+
+<p>При имперски единици бутонът до полето за тегло превключва въвеждането между <strong>bu</strong> и <strong>lbs</strong> – натиснете го, за да смените. Въведете стойността в единицата от кантарната бележка; не е нужно да я преобразувате ръчно.</p>
+
+<p>Изборът важи и за двата раздела и се запомня между сесиите. При превключване въведената стойност се преобразува, така че самото количество не се променя. При метрични единици бутонът показва <strong>kg</strong> и е неактивен.</p>
+
+<h3>Калибровъчен цикъл</h3>
+
+<p>Калибровъчният цикъл измерва реалната маса на зърното, ожънато при определено минаване, и след това коригира коефициента на добива.</p>
+
+<p><strong>Подготовка:</strong> осигурете ремарке с кантар или бункер-претоварач, в които да разтоварите зърното, и запишете теглото в началото и в края.</p>
+
+<ol>
+<li>Отворете <strong>Меню → Калибр. добив</strong> и изберете раздела <strong>Калибровъчен цикъл</strong></li>
+<li>Натиснете <strong>Старт</strong> – програмата започва да натрупва данни от сензора</li>
+<li>Ожънете достатъчна площ (препоръчително поне един пълен бункер)</li>
+<li>Натиснете <strong>Стоп</strong></li>
+<li>Претеглете ожънатото зърно</li>
+<li>Въведете реалното тегло в полето <strong>Реално тегло</strong></li>
+<li>Натиснете <strong>Изчисли</strong></li>
+</ol>
+
+<p>YieldFlo изчислява нов коефициент на добива и го записва в полето <strong>Коеф. на добива</strong>. Натиснете <strong>Запази</strong>, за да го запазите в активния профил.</p>
+
+<p>Под бутона <strong>Запази</strong> редът <strong>Базово ниво, последно запазено</strong> показва кога за последно е променено базовото ниво в този профил. Запазването само на коефициент на добива не го променя – датата показва преди колко време сензорът е нулиран. Докато не е зададено базово ниво, редът показва <strong>--</strong>.</p>
+
+<h3>Въвеждане на теглото по-късно</h3>
+
+<p><strong>Стоп</strong> замразява измереното количество. Ожънатото след това не се добавя към него, така че можете да продължите жътвата и да въведете теглото, когато зърното бъде претеглено – по-късно същия ден или след няколко дни.</p>
+
+<p>Редът <strong>Измерено</strong> съдържа датата и часа на спиране на цикъла, така че останала стара сума се различава от нова.</p>
+
+<p>Докато цикълът чака въвеждане на теглото:</p>
+
+<ul>
+<li>Ново натискане на <strong>Старт</strong> го отхвърля. Преди това програмата пита, като показва чакащата сума и датата ѝ.</li>
+<li>Цикълът се запазва и остава и след затваряне на YieldFlo. Ако програмата е затворена, докато цикълът още е течал, той се показва с надпис <strong>(прекъснат)</strong> в оранжево – зърното, ожънато след показания час, липсва от сумата, затова изчисленият по него коефициент излиза завишен. <strong>Изчисли</strong> предупреждава, преди да го използва.</li>
+<li>Смяната на културата или профила, преди да е въведено теглото, блокира <strong>Изчисли</strong>. Цикълът е измерен при една култура и коефициентът му принадлежи на нея. Превключете обратно, за да го приложите.</li>
+</ul>
+
+<p>След като коефициентът е запазен със <strong>Запази</strong>, цикълът е използван и се изчиства – редът <strong>Измерено</strong> отново е празен. Коефициентът на добива остава такъв, какъвто е запазен.</p>
+
+<h3>Калибровка по цяло поле</h3>
+
+<p>Вместо отделно минаване този начин нагласява коефициента на добива спрямо сумата, която активната задача вече е записала. Няма отделна процедура: теглото идва от кантарните бележки, които и без това имате.</p>
+
+<p>Това не е само операция в края на полето. Сумата на задачата се натрупва непрекъснато, така че калибровката може да се приложи винаги, когато зърното е претеглено – след първите няколко курса, по средата или когато полето е завършено.</p>
+
+<ol>
+<li>Отворете <strong>Меню → Калибр. добив</strong> и изберете раздела <strong>Калибровка по цяло поле</strong></li>
+<li>Проверете реда <strong>Задача</strong> – той показва името на задачата и културата, с която е стартирана</li>
+<li>Въведете натрупаното количество в <strong>Общо ожънато</strong></li>
+<li>Натиснете <strong>Изчисли</strong>, след това <strong>Запази</strong></li>
+</ol>
+
+<blockquote><strong>Въведете натрупаната сума</strong> – всичко, извозено от тази задача досега, а не само последния курс. Един курс дава коефициент няколко пъти по-малък, и нищо в резултата няма да го издаде.</blockquote>
+
+<p>След запазване YieldFlo предлага да преизчисли задачата. Ако приемете, записаните точки и сумата на задачата се преизчисляват с новия коефициент, така че картата и сумата съответстват на въведеното тегло. Ако откажете, задачата остава както е записана и се променя само коефициентът, използван оттук нататък.</p>
+
+<p>Прилагането повече от веднъж е нормално. Всяко преизчисляване поставя цялата задача на запазвания коефициент, така че по-късна, по-голяма кантарна бележка просто замества по-ранното нагласяне.</p>
+
+<p><strong>Проверете добива, преди да запазите.</strong> Докато въвеждате теглото, разделът показва добива, който то означава за площта, записана от задачата, заедно с действително записания. Ако изчисленият добив е невъзможен за това поле, подозирайте площта: площ, която програмата не е записала – при автоматична пауза или повреда на сензора – също е минала през кантара, затова записаната сума излиза по-малка и коефициентът – завишен. Стойността става оранжева, когато надхвърля записания добив с половина.</p>
+
+<p>Разделът е неактивен, когато никоя задача не записва, и показва съобщение, ако културата е сменена след стартирането на задачата.</p>
+
+<h3>Ръчна корекция на коефициента</h3>
+
+<p>Коефициентът на добива може да се променя и ръчно в полето <strong>Коеф. на добива</strong>. Увеличете го, за да повишите показанията за добив; намалете го, за да ги понижите.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="9-калибровка-на-влажността">9. Калибровка на влажността</h2>
+
+<p><strong>Меню: Меню → Калибр. влажност</strong></p>
+
+<p>Влажността и температурата се изчисляват по един и същи начин:</p>
+
+<pre>Стойност = суров_брой × скала  +  отместване</pre>
+
+<p>И двете поддържат калибровка по една точка. При отместване 0 променяйте скалата, докато показанието съвпадне с еталонен уред:</p>
+
+<pre>скала = известна_стойност / суров_брой</pre>
+
+<p>Пример: ако суровият брой е 420, а сертифициран влагомер показва 18,5%, задайте скала 18,5 ÷ 420 ≈ 0,044. След това полето за отместване може да се използва за фина корекция спрямо втора еталонна точка, ако е нужно.</p>
+
+<h3>Бърза калибровка – Изчисли</h3>
+
+<ol>
+<li>Вземете проба от зърното и измерете влажността със сертифициран влагомер за зърно</li>
+<li>Отворете <strong>Меню → Калибр. влажност</strong></li>
+<li>При свързан модул и течащо зърно вижте стойността <strong>Отчет:</strong></li>
+<li>Въведете показанието на влагомера в <strong>Уред:</strong></li>
+<li>Натиснете <strong>Изчисли</strong> – полето <strong>Отмест.</strong> се попълва автоматично</li>
+<li>Натиснете <strong>Запази</strong></li>
+</ol>
+
+<p>Температурата се калибрира по същия начин: въведете показанието на термометъра в полето <strong>Уред:</strong> в раздела за температура и натиснете неговия бутон <strong>Изчисли</strong>.</p>
+
+<h3>Пълна калибровка – скала</h3>
+
+<p>„Изчисли“ измества всички показания с една и съща стойност. Ако показанието е вярно при една влажност, но грешно при друга, задайте вместо това скалата:</p>
+
+<ol>
+<li>Задайте <strong>Отмест.</strong> на 0</li>
+<li>При течащо зърно променяйте <strong>%/импулс</strong>, докато показанието съвпадне с влагомера</li>
+<li>Натиснете <strong>Запази</strong></li>
+</ol>
+
+<h3>Полета за калибровка на влажността</h3>
+
+<table>
+<tr><th>Поле</th><th>Запазва се в</th><th>Описание</th></tr>
+<tr><td><strong>%</strong></td><td>Активната култура</td><td>Отместване на влажността – задайте 0 за калибровка по една точка</td></tr>
+<tr><td><strong>%/импулс</strong></td><td>Активния профил</td><td>Коефициент, който преобразува суровите стойности от ADS1115 в процент влажност</td></tr>
+</table>
+
+<h3>Калибровка на температурата</h3>
+
+<p>Принципът е същият като при влажността. Скалата по подразбиране 0,0125 предполага сензор LM35 (10 mV/°C при PGA = 4,096 V). При отместване 0 променяйте <strong>°C/импулс</strong>, докато показанието съвпадне с термометър.</p>
+
+<table>
+<tr><th>Поле</th><th>Запазва се в</th><th>Описание</th></tr>
+<tr><td><strong>°C</strong></td><td>Активния профил</td><td>Отместване на температурата – задайте 0 за калибровка по една точка</td></tr>
+<tr><td><strong>°C/импулс</strong></td><td>Активния профил</td><td>Коефициент, който преобразува суровите стойности от ADS1115 в градуси Целзий</td></tr>
+</table>
+
+<blockquote><strong>Забележка:</strong> Калибровката на температурата не е задължителна. Температурата не се показва директно на основния екран.</blockquote>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="10-карта-на-добива">10. Карта на добива</h2>
+
+<p><strong>Меню: Меню → Карта на добива</strong></p>
+
+<p>Картата на добива показва цветна карта на добива по цялата ожъната площ. Всяка точка се изчертава като запълнена ивица с ширината на хедера, ориентирана по GPS посоката в тази точка.</p>
+
+<h3>Цветова скала</h3>
+
+<p>Добивът се показва с петцветен преход:</p>
+
+<table>
+<tr><th>Цвят</th><th>Добив</th></tr>
+<tr><td>Син</td><td>Най-нисък</td></tr>
+<tr><td>Светлосин</td><td>Нисък</td></tr>
+<tr><td>Зелен</td><td>Среден</td></tr>
+<tr><td>Жълт</td><td>Висок</td></tr>
+<tr><td>Червен</td><td>Най-висок</td></tr>
+</table>
+
+<p>Легендата в долната част на картата на цял екран показва най-ниската и най-високата стойност на добива за текущите данни.</p>
+
+<h3>Мини режим</h3>
+
+<p>Когато се отвори от менюто, картата на добива започва като малък плаващ прозорец 300×300 (мини режим). В заглавната лента се виждат името на активната задача и бутоните за мащаб.</p>
+
+<table>
+<tr><th>Бутон</th><th>Действие</th></tr>
+<tr><td><strong>─</strong> / <strong>+</strong></td><td>Отдалечаване / приближаване</td></tr>
+<tr><td><strong>×</strong></td><td>Затваря прозореца с картата</td></tr>
+<tr><td>Щракване върху картата</td><td>Разгъва картата на цял екран</td></tr>
+<tr><td>Влачене на заглавната лента</td><td>Премества прозореца</td></tr>
+</table>
+
+<p>Стрелката показва комбайна. Ивицата с добива започва на известно разстояние зад нея заради закъснението при обработка, затова при голямо приближение може да е извън картата.</p>
+
+<p>Позицията на мини картата се запомня между стартиранията.</p>
+
+<h3>Режим на цял екран</h3>
+
+<p>Щракнете върху картата, за да я разгънете на цял екран. Лентата с инструменти отгоре съдържа:</p>
+
+<table>
+<tr><th>Бутон</th><th>Действие</th></tr>
+<tr><td>Избор на задача (падащо меню)</td><td>Избира коя задача да се покаже</td></tr>
+<tr><td><strong>▲</strong></td><td>Следване на комбайна: картата остава центрирана върху него и се завърта по посоката му на движение. Натиснете отново за изглед „север нагоре“. Влаченето на картата също изключва следването</td></tr>
+<tr><td><strong>─</strong> / <strong>+</strong></td><td>Отдалечаване / приближаване</td></tr>
+<tr><td><strong>Преизчисли</strong></td><td>Изчислява наново добива във всяка точка на избраната задача от записаното сурово показание на сензора с <em>текущата</em> калибровка на културата, прерисува картата и обновява сумата на задачата – вижте по-долу</td></tr>
+<tr><td><strong>Печат</strong></td><td>Записва картата като PNG изображение – вижте по-долу</td></tr>
+<tr><td><strong>Затвори</strong></td><td>Затваря картата</td></tr>
+</table>
+
+<p>Щракнете отново върху картата, за да се върнете в мини режим. Картата може да се влачи и в мини режим, и на цял екран.</p>
+
+<h3>Обновяване на живо по време на жътва</h3>
+
+<p>Когато картата на добива е отворена и задача записва, картата се обновява автоматично на всеки 2 секунди. Новите ивици се добавят, без изгледът да се центрира отново.</p>
+
+<h3>Преизчисляване на добива</h3>
+
+<p>Ако промените калибровката на културата (базово ниво на сензора или коефициент на добива) <em>след</em> като задачата е записана, вече записаните точки отразяват старата калибровка. Натиснете <strong>Преизчисли</strong> в лентата на цял екран и потвърдете, за да се изчисли наново добивът във всяка точка от записаното сурово показание с текущата калибровка и картата да се прерисува с коригираните стойности. Сумата на задачата в отчета се обновява съответно. Това засяга само избраната задача и не променя суровите данни от сензора.</p>
+
+<h3>Записване на картата като PNG</h3>
+
+<p>Натиснете <strong>Печат</strong> в лентата на цял екран, за да запишете текущия изглед на картата (заедно с легендата) като PNG изображение.</p>
+
+<ol>
+<li>Отваря се прозорец за записване с име по подразбиране <code>ИмеНаЗадача_Дата.png</code></li>
+<li>Изберете папка и потвърдете</li>
+<li>Изображението се записва и в лентата за състояние се появява потвърждение</li>
+</ol>
+
+<p>Папката се запомня за следващите записвания.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="11-отчет-за-задача">11. Отчет за задача</h2>
+
+<p><strong>Меню: Меню → Отчети</strong></p>
+
+<p>Отчетът показва обобщение на завършена или активна задача. Изберете задача от списъка вляво, за да видите подробностите.</p>
+
+<h3>Съдържание на отчета</h3>
+
+<table>
+<tr><th>Поле</th><th>Описание</th></tr>
+<tr><td><strong>Име на задачата</strong></td><td>Името, въведено при създаването на задачата</td></tr>
+<tr><td><strong>Поле</strong></td><td>Полето, присвоено на задачата (ако има)</td></tr>
+<tr><td><strong>Култура</strong></td><td>Културата, присвоена на задачата (ако има)</td></tr>
+<tr><td><strong>Площ</strong></td><td>Обща ожъната площ (ac или ха)</td></tr>
+<tr><td><strong>Общо</strong></td><td>Общо ожънато количество (bu или тонове)</td></tr>
+<tr><td><strong>Ср. добив</strong></td><td>Среден добив за всички точки</td></tr>
+<tr><td><strong>Ср. влажност</strong></td><td>Средна влажност на зърното за всички точки</td></tr>
+<tr><td><strong>Точки с данни</strong></td><td>Брой записани GPS точки</td></tr>
+</table>
+
+<h3>Печат на отчет</h3>
+
+<p>Натиснете <strong>Печат</strong>, за да изпратите обобщението към прозореца за печат на Windows. Отчетът е форматиран като обикновен текст, подходящ за всеки принтер.</p>
+
+<h3>Експорт в CSV</h3>
+
+<p>Натиснете <strong>Експорт CSV</strong>, за да запишете всички сурови точки за избраната задача.</p>
+
+<ol>
+<li>Отваря се прозорец за записване с име по подразбиране <code>ИмеНаЗадача_Дата.csv</code></li>
+<li>Изберете папка и потвърдете</li>
+<li>Файлът се записва и в лентата за състояние се появява потвърждение</li>
+</ol>
+
+<p>Папката се запомня за следващите експорти. Форматът на CSV е съвместим с наслагването на добива в AgOpenGPS Rate Controller. Имената на колоните остават на английски, за да е запазена съвместимостта.</p>
+
+<table>
+<tr><th>Колона</th><th>Описание</th></tr>
+<tr><td>Timestamp</td><td>Дата и час на показанието</td></tr>
+<tr><td>Latitude</td><td>GPS географска ширина (десетични градуси)</td></tr>
+<tr><td>Longitude</td><td>GPS географска дължина (десетични градуси)</td></tr>
+<tr><td>WidthMeters</td><td>Работна ширина на хедера (метри)</td></tr>
+<tr><td>Yield_kgha</td><td>Добив в kg/ha</td></tr>
+<tr><td>ElevationMeters</td><td>GPS надморска височина (метри)</td></tr>
+<tr><td>Speed_kmh</td><td>Скорост спрямо земята (km/h)</td></tr>
+<tr><td>Heading</td><td>GPS посока (градуси)</td></tr>
+<tr><td>Moisture_pct</td><td>Влажност на зърното (%)</td></tr>
+<tr><td>HaAccumulated</td><td>Натрупана площ до тази точка (ha)</td></tr>
+<tr><td>Sensor1Raw</td><td>Сурово показание на сензора в елеватора</td></tr>
+</table>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="12-настройки">12. Настройки</h2>
+
+<p><strong>Меню: Меню → Настройки</strong></p>
+
+<h3>Мерни единици</h3>
+
+<table>
+<tr><th>Мерни единици</th><th>Имперски</th><th>Метрични</th></tr>
+<tr><td><strong>Добив</strong></td><td>bu/ac</td><td>т/ха</td></tr>
+<tr><td><strong>Площ</strong></td><td>акри</td><td>хектари</td></tr>
+<tr><td><strong>Скорост</strong></td><td>mph</td><td>км/ч</td></tr>
+<tr><td><strong>Маса</strong></td><td>бушели</td><td>тонове</td></tr>
+<tr><td><strong>Ширина на хедера</strong></td><td>футове</td><td>метри</td></tr>
+<tr><td><strong>Хектол. тегло</strong></td><td>lb/bu</td><td>кг/хл</td></tr>
+</table>
+
+<p>Смяната на мерните единици влиза в сила веднага. Данните се пазят вътрешно в акри и бушели и се преобразуват само за показване.</p>
+
+<h3>Възобнови задачата при стартиране</h3>
+
+<p>Когато е включено, YieldFlo автоматично зарежда активната задача при стартиране на програмата. Полезно е, ако компютърът се рестартира по време на жътвения ден.</p>
+
+<h3>Запазване на настройките</h3>
+
+<p>Натиснете <strong>Запази</strong>, за да запазите всички настройки и те да влязат в сила веднага.</p>
+
+<p>Комуникацията с модула е на отделна страница – вижте <a href="#13-комуникация-с-модула-comm">Комуникация с модула (Comm)</a>.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="13-комуникация-с-модула-comm">13. Комуникация с модула (Comm)</h2>
+
+<p><strong>Меню: Меню → Comm</strong></p>
+
+<p>Задава как модулът комуникира с програмата. Има раздел за всеки вид връзка: <strong>WiFi / Ethernet</strong> и <strong>CAN</strong>. Отметнете <strong>Enabled</strong> (Включено) в раздела, който използвате – може да е включен само един. Натиснете <strong>Запази</strong>, за да приложите. Смяната на вида връзка, на CAN драйвера или на COM порта изисква рестартиране на програмата.</p>
+
+<p>Всеки раздел показва <strong>Module: Connected</strong> (зелено), когато пристигат данни от модула, <strong>Not Connected</strong> (червено), когато не пристигат, или <strong>Not in use</strong> (не се използва) в раздела, който не е включен.</p>
+
+<p>Ако нещо пречи данните от модула да стигат до програмата, страницата ви казва това при отварянето си – отговорете на въпроса или следвайте показаните стъпки.</p>
+
+<h3>Раздел WiFi / Ethernet</h3>
+
+<table>
+<tr><th>Елемент</th><th>Описание</th></tr>
+<tr><td><strong>Enabled</strong> (Включено)</td><td>Модулът изпраща данните си по WiFi или кабелен Ethernet.</td></tr>
+<tr><td><strong>Module</strong> (Модул)</td><td>Състояние на връзката, с IP адреса на модула при свързан модул.</td></tr>
+<tr><td><strong>Фърмуер</strong></td><td>Версията на фърмуера на модула. Показва <code>--</code>, ако фърмуерът е твърде стар, за да я съобщава.</td></tr>
+<tr><td><strong>Set Up Module WiFi</strong> (Настрой WiFi на модула)</td><td>Изпраща името и паролата на мрежата към модул. Вижте <a href="#настройка-на-wifi-на-модула">Настройка на WiFi на модула</a>.</td></tr>
+<tr><td><strong>Tablet Hotspot</strong> (Точка за достъп на таблета)</td><td><strong>Вкл.</strong> (по подразбиране при нови инсталации): таблетът създава собствена WiFi точка за достъп и модулът се свързва към нея. <strong>Изкл.</strong>: модулът и таблетът използват обща съществуваща WiFi мрежа. След обновяване от по-стара версия е изключена – включете я тук.</td></tr>
+<tr><td>Състояние <strong>Hotspot</strong></td><td>Името и състоянието на точката за достъп. Червен текст обяснява проблем и какво да направите.</td></tr>
+</table>
+
+<h3>Точка за достъп на таблета</h3>
+
+<p>При включена <strong>Tablet Hotspot</strong> програмата стартира Windows Mobile Hotspot на 2,4 GHz и я държи включена, докато програмата работи. Модулът се свързва към нея като към всяка WiFi мрежа. Нищо не зависи от това дали наблизо има телефон или рутер.</p>
+
+<p>Таблетът може да продължи да получава интернет (за GPS корекции) по Ethernet или WiFi – точката за достъп го споделя.</p>
+
+<p>Първия път програмата може да попита:</p>
+
+<ul>
+<li><strong>Windows Firewall is blocking module data</strong> (защитната стена на Windows блокира данните от модула) – натиснете <strong>Yes</strong>, а след това отново <strong>Yes</strong> в прозореца на Windows.</li>
+<li><strong>A module is in range but not sending data</strong> (има модул в обхват, но не изпраща данни) – натиснете <strong>Yes</strong>, за да настроите неговия WiFi.</li>
+</ul>
+
+<h3 id="настройка-на-wifi-на-модула">Настройка на WiFi на модула</h3>
+
+<ol>
+<li>Включете захранването на модула и натиснете <strong>Set Up Module WiFi</strong>.</li>
+<li>Изберете модула в списъка. Ако не е там, натиснете <strong>Scan</strong> (Търси).</li>
+<li>Без точка за достъп на таблета въведете паролата на WiFi мрежата, към която е свързан компютърът. С точката за достъп не е нужно да въвеждате нищо.</li>
+<li>Натиснете <strong>Set Up Module</strong> (Настрой модула) и потвърдете.</li>
+</ol>
+
+<p>Ако модулът е на CAN или Ethernet, настройката го превключва на WiFi. Това изисква фърмуер на модула v2026.12.23 или по-нов. Преди това в програмата включете <strong>WiFi / Ethernet</strong> и натиснете <strong>Запази</strong>.</p>
+
+<p>Настройката отнема около минута. През това време WiFi на компютъра напуска мрежата си, затова я правете, когато не жънете – тя не може да се изпълни, докато задача записва. Настройката е завършена, когато пристигнат данни от модула; ако е неуспешна, съобщението казва защо.</p>
+
+<h3 id="wifi-на-компютъра-на-5-ghz">WiFi на компютъра на 5 GHz</h3>
+
+<p>Модулът работи само на 2,4 GHz. Ако таблетът получава интернет от WiFi мрежа на 5 GHz, точката за достъп може да не успее да работи на 2,4 GHz и страницата Comm го показва с червено. Превключете телефона или рутера на 2,4 GHz, ако има такава настройка, или настройте таблета:</p>
+
+<ol>
+<li>Натиснете <strong>Windows+R</strong>, въведете <code>ncpa.cpl</code> и натиснете <strong>Enter</strong>.</li>
+<li>Щракнете с десния бутон върху <strong>Wi-Fi</strong> и изберете <strong>Properties</strong> (Свойства), след това <strong>Configure</strong> (Конфигуриране) и раздела <strong>Advanced</strong> (Разширени).</li>
+<li>Задайте <strong>Preferred Band</strong> (Предпочитана честотна лента) на <strong>Prefer 2.4GHz band</strong>. На някои компютри настройката се казва <strong>Band</strong> или <strong>Wireless Mode</strong>.</li>
+<li>Натиснете <strong>OK</strong> и изчакайте компютърът да се свърже отново.</li>
+</ol>
+
+<h3>Кабелен Ethernet</h3>
+
+<p>Модулът може да изпраща данните си и по <strong>кабелен Ethernet</strong>. Това изисква платка MIKROE <strong>ETH WIZ Click</strong> (MIKROE-1718) в гнездото mikroBUS на модула. Все още не е изпробвано. Другите платки W5500 имат различно разположение на изводите и не пасват. Платката за влажност използва същото гнездо, затова модулът не може да има и двете.</p>
+
+<p>Оставете <strong>WiFi / Ethernet</strong> включено, изберете режим Ethernet в уеб страницата на модула и задайте на кабелния мрежов адаптер на компютъра статичен IP адрес в подмрежата на модула (по подразбиране <code>192.168.1.x</code>).</p>
+
+<blockquote><strong>Страница за настройка на модула:</strong> собствените настройки на модула (режим на комуникация, сигнали на сензора, WiFi данни, обновяване на фърмуера) се задават от вградената му уеб страница на адрес <code>http://192.168.200.1</code>, достъпна при връзка с WiFi точката за достъп на модула – вижте <a href="#15-уеб-страница-на-модула">Уеб страница на модула</a>.</blockquote>
+
+<h3>Раздел CAN</h3>
+
+<table>
+<tr><th>Елемент</th><th>Описание</th></tr>
+<tr><td><strong>Enabled</strong> (Включено)</td><td>Модулът изпраща данните си по CAN шина през USB CAN адаптер.</td></tr>
+<tr><td><strong>CAN драйвер</strong></td><td>Драйверът на адаптера (SLCAN, InnoMaker или PCAN).</td></tr>
+<tr><td><strong>COM порт</strong></td><td>Сериен/USB порт на адаптера (само за драйвер SLCAN). Бутонът до него обновява списъка.</td></tr>
+<tr><td><strong>Адаптер</strong></td><td><strong>Свързан</strong> / <strong>Не е свързан</strong> – за запазените драйвер и порт.</td></tr>
+</table>
+
+<h4>Поддържани CAN адаптери</h4>
+
+<table>
+<tr><th>Драйвер</th><th>Адаптери</th><th>Бележки</th></tr>
+<tr><td><strong>SLCAN</strong></td><td>CANable (фърмуер slcan), SH-C30A и други SLCAN адаптери</td><td>Появява се като COM порт – изберете го в <strong>COM порт</strong>.</td></tr>
+<tr><td><strong>InnoMaker</strong></td><td>InnoMaker USB2CAN</td><td>Изисква драйвера и SDK файловете на производителя: копирайте <code>InnoMakerUsb2CanLib.dll</code> и <code>LibUsbDotNet.dll</code> от InnoMaker USB2CAN C# SDK (папка <code>Lib</code>) в папката на YieldFlo. Изтеглете ги като сурови (raw) файлове, а не като уеб страница от GitHub. Настройката „COM порт“ се игнорира – използва се първият намерен адаптер.</td></tr>
+<tr><td><strong>PCAN</strong></td><td>Peak PCAN-USB</td><td>Инсталирайте пакета с драйвери на PEAK (включва PCAN-Basic) от peak-system.com – не е нужно да се копират файлове. Настройката „COM порт“ се игнорира – използва се първият адаптер, намерен на PCAN USB канали 1–8.</td></tr>
+</table>
+
+<p>Ако CAN не може да стартира, причината се записва в дневника за грешки в <code>Documents\YieldFlo\Logs</code>.</p>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="14-език">14. Език</h2>
+
+<p><strong>Меню: Меню → Език</strong></p>
+
+<p>YieldFlo поддържа следните езици:</p>
+
+<table>
+<tr><th>Код</th><th>Език</th></tr>
+<tr><td>en</td><td>Английски (English)</td></tr>
+<tr><td>bg</td><td>Български</td></tr>
+<tr><td>de</td><td>Немски (Deutsch)</td></tr>
+<tr><td>fr</td><td>Френски (Français)</td></tr>
+<tr><td>hu</td><td>Унгарски (Magyar)</td></tr>
+<tr><td>nl</td><td>Нидерландски (Nederlands)</td></tr>
+<tr><td>pl</td><td>Полски (Polski)</td></tr>
+<tr><td>ru</td><td>Руски (Русский)</td></tr>
+<tr><td>lt</td><td>Литовски (Lietuvių)</td></tr>
+</table>
+
+<h3>Смяна на езика</h3>
+
+<ol>
+<li>Натиснете <strong>Меню → Език</strong></li>
+<li>Изберете желания език от списъка</li>
+<li>Натиснете <strong>Запази &amp; Рестартирай</strong></li>
+</ol>
+
+<p>YieldFlo се рестартира автоматично с новия език.</p>
+
+<blockquote><strong>Забележка:</strong> Ако AgOpenGPS вече е инсталиран, при първото стартиране YieldFlo автоматично използва същия език.</blockquote>
+
+<blockquote><strong>Помощ на български:</strong> при избран български език бутонът <strong>?</strong> в заглавната лента на менюто отваря това ръководство (<code>YieldFlo User Manual.bg.*</code>) от папката <code>Help</code>.</blockquote>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="15-уеб-страница-на-модула">15. Уеб страница на модула</h2>
+
+<p>Модулът YieldFlo има вградена страница с настройки, достъпна през собствената му WiFi точка за достъп. От нея се задават режимът на комуникация, сигналите на оптичния сензор и WiFi данните, както и се обновява фърмуерът на модула. Страницата е на английски – по-долу имената на настройките са дадени както се виждат на нея, а в скоби е преводът им.</p>
+
+<h3>Отваряне на страницата</h3>
+
+<ol>
+<li>Включете захранването на модула. Той създава WiFi точка за достъп с име <code>YieldFlo_ESP32_XXXXXXXX</code> (окончанието е уникално за всеки модул).</li>
+<li>Свържете компютъра, таблета или телефона към тази точка за достъп.</li>
+<li>Отворете в браузъра <code>http://192.168.200.1</code> (при ID на модула 0 по подразбиране – адресът е 192.168.(200 + ID на модула).1).</li>
+</ol>
+
+<h3>Настройки</h3>
+
+<table>
+<tr><th>Настройка</th><th>Описание</th></tr>
+<tr><td><strong>Communication — Mode</strong> (Комуникация — Режим)</td><td>WiFi (UDP), CAN шина или Ethernet (UDP през кабелна платка ETH WIZ Click). WiFi/Ethernet и CAN трябва да съвпадат с раздела, включен на страницата <a href="#13-комуникация-с-модула-comm">Comm</a> в програмата – програмата третира WiFi и Ethernet еднакво.</td></tr>
+<tr><td><strong>Communication — Ethernet subnet</strong> (Ethernet подмрежа)</td><td>Първите три октета на кабелната мрежа (по подразбиране <code>192.168.1</code>). Модулът получава IP <code>подмрежа.(50 + ID на модула)</code>; задайте на кабелния адаптер на компютъра статичен IP в същата подмрежа (напр. <code>192.168.1.10</code>). В режим Ethernet страницата показва дали платката Ethernet и кабелната връзка са открити.</td></tr>
+<tr><td><strong>Optical Sensor — Signals</strong> (Оптичен сензор — Сигнали)</td><td><strong>Main only</strong> (Само основен, по подразбиране): използва се само основният сигнален проводник. Кратките смущения пак се филтрират; изключено е само сравнението с комплементарния проводник. <strong>Main + Comp</strong> (Основен + Компл.): и двата изхода на приемника са свързани към модула. Модулът ги сравнява при всеки фронт и отхвърля електрическите смущения. Използвайте само ако комплементарният проводник е свързан – без него нищо не се записва.</td></tr>
+<tr><td><strong>Optical Sensor — Polarity</strong> (Оптичен сензор — Поляритет)</td><td><strong>PNP</strong> (по подразбиране – изходът е HIGH при свободен лъч, обичайният избор за такъв сензор) или <strong>NPN</strong> (обърната логика). Изберете NPN, ако потокът е висок без зърно и нисък при зърно.</td></tr>
+</table>
+
+<p>Натиснете <strong>Save / Restart</strong> (Запази / Рестартирай), за да запишете настройките в модула и да го рестартирате.</p>
+
+<p>Настройките за WiFi са на отделна страница – следвайте връзката <strong>WiFi Network</strong> в долната част на страницата.</p>
+
+<h3>WiFi мрежа</h3>
+
+<p>Страницата <strong>WiFi Network</strong> свързва модула към съществуваща мрежа и задава паролата на собствената точка за достъп на модула. Модулът държи точката си за достъп включена независимо дали се свързва към мрежа, така че страницата остава достъпна и в двата случая.</p>
+
+<p>В горната част на страницата се вижда текущата връзка.</p>
+
+<p>За да се свържете към мрежа:</p>
+
+<ol>
+<li>Натиснете <strong>Scan for Networks</strong> (Търси мрежи). След няколко секунди се появява списък, подреден по сила на сигнала, с катинар при мрежите с парола.</li>
+<li>Докоснете името на мрежа, за да се попълни.</li>
+<li>Въведете паролата.</li>
+<li>Отметнете <strong>Use this Network</strong> (Използвай тази мрежа).</li>
+<li>Натиснете <strong>Save / Restart</strong> (Запази / Рестартирай).</li>
+</ol>
+
+<table>
+<tr><th>Настройка</th><th>Описание</th></tr>
+<tr><td><strong>Network</strong> (Мрежа)</td><td>Име на мрежата, към която да се свърже. Докоснете резултат от търсенето, за да се попълни, или го въведете ръчно за скрита мрежа.</td></tr>
+<tr><td><strong>Password</strong> (Парола)</td><td>Паролата на тази мрежа.</td></tr>
+<tr><td><strong>Use this Network</strong> (Използвай тази мрежа)</td><td>Свързва модула към мрежата. Остава включено, докато не го изключите.</td></tr>
+<tr><td><strong>Hotspot — Password</strong> (Точка за достъп — Парола)</td><td>Парола за собствената точка за достъп на модула. Използвайте 8–10 знака или оставете празно за отворена мрежа.</td></tr>
+</table>
+
+<p>Ако модулът не успее да се свърже, той продължава да опитва във фонов режим и страницата показва причината. <strong>Password refused</strong> (паролата е отхвърлена) означава грешна парола – поправете я и натиснете <strong>Save / Restart</strong>. Натиснете <strong>Retry Connection Now</strong> (Опитай отново сега), за да опитате веднага, след като сте променили нещо в рутера.</p>
+
+<h3>Обновяване на фърмуера</h3>
+
+<p>Връзката <strong>Update Firmware</strong> (Обнови фърмуера) в долната част на страницата отваря страницата за безжично (OTA) обновяване. Изберете компилирания файл с фърмуера (<code>.bin</code>) и го качете – модулът сам се програмира и рестартира. Инсталираната версия на фърмуера се вижда в горната част на страницата.</p>
+
+<blockquote><strong>Забележка:</strong> обновяването обикновено запазва настройките на модула. Проверете ги в уеб страницата след това.</blockquote>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
+
+<h2 id="16-отстраняване-на-проблеми">16. Отстраняване на проблеми</h2>
+
+<h3>Индикаторът GPS остава червен</h3>
+
+<ul>
+<li>Уверете се, че AgOpenGPS работи на същия компютър или в същата локална мрежа</li>
+<li>Проверете дали двете програми са в една и съща подмрежа</li>
+</ul>
+
+<h3>Индикаторът „Модул“ не светва</h3>
+
+<ul>
+<li>Отворете <strong>Меню → Comm</strong> – страницата показва състоянието на модула и при отваряне обяснява честите проблеми</li>
+<li>Проверете дали модулът е захранен и дали WiFi или CAN връзката е активна</li>
+<li>В WiFi режим проверете дали компютърът е свързан към правилната мрежа</li>
+<li>Проверете светодиода на модула за състоянието</li>
+<li>Рестартирайте модула и изчакайте 10–15 секунди да се свърже</li>
+</ul>
+
+<h3>Модулът не се свързва към точката за достъп на таблета</h3>
+
+<ul>
+<li>В <strong>Меню → Comm</strong> проверете дали състоянието на точката за достъп е <strong>On</strong> (включена)</li>
+<li>Ако състоянието показва, че компютърът е на 5 GHz, следвайте <a href="#wifi-на-компютъра-на-5-ghz">WiFi на компютъра на 5 GHz</a></li>
+<li>Ако бъдете попитани за защитната стена, натиснете <strong>Yes</strong> и разрешете в прозореца на Windows</li>
+<li>Натиснете <strong>Set Up Module WiFi</strong>, за да изпратите отново данните на точката за достъп към модула – нужно е след обновяване на фърмуера, което нулира модула</li>
+</ul>
+
+<h3>Модулът не се свързва към WiFi мрежа</h3>
+
+<ul>
+<li>Отворете уеб страницата на модула и следвайте връзката <strong>WiFi Network</strong> – страницата показва текущото състояние</li>
+<li><strong>Password refused</strong> означава грешна парола; поправете я и натиснете <strong>Save / Restart</strong></li>
+<li>Натиснете <strong>Scan for Networks</strong>, за да проверите дали мрежата е в обхват</li>
+<li>Натиснете <strong>Retry Connection Now</strong>, след като промените нещо в рутера</li>
+</ul>
+
+<h3>Добивът е нула или много нисък</h3>
+
+<ul>
+<li>Проверете подравняването и свързването на оптичния сензор в елеватора</li>
+<li>Проверете дали базовото ниво на сензора е зададено правилно (задава се при работещ празен елеватор)</li>
+<li>Уверете се, че закъснението при обработка е подходящо за вашия комбайн</li>
+<li>Ако комплементарният проводник на сензора не е свързан, задайте <strong>Signals</strong> на <strong>Main only</strong> (Само основен) в уеб страницата на модула – в режим Main + Comp без него нищо не се записва и програмата показва <code>НЯМА КОМПЛ.</code></li>
+</ul>
+
+<h3>Влажността се показва неправилно</h3>
+
+<ul>
+<li>Проверете дали сензорът за влажност е монтиран и свързан правилно</li>
+<li>Проверете дали калибровката на влажността (отместване и скала) е зададена в активния профил чрез <strong>Меню → Калибр. влажност</strong></li>
+<li>Сравнете със сертифициран влагомер за зърно и коригирайте калибровката</li>
+</ul>
+
+<h3>Програмата се срива при стартиране</h3>
+
+<ul>
+<li>Вижте файла <code>YieldFlo_Crash.log</code> в папката на програмата за подробности</li>
+</ul>
+
+<h3>Задачата не се възобновява след рестарт</h3>
+
+<ul>
+<li>Уверете се, че <strong>Възобнови задачата при стартиране</strong> е включено в Настройки</li>
+<li>Задачата трябва да е била активна (не спряна), когато YieldFlo е затворен</li>
+</ul>
+
+<h3>„UDP връзката с AgOpenGPS не можа да стартира“</h3>
+
+<ul>
+<li>Ако работи AgOpenGPS Rate Controller (RC), и RC, и YieldFlo трябва да са компилирани от актуалния изходен код, за да могат да споделят UDP порта</li>
+<li>YieldFlo продължава да работи с данните от модула – засегнато е само получаването на GPS</li>
+</ul>
+
+<p class="back-link"><a href="#съдържание">&#8593; Съдържание</a></p>
+
+<hr>
+
+<p><em>YieldFlo е предназначен за работа с AgOpenGPS. Той не е сертифицирана система за претегляне и не бива да се използва като единствена основа при изкупуване или разплащане за зърно.</em></p>
+
+</body>
+</html>

@@ -35,7 +35,7 @@ YieldFlo receives GPS and section control data from AOG over a local network (UD
 |------|-------------|
 | Operating system | Windows 10 or Windows 11 |
 | .NET Framework | 4.8 (pre-installed on Windows 10 May 2019 Update and later) |
-| AgOpenGPS | Running on the same PC or local network |
+| GPS | AgOpenGPS running on the same PC or local network, or a receiver with a serial NMEA output |
 
 **No installer is required.** Extract the YieldFlo folder to any location and run `YieldFlo.exe`.
 
@@ -50,7 +50,7 @@ YieldFlo receives GPS and section control data from AOG over a local network (UD
 ### Network
 
 - **WiFi mode:** on new installs the tablet runs its own hotspot and the module joins it — see [Comm](#13-comm). The PC and module can also share an existing WiFi network.
-- AOG must be running and broadcasting GPS/section data on the local network
+- AOG must be running and broadcasting GPS/section data on the local network, unless GPS comes from a serial receiver — see [GPS tab](#gps-tab)
 
 ### Recommended first-run setup
 
@@ -103,9 +103,9 @@ Two horizontal bar gauges below the data panels:
 
 | Indicator | Green | Orange | Red / Silver |
 |-----------|-------|--------|---------------|
-| **GPS** | AOG connected and sending position | — | No AOG data |
+| **GPS** | Position received from AOG or the serial receiver | — | No position |
 | **Module** | Module data received within 5 s | — | No module data |
-| **Job name** | Job recording (active) | Job paused. Alternates with `NO SENSOR` or `NO COMP` when there is a sensor problem | No active job (silver) |
+| **Job name** | Job recording (active) | Job paused. Alternates with `NO SENSOR` or `NO COMP` when there is a sensor problem, or with `PRESS START` when moving without AgOpenGPS and **Start** has not been pressed | No active job (silver) |
 
 When YieldFlo displays a notification (e.g. export complete, error), a full-width message overlays the status bar for 10 seconds then clears automatically. Yellow text = informational; red text = error.
 
@@ -140,10 +140,21 @@ The jobs list shows all saved jobs with their status, date, area, and linked fie
 
 | Action | Description |
 |--------|-------------|
-| **Load** | Make a saved job the active job (prompts if another job is already active) |
+| **Resume** | Continue the last job that was stopped. Available when no job is active |
+| **Load** | Continue any job in the list (prompts if another job is already active) |
 | **Delete** | Permanently remove a job and all its recorded data — cannot be undone |
 
 Only one job can be active at a time.
+
+### Continuing a job the next day
+
+If YieldFlo was closed with the job still active, the job reloads at the next start (see **Resume Job on Start** in Settings).
+
+If the job was stopped, press **Menu → Jobs → Resume**. For an older job, select it and press **Load**. New area and grain are added to the job's totals and map.
+
+### Wrong field
+
+If cutting starts more than 800 m (half a mile) from the job's earlier ground, YieldFlo asks **This job is in another field. Continue?** Recording carries on until you answer. **Yes** keeps recording in this job. **No** stops the job and opens the Jobs page, to start or load the right one. Closer fields are not noticed, so check the job name at each new field.
 
 ### Auto-pause
 
@@ -151,15 +162,23 @@ The job automatically pauses when AOG turns all header sections off (e.g. turnin
 
 When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.
 
+With a work switch fitted, the sections and the switch must both be on to record. Raising the header then pauses the job.
+
 ### Sensor fault pause
 
-Recording also stops if the yield sensor stops reading — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. `NO SENSOR` flashes in the job field, and a red message appears if this interrupts a pass.
+Recording also stops if the yield sensor stops reading for more than 2 seconds — the module reports a sensor error, module data stops arriving, or the sensor reads nothing at all for 30 seconds while harvesting. `NO SENSOR` flashes in the job field, and a red message appears if this interrupts a pass.
 
 `NO COMP` means the module is set to Main + Comp but the comp wire has no signal. Set **Signals** to **Main only** in the module web portal.
 
-Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again.
+Clean the sensor lens and check its wiring. Recording resumes automatically once the sensor reads again. If it happens often, see [Sensor cuts out in heavy crop](#sensor-cuts-out-in-heavy-crop).
 
 The pass in progress is ended at the last good position, so the map shows a gap over the ground crossed while the sensor was down rather than filling it in with a yield that was never measured. That ground is not counted in the job's acres or bushels.
+
+### Without AgOpenGPS
+
+Without AgOpenGPS there are no sections. Press **Start** when the header enters the crop and **Pause** when it leaves. After **Pause**, the grain still in the combine is counted before the job pauses.
+
+A new or reopened job waits for **Start**. With a work switch fitted, the switch does this instead and the buttons are not needed.
 
 ### Manual pause and resume
 
@@ -187,14 +206,13 @@ Crops store the grain-specific parameters used in yield calculations and reporti
 |-------|-------------|
 | **Name** | Crop name (e.g. Wheat, Corn, Canola) |
 | **Category** | Grain type category |
-| **Bushel Wt** | Shown when units are **bu/ac**. The fixed bushel weight for the crop in lb/bu — wheat 60, barley 48, oats 34. Converts harvested mass to bushels. |
-| **Test Wt** | Shown when units are **t/ha**. The same setting in kg/hL, as quoted on a grain receipt. |
+| **Bushel Wt** | Only for **bu/ac**; not shown in metric. The fixed bushel weight for the crop in lb/bu — wheat 60, barley 48, oats 34. Converts harvested mass to bushels. |
 | **Market Moisture** | Standard moisture for yield reporting (e.g. 14.5% for wheat) |
 
 ### Adding a crop
 
 1. Press **New** and enter a crop name
-2. Set the test weight and market moisture
+2. Set the market moisture, and the bushel weight when units are **bu/ac**
 3. Press **Save**
 
 Select a crop from the list to edit it. At least one crop must exist at all times.
@@ -397,6 +415,16 @@ The tab is inactive when no job is recording, and says so if the crop has been c
 
 The Yield Factor can also be adjusted manually in the **Yield Factor** field. Increase to raise yield readings; decrease to lower them.
 
+### Daily check
+
+1. Before cutting, run the empty elevator for 30 seconds
+2. Note the **Elev Flow** and the **Paddles** rate. They should be about the same each day
+3. If Elev Flow is higher than usual, clean the lenses and check again
+
+Write anything unusual in the job's **Notes**, with the time: lens cleaned, weedy or tough crop, elevator plugged, weighed loads.
+
+YieldFlo keeps the last 100 diagnostic logs in `Documents\YieldFlo\DiagLogs`. Copy them somewhere else if you want to keep them. They include field positions, so share them only with people you trust.
+
 ---
 
 ## 9. Moisture Calibration
@@ -464,17 +492,17 @@ The yield map displays a colour-coded spatial plot of yield rate across the harv
 
 ### Colour scale
 
-Yield is mapped to a five-colour gradient:
+The yield range is split into five bands:
 
 | Colour | Yield |
 |--------|-------|
-| Blue | Lowest |
-| Cyan | Low |
-| Green | Mid |
-| Yellow | High |
-| Red | Highest |
+| Dark red | Lowest |
+| Red | Low |
+| Red-orange | Mid |
+| Orange | High |
+| Yellow | Highest |
 
-The legend at the bottom of the full-screen map shows the low and high yield values for the current data set.
+The legend at the top right of the full-screen map shows the crop, the unit and the range of each colour. The colours match the yield map in Rate Controller.
 
 ### Mini mode
 
@@ -498,7 +526,7 @@ Click the map to expand to full screen. The toolbar at the top provides:
 | Control | Action |
 |---------|--------|
 | Job selector (drop-down) | Choose which job to display |
-| **▲** | Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Dragging the map also turns it off |
+| **▲** | Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Remembered for next time. Dragging the map turns it off for now |
 | **─** / **+** | Zoom out / in |
 | **Recalculate** | Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's *current* calibration, then repaints the map and updates the job total — see below |
 | **Print** | Export the map as a PNG image — see below |
@@ -572,6 +600,8 @@ The export folder is remembered for subsequent exports. The CSV format is compat
 | Moisture_pct | Grain moisture (%) |
 | HaAccumulated | Cumulative area at this point (ha) |
 | Sensor1Raw | Raw elevator sensor ratio |
+| BushelWeight_kg | Weight of one bushel of the crop (kg) |
+| Crop | Crop name |
 
 ---
 
@@ -588,13 +618,17 @@ The export folder is remembered for subsequent exports. The CSV format is compat
 | **Speed** | mph | km/h |
 | **Mass** | bushels | tonnes |
 | **Header width** | feet | metres |
-| **Test weight** | lb/bu | kg/hL |
+| **Bushel weight** | lb/bu | Not used |
 
 Changing units takes effect immediately. Historical data is stored internally in acres and bushels and converted for display.
 
 ### Resume Job on Start
 
 When enabled, YieldFlo automatically reloads the active job when the app starts. Useful if the PC is rebooted during a harvest day.
+
+### Sensor Warning
+
+When on, a message appears if the yield sensor cuts out often. See [Sensor cuts out in heavy crop](#sensor-cuts-out-in-heavy-crop).
 
 ### Saving settings
 
@@ -683,6 +717,21 @@ Leave **WiFi / Ethernet** enabled, select Ethernet mode in the module's web port
 
 If CAN fails to start, the reason is written to the error log in `Documents\YieldFlo\Logs`.
 
+### GPS tab
+
+Sets where position and speed come from. Press **Save** to apply; no restart is needed.
+
+| Item | Description |
+|------|-------------|
+| **GPS Source** | **AgOpenGPS** (default), or **Serial (NMEA)** for a receiver connected to a COM port. |
+| **COM Port** | The receiver's port. The button beside it refreshes the list. |
+| **Baud Rate** | Must match the receiver. |
+| **Status** | Fix type, updates per second and speed. Red text explains a problem. |
+
+The receiver must send GGA, and VTG or RMC, 5 times a second or more. Check its signal level before connecting it: a normal USB serial adapter is RS232.
+
+With a serial receiver, measure the header's **Ahead of Pivot** distance from the GPS antenna.
+
 ---
 
 ## 14. Language
@@ -733,6 +782,9 @@ The YieldFlo module has a built-in settings page served from its own WiFi hotspo
 | **Communication — Ethernet subnet** | First three octets of the wired network (default `192.168.1`). The module takes IP `subnet.(50 + module ID)`; give the PC's wired adapter a static IP on the same subnet (e.g. `192.168.1.10`). In Ethernet mode the portal shows whether the Ethernet board and cable link are detected. |
 | **Optical Sensor — Signals** | **Main only** (default): only the main signal wire is used. Short glitches are still filtered; only the comparison with the comp wire is off. **Main + Comp**: both receiver outputs are wired to the module. The module compares them on every edge and rejects electrical noise glitches. Use only if the comp wire is connected. Without it nothing is recorded. |
 | **Optical Sensor — Polarity** | **PNP** (default — output HIGH with beam clear, the common choice for this kind of sensor) or **NPN** (inverted logic). Select NPN if flow reads high with no grain and low with grain. |
+| **Work Switch** | **Off** (default) or **On**. A switch on the header that turns recording on and off. Connect it between J7 pin 2 and ground, closed when the header is down. Do not connect 12 V to it. |
+| **Work Switch — Pin** | Leave at **35 (RPM, J7 pin 2)**. The other pins are not on J7. |
+| **Work Switch — Reverse** | **Yes** if the switch is open when the header is down. |
 
 Press **Save / Restart** to store the settings in the module and restart it.
 
@@ -804,6 +856,17 @@ The **Update Firmware** link at the bottom of the portal opens the over-the-air 
 - Verify the Sensor Baseline is set correctly (set with elevator running empty)
 - Confirm the processing delay is appropriate for your combine
 - If the sensor's complementary wire is not connected, set **Signals** to **Main only** in the module web portal — in Main + Comp mode without it, nothing is recorded and the app shows `NO COMP`
+
+### Sensor cuts out in heavy crop
+
+The sensor needs a clear gap between paddles. If grain or dirt fills the gap, **Elev Flow** stays near 100%, the **Paddles** rate falls and the sensor cuts out. Up to 2 seconds is filled in with the last good reading. Longer than that, recording pauses.
+
+**Sensor blocked often. Check lens and flow.** appears after 5 cut-outs in 5 minutes, at most every 30 minutes. It can be turned off in [Settings](#12-settings).
+
+- Clean both sensor lenses
+- Slow down and see if the paddle rate recovers
+- Check the elevator chain, paddles and sensor position
+- Don't calibrate while this is happening. Ground and grain are missing, so the factor will be too high
 
 ### Moisture reads incorrectly
 
