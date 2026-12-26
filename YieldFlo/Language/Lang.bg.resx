@@ -165,7 +165,7 @@
   <data name="lgActualWeight" xml:space="preserve"><value>Реално тегло:</value></data>
   <data name="lgCalibrationTip" xml:space="preserve"><value>Съвет: пуснете празен елеватор за 10 сек., за да определите базовото ниво на сензора.</value></data>
   <data name="lgCalSaved" xml:space="preserve"><value>Калибровката е запазена и приложена.</value></data>
-  <data name="lgPendingSave" xml:space="preserve"><value>Натиснете „Запази &amp;&amp; Приложи“, за да потвърдите.</value></data>
+  <data name="lgPendingSave" xml:space="preserve"><value>Натиснете „Запази“, за да потвърдите.</value></data>
   <data name="lgEnterWeighedAmt" xml:space="preserve"><value>Въведете реалното претеглено количество.</value></data>
   <data name="lgNoMeasuredData" xml:space="preserve"><value>Няма измерени данни — първо изпълнете калибровъчен цикъл.</value></data>
   <data name="lgNewFactorResult" xml:space="preserve"><value>Нов коефициент: {0:F3}</value></data>

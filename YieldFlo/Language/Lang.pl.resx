@@ -118,7 +118,7 @@
   <data name="lgActualWeight"       xml:space="preserve"><value>Rzeczywista masa:</value></data>
   <data name="lgCalibrationTip"     xml:space="preserve"><value>Wskazówka: uruchom pusty elewator na 10 s, aby wyznaczyć poziom bazowy.</value></data>
   <data name="lgCalSaved"           xml:space="preserve"><value>Kalibracja zapisana i zastosowana.</value></data>
-  <data name="lgPendingSave"        xml:space="preserve"><value>Naciśnij „Zapisz &amp;&amp; Zastosuj", aby potwierdzić.</value></data>
+  <data name="lgPendingSave"        xml:space="preserve"><value>Naciśnij „Zapisz", aby potwierdzić.</value></data>
   <data name="lgEnterWeighedAmt"    xml:space="preserve"><value>Wprowadź rzeczywistą zważoną masę.</value></data>
   <data name="lgNoMeasuredData"     xml:space="preserve"><value>Brak danych — najpierw wykonaj przebieg kalibracji.</value></data>
   <data name="lgNewFactorResult"    xml:space="preserve"><value>Nowy współczynnik: {0:F3}</value></data>
