@@ -18,6 +18,7 @@ YieldFlo is a combine yield and moisture monitoring system that works alongside 
 | [`Modules/STM32F1/YieldFlo_STM32F1`](Modules/STM32F1/YieldFlo_STM32F1) | CAN-only module firmware for STM32F103 ("Blue Pill") — compile-time settings, no wireless |
 | [`PCBs/YF1`](PCBs/YF1) | KiCad design for the main module board (sensor conditioning, CAN transceiver, etc.) |
 | [`PCBs/Moisture1`](PCBs/Moisture1) | KiCad design for the moisture daughter board (ADS1115 + OEM capacitance sensor interface) |
+| [`PCBs/YieldMonitorInterface`](PCBs/YieldMonitorInterface) | KiCad design and build guide for the board that connects a factory yield sensor (CLAAS LEXION 770) to the YF1 |
 | [`Tools/SensorSim`](Tools/SensorSim) | Arduino-based signal generator for bench-testing module firmware without a combine |
 | [`ModuleSimulator/`](ModuleSimulator) | Windows app that emulates a module over the network, for testing the PC app without hardware |
 
