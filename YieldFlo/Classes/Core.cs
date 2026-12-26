@@ -232,6 +232,7 @@ namespace YieldFlo.Classes
             {
                 MessageBox.Show(Lang.lgCouldNotStart + ex.Message, Lang.lgFatalError,
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
+                IsUserExitRequested = true;     // or the main form refuses to close
                 Application.Exit();
             }
         }
@@ -285,7 +286,7 @@ namespace YieldFlo.Classes
             {
                 if (Yield == null) return;
                 var s = Properties.Settings.Default;
-                s.CalRunBushels     = Yield.CalRunBushels;
+                s.CalRunKg          = Yield.CalRunKg;
                 s.CalRunActive      = Yield.IsCalRunActive;
                 s.CalRunInterrupted = Yield.CalRunInterrupted;
                 s.CalRunProfileId   = Yield.CalRunProfileId;
@@ -315,10 +316,16 @@ namespace YieldFlo.Classes
             try
             {
                 var s = Properties.Settings.Default;
-                if (s.CalRunBushels <= 0) return;
+                if (s.CalRunBushels > 0)    // saved in bushels, up to 1.1.1
+                {
+                    s.CalRunKg      = s.CalRunBushels * Props.CropTestWeight(s.CalRunCropId) * Props.KgPerLb;
+                    s.CalRunBushels = 0;
+                    s.Save();
+                }
+                if (s.CalRunKg <= 0) return;
 
                 Yield.RestoreCalRun(
-                    s.CalRunBushels,
+                    s.CalRunKg,
                     s.CalRunActive,
                     s.CalRunInterrupted,
                     s.CalRunProfileId,
@@ -328,7 +335,7 @@ namespace YieldFlo.Classes
 
                 if (s.CalRunActive)
                     Props.WriteErrorLog(
-                        $"CalRun restored INTERRUPTED: bushels={s.CalRunBushels:F4} " +
+                        $"CalRun restored INTERRUPTED: kg={s.CalRunKg:F2} " +
                         $"profileId={s.CalRunProfileId} cropId={s.CalRunCropId} " +
                         $"started={s.CalRunStartedUtc} lastSave={s.CalRunStoppedUtc}");
             }
@@ -400,7 +407,7 @@ namespace YieldFlo.Classes
             foreach (var c in Database.Crops.GetAll())
             {
                 if (c.id != cropId) continue;
-                Yield.TestWeightLbsBu = c.testWeight;   // Props.TestWeightKgPerBu derives from this
+                Yield.TestWeightLbsBu = c.testWeight;
                 ActiveMoistureOffset  = c.moistureOffset;
                 break;
             }
@@ -497,7 +504,7 @@ namespace YieldFlo.Classes
                         int cropId    = j.cropId    > 0 ? j.cropId    : ActiveCropId;
                         int headerId  = j.headerId  > 0 ? j.headerId  : ActiveHeaderId;
                         LoadJobConfig(profileId, cropId, headerId);
-                        Collector.LoadJob(j.id, j.name, j.acres, j.volume);
+                        Collector.LoadJob(j.id, j.name, j.ha, j.kg);
                         RaiseJobStateChanged();
                         resumed = true;
                     }

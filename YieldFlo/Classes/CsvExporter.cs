@@ -25,9 +25,8 @@ namespace YieldFlo.Classes
                 // blue headland the operator was just told had been dealt with.
                 PassTransients.Apply(points);
 
-                // Resolve crop test weight and header width from the job record.
-                double testWeightKgPerBu = Props.TestWeightKgPerBu;
-                double headerWidthM      = 9.144;
+                // Crop and header width from the job record.
+                double headerWidthM = 9.144;
                 // Empty when the job has no crop.
                 string bushelWeight = "", crop = "";
                 foreach (var j in Core.Database.Jobs.GetAll())
@@ -38,8 +37,7 @@ namespace YieldFlo.Classes
                         foreach (var c in Core.Database.Crops.GetAll())
                         {
                             if (c.id != j.cropId) continue;
-                            testWeightKgPerBu = c.testWeight * 0.453592;
-                            bushelWeight = testWeightKgPerBu.ToString("F4", CultureInfo.InvariantCulture);
+                            bushelWeight = (c.testWeight * Props.KgPerLb).ToString("F4", CultureInfo.InvariantCulture);
                             // A comma or a quote would split the columns.
                             crop = string.Join(" ", (c.name ?? "").Split(new[] { ',', '"', '\r', '\n', ' ' },
                                 StringSplitOptions.RemoveEmptyEntries));
@@ -64,16 +62,12 @@ namespace YieldFlo.Classes
 
                 foreach (var p in points)
                 {
-                    double yieldTha  = p.YieldRate * testWeightKgPerBu / 1000.0 / 0.404686;
-                    double yieldKgHa = yieldTha * 1000.0;
-                    double haAcc     = p.AcresAccumulated * 0.404686;
-
                     // Always a decimal point, whatever the app's language: a decimal comma
                     // splits the columns, and RC then reads the wrong positions.
                     sb.AppendLine(string.Format(CultureInfo.InvariantCulture,
                         "{0:yyyy-MM-dd HH:mm:ss},{1:F7},{2:F7},{3:F3},{4:F1},{5:F1},{6:F2},{7:F1},{8:F1},{9:F4},{10:F4},{11},{12}",
-                        p.Timestamp, p.Latitude, p.Longitude, headerWidthM, yieldKgHa, p.Elevation,
-                        p.Speed, p.Heading, p.Moisture, haAcc, p.Sensor1Raw, bushelWeight, crop));
+                        p.Timestamp, p.Latitude, p.Longitude, headerWidthM, p.YieldRate, p.Elevation,
+                        p.Speed, p.Heading, p.Moisture, p.HaAccumulated, p.Sensor1Raw, bushelWeight, crop));
                 }
 
                 File.WriteAllText(path, sb.ToString());

@@ -29,8 +29,7 @@ namespace YieldFlo.Forms
             // every bushel total.
             lblTestWeight.Text     = Lang.lgBushelWeight;
             lblTestWeightUnit.Text = Props.TestWeightUnit;
-            // Metric doesn't need it: it cancels out. Changing it would change the tonnes of
-            // jobs already saved in bushels.
+            // Metric doesn't use it.
             if (Props.IsMetric)
             {
                 int up = lblMktMoisture.Top - lblTestWeight.Top;
@@ -59,7 +58,7 @@ namespace YieldFlo.Forms
         {
             KeyboardHelper.Wire(this, txtCropName, Lang.lgKbCropName);
             NumpadHelper.Wire(this, numTestWeight,     0,   200, 0,
-                string.Format(Props.IsMetric ? Lang.lgNumTestWeight : "Bushel Weight ({0})", Props.TestWeightUnit));
+                string.Format("Bushel Weight ({0})", Props.TestWeightUnit));
             NumpadHelper.Wire(this, numMarketMoisture, 0,    40, 1, Lang.lgNumMarketMoisture);
             btnSave.Focus();
         }
@@ -103,7 +102,7 @@ namespace YieldFlo.Forms
             _editingMoistureOffset = 0;
             txtCropName.Text = "";
             cboCropCategory.SelectedIndex = 0;
-            numTestWeight.Value     = (decimal)Props.DisplayTestWeight(60);   // 60 lb/bu default, shown in active unit
+            numTestWeight.Value     = 60;
             numMarketMoisture.Value = 14;
             lbCrops.ClearSelected();
         }
@@ -119,7 +118,7 @@ namespace YieldFlo.Forms
             cboCropCategory.SelectedIndex = LangCodes.IndexOfCode(cboCropCategory, c.category);
             if (cboCropCategory.SelectedIndex < 0) cboCropCategory.SelectedIndex = 0;
             numTestWeight.Value     = (decimal)System.Math.Max((double)numTestWeight.Minimum,
-                                        System.Math.Min((double)numTestWeight.Maximum, Props.DisplayTestWeight(c.testWeight)));
+                                        System.Math.Min((double)numTestWeight.Maximum, c.testWeight));
             numMarketMoisture.Value = (decimal)System.Math.Max((double)numMarketMoisture.Minimum,
                                         System.Math.Min((double)numMarketMoisture.Maximum, c.marketMoisture));
         }
@@ -131,7 +130,7 @@ namespace YieldFlo.Forms
             string name = txtCropName.Text.Trim();
             if (string.IsNullOrEmpty(name)) { Props.ShowMessage(Lang.lgEnterCropName, "", 2000, true); return; }
             string cat = LangCodes.SelectedCode(cboCropCategory, "Cereal");
-            double tw  = Props.TestWeightToLbBu((double)numTestWeight.Value);   // store internally as lb/bu
+            double tw  = (double)numTestWeight.Value;
             if (Props.IsMetric)     // not shown: keep it exactly, or the default for a new crop
             {
                 int cur = _crops.FindIndex(c => c.id == _editingId);
@@ -148,6 +147,8 @@ namespace YieldFlo.Forms
                 Core.Database.Crops.Update(_editingId, name, cat, tw, mm, mm, _editingMoistureOffset);
                 savedId = _editingId;
             }
+
+            if (savedId == Core.ActiveCropId) Core.Yield.TestWeightLbsBu = tw;  // bushels on the main screen
 
             Core.RaiseCropListChanged();
             LoadList();

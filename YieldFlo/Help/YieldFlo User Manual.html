@@ -719,7 +719,8 @@ li { margin: 2px 0; }
 <tr><td><strong>Bushel weight</strong></td><td>lb/bu</td><td>Not used</td></tr>
 </table>
 
-<p>Changing units takes effect immediately. Historical data is stored internally in acres and bushels and converted for display.</p>
+<p>Changing units takes effect immediately. Data is stored in metric and converted for display.</p>
+<p>Versions up to 1.1.1 stored bushels and acres. The first start of a newer version converts the saved jobs, and keeps a copy of the old data beside it: <strong>YieldFlo before metric</strong> and the date. An older version can't open the converted data. To go back to one, close YieldFlo, delete <strong>YieldFlo.db</strong> and rename the copy to <strong>YieldFlo.db</strong>. Jobs recorded since are lost.</p>
 
 <h3>Resume Job on Start</h3>
 

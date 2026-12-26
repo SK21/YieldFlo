@@ -25,7 +25,7 @@ namespace YieldFlo.Classes
             public DateTime Time;
             public double Lat, Lon;
             public float Altitude, Speed, Heading;
-            public double AcresInc;
+            public double HaInc;
             public double NewFraction;  // 0..1 of this step's swath that was not already cut — 1 when nothing overlapped
             public bool PassStart;  // first point after sections came on — force-written so the pass begins exactly here
             public bool PassEnd;    // break marker queued when sections went off — becomes a zero-yield row at the off position
@@ -70,9 +70,9 @@ namespace YieldFlo.Classes
         public int ActiveJobId { get; private set; } = -1;
         public string ActiveJobName { get; private set; } = "";
 
-        public double TotalAcres { get; private set; }
-        public double TotalBushels { get; private set; }
-        public double AverageYield => TotalAcres > 0.01 ? TotalBushels / TotalAcres : 0;
+        public double TotalHa { get; private set; }
+        public double TotalKg { get; private set; }
+        public double AverageYield => TotalHa > 0.004 ? TotalKg / TotalHa : 0;
         public double AverageMoisture { get; private set; }
 
         // Positions still waiting for their grain to reach the sensor. Exposed for
@@ -86,13 +86,13 @@ namespace YieldFlo.Classes
         private DateTime _lastFixTime = DateTime.MinValue;
 
         // Max plausible combine ground speed, used to bound a single GPS-tick's
-        // distance step — guards TotalAcres/TotalBushels against a corrupt fix
+        // distance step — guards TotalHa/TotalKg against a corrupt fix
         // (e.g. a momentary (0,0) glitch) producing a bogus multi-km jump.
         private const double MaxPlausibleSpeedMps = 15.0; // ~34 mph, generous ceiling
         private const double MinFixIntervalSec = 0.05;
 
         // --- Overlap ---------------------------------------------------------
-        // Ground already cut is not new acres, and a header only partly in crop is
+        // Ground already cut is not new area, and a header only partly in crop is
         // not cutting its full width. Both come from the same grid: see
         // clsCoverageGrid for why it returns a ratio rather than an area.
         private readonly clsCoverageGrid _coverage = new clsCoverageGrid();
@@ -103,7 +103,7 @@ namespace YieldFlo.Classes
         // Below this the machine is essentially re-running ground it already cut.
         // Dividing a part-header's flow by a vanishing width sends yield to
         // infinity, so under this the tick is treated the way the tail drain treats
-        // a draining machine: real mass, no area, no bu/ac, no map row. 0.15 is
+        // a draining machine: real mass, no area, no yield, no map row. 0.15 is
         // roughly the point where an overlapped pass stops being a measurement of
         // anything — a 30 ft header with under 4.5 ft in standing crop.
         private const double MinNewFraction = 0.15;
@@ -123,19 +123,19 @@ namespace YieldFlo.Classes
         // lifecycle event — StartJob, SuspendJob, StopJob, LoadJob. A power cut or
         // a killed process therefore rolled the job back to the last clean exit,
         // which could be hours: the yield_data rows all survive, so the map keeps
-        // every pass, but the job's headline acres and bushels do not.
+        // every pass, but the job's headline area and mass do not.
         //
         // Saving once a minute bounds that to a minute's harvesting and costs one
         // UPDATE of two REALs — negligible beside the 1 Hz yield_data INSERT
         // already running next to it. Skipped when the totals have not moved, so a
         // machine parked with a job open never touches the disk.
         //
-        // Acres alone could be recovered exactly after a crash, since every row
-        // carries acres_accumulated; bushels have no such column, which is why the
+        // Area alone could be recovered exactly after a crash, since every row
+        // carries ha_accumulated; mass has no such column, which is why the
         // fix is a periodic write rather than a replay.
         private const double TotalsSaveIntervalSec = 60.0;
         private DateTime _lastTotalsSave = DateTime.MinValue;
-        private double _savedAcres = -1, _savedBushels = -1;
+        private double _savedHa = -1, _savedKg = -1;
 
         private double _moistureSum = 0;
         private int _moistureCount = 0;
@@ -149,17 +149,17 @@ namespace YieldFlo.Classes
         // elevator actually runs empty.
         //
         // Mass only — no new ground is being cut, so there is no area to divide
-        // by and no bu/ac to compute. The grain lands in the job total and the
+        // by and no yield to compute. The grain lands in the job total and the
         // cal run; the map cells are untouched until the back-spread lands.
         private bool _tailActive;
         private DateTime _tailStart;
         private DateTime _tailLastTick;
         private DateTime _tailEndsAt;      // set when the next pass's grain is due to arrive
         private DateTime _tailEmptySince;  // first sub-threshold reading of the current run
-        private double _tailBushels;
+        private double _tailKg;
 
         public bool IsDrainingTail => _tailActive;
-        public double LastTailBushels { get; private set; }
+        public double LastTailKg { get; private set; }
         public string LastTailEndReason { get; private set; } = "";
 
         // Fault backstop only. It bounds the case where the baseline has drifted
@@ -245,13 +245,13 @@ namespace YieldFlo.Classes
 
         /// <summary>
         /// Adopts a recalculated total for the job currently recording. Without this,
-        /// RecalculateJob's new total_volume survives only until the next lifecycle
+        /// RecalculateJob's new total_kg survives only until the next lifecycle
         /// write (StartJob/SuspendJob/StopJob/Save all call UpdateTotals), which would
         /// put the stale in-memory figure straight back. No-op for any other job.
         /// </summary>
-        public void SyncTotalBushels(int jobId, double totalBushels)
+        public void SyncTotalKg(int jobId, double totalKg)
         {
-            if (jobId > 0 && jobId == ActiveJobId) TotalBushels = totalBushels;
+            if (jobId > 0 && jobId == ActiveJobId) TotalKg = totalKg;
         }
 
         /// <summary>
@@ -263,10 +263,10 @@ namespace YieldFlo.Classes
         {
             if (ActiveJobId <= 0 || Core.Database == null) return;
             if ((DateTime.UtcNow - _lastTotalsSave).TotalSeconds < TotalsSaveIntervalSec) return;
-            if (TotalAcres == _savedAcres && TotalBushels == _savedBushels) return;
+            if (TotalHa == _savedHa && TotalKg == _savedKg) return;
 
             MarkTotalsSaved();
-            Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalAcres, TotalBushels);
+            Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalHa, TotalKg);
         }
 
         /// <summary>
@@ -277,8 +277,8 @@ namespace YieldFlo.Classes
         private void MarkTotalsSaved()
         {
             _lastTotalsSave = DateTime.UtcNow;
-            _savedAcres = TotalAcres;
-            _savedBushels = TotalBushels;
+            _savedHa = TotalHa;
+            _savedKg = TotalKg;
         }
 
         public void StartJob(int jobId, string jobName = "")
@@ -286,14 +286,14 @@ namespace YieldFlo.Classes
             // Close any currently active job before starting a new one
             if (ActiveJobId > 0 && Core.Database != null)
             {
-                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalAcres, TotalBushels);
+                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalHa, TotalKg);
                 Core.Database.Jobs.Close(ActiveJobId);
             }
 
             ActiveJobId = jobId;
             ActiveJobName = jobName;
-            TotalAcres = 0;
-            TotalBushels = 0;
+            TotalHa = 0;
+            TotalKg = 0;
             AverageMoisture = 0;
             _moistureSum = 0;
             _moistureCount = 0;
@@ -320,7 +320,7 @@ namespace YieldFlo.Classes
             ResetPipeline();   // grain still in transit is abandoned on an explicit stop
             if (ActiveJobId > 0 && Core.Database != null)
             {
-                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalAcres, TotalBushels);
+                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalHa, TotalKg);
                 Core.Database.Jobs.Close(ActiveJobId);
             }
             ActiveJobId = -1;
@@ -370,7 +370,7 @@ namespace YieldFlo.Classes
             _started = false;
             ResetPipeline();
             if (ActiveJobId > 0 && Core.Database != null)
-                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalAcres, TotalBushels);
+                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalHa, TotalKg);
             ActiveJobId   = -1;
             ActiveJobName = "";
         }
@@ -388,19 +388,19 @@ namespace YieldFlo.Classes
         /// Loads a previously created job, restoring its accumulated totals.
         /// Used when resuming a job from a prior session.
         /// </summary>
-        public void LoadJob(int jobId, string jobName, double existingAcres, double existingBushels)
+        public void LoadJob(int jobId, string jobName, double existingHa, double existingKg)
         {
             // Close any different active job before loading the new one
             if (ActiveJobId > 0 && ActiveJobId != jobId && Core.Database != null)
             {
-                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalAcres, TotalBushels);
+                Core.Database.Jobs.UpdateTotals(ActiveJobId, TotalHa, TotalKg);
                 Core.Database.Jobs.Close(ActiveJobId);
             }
 
             ActiveJobId = jobId;
             ActiveJobName = jobName;
-            TotalAcres = existingAcres;
-            TotalBushels = existingBushels;
+            TotalHa = existingHa;
+            TotalKg = existingKg;
             AverageMoisture = 0;
             _moistureSum = 0;
             _moistureCount = 0;
@@ -423,7 +423,7 @@ namespace YieldFlo.Classes
         /// job knows what it already cut.
         ///
         /// Without this the grid starts empty on resume and the first lap back over
-        /// yesterday's ground is charged as new acres — the exact error the grid
+        /// yesterday's ground is charged as new area — the exact error the grid
         /// exists to prevent, reintroduced by restarting the app. Every point needed
         /// is already in yield_data, so this is a replay, not an estimate.
         ///
@@ -566,7 +566,7 @@ namespace YieldFlo.Classes
                 // Crop is entering the machine — buffer this position. Its grain
                 // reaches the sensor ProcessingDelaySec from now.
                 bool passStart = _lastLat == 0 && _lastLon == 0;
-                double acresInc = 0;
+                double haInc = 0;
                 double newFraction = 1.0;
                 DateTime now = DateTime.UtcNow;
 
@@ -585,7 +585,7 @@ namespace YieldFlo.Classes
                         // strip's grain reaches the sensor.
                         newFraction = _coverage.MarkSwath(_lastLat, _lastLon, lat, lon, yield.HeaderWidthM);
                         LastNewFraction = newFraction;
-                        acresInc = clsYieldCalculator.MetresToAcres(distM, yield.HeaderWidthM) * newFraction;
+                        haInc = clsYieldCalculator.MetresToHa(distM, yield.HeaderWidthM) * newFraction;
                     }
                     // else: implausible GPS jump (e.g. a momentary 0,0 glitch fix) —
                     // skip this tick's acreage/yield contribution instead of adding a
@@ -606,7 +606,7 @@ namespace YieldFlo.Classes
                     Altitude = gps.Altitude,
                     Speed = gps.Speed,
                     Heading = gps.Heading,
-                    AcresInc = acresInc,
+                    HaInc = haInc,
                     NewFraction = newFraction,
                     PassStart = passStart
                 });
@@ -629,7 +629,7 @@ namespace YieldFlo.Classes
                         Altitude = gps.Altitude,
                         Speed = gps.Speed,
                         Heading = gps.Heading,
-                        AcresInc = 0,
+                        HaInc = 0,
                         PassEnd = true
                     });
 
@@ -692,21 +692,21 @@ namespace YieldFlo.Classes
                 if (newFrac < MinNewFraction)
                 {
                     // Re-running ground already cut. There is no new area, so there
-                    // is no bu/ac to compute and nothing to map — but the machine is
+                    // is no yield to compute and nothing to map — but the machine is
                     // still delivering grain and that mass is real, so it is counted
                     // the way the tail drain counts it: by flow and time, not by area.
-                    double reworkBushels = yield.CurrentBushelsPerSec() * drainDt;
-                    TotalBushels += reworkBushels;
-                    yield.AccumulateCalRun(reworkBushels);
+                    double reworkKg = yield.CurrentKgPerSec() * drainDt;
+                    TotalKg += reworkKg;
+                    yield.AccumulateCalRun(reworkKg);
                     continue;
                 }
 
-                TotalAcres += pt.AcresInc;
+                TotalHa += pt.HaInc;
                 // Effective width cancels here — it divides the yield and multiplies
-                // the acres — so bushels stay exactly flow x time, as before.
-                double bushelsInc = yield.InstantYield * pt.AcresInc;
-                TotalBushels += bushelsInc;
-                yield.AccumulateCalRun(bushelsInc);
+                // the area — so the mass stays exactly flow x time, as before.
+                double kgInc = yield.InstantYield * pt.HaInc;
+                TotalKg += kgInc;
+                yield.AccumulateCalRun(kgInc);
 
                 _yieldSum += yield.InstantYield;
                 _yieldSamples++;
@@ -812,7 +812,7 @@ namespace YieldFlo.Classes
                     Altitude = gps.Altitude,
                     Speed    = gps.Speed,
                     Heading  = gps.Heading,
-                    AcresInc = 0
+                    HaInc = 0
                 }, 0, moisture);
 
             if (_tailActive) EndTailDrain("sensor fault");
@@ -821,7 +821,7 @@ namespace YieldFlo.Classes
 
             // Recovery starts a fresh pass. Without this the first good tick
             // measures its distance from the pre-fault position and charges the
-            // whole blind window's travel to the job as harvested acres.
+            // whole blind window's travel to the job as harvested area.
             _lastLat = 0;
             _lastLon = 0;
             _lastFixTime   = DateTime.MinValue;
@@ -835,7 +835,7 @@ namespace YieldFlo.Classes
             _tailLastTick   = _tailStart;
             _tailEndsAt     = DateTime.MaxValue;
             _tailEmptySince = DateTime.MaxValue;
-            _tailBushels    = 0;
+            _tailKg    = 0;
         }
 
         /// <summary>
@@ -852,15 +852,15 @@ namespace YieldFlo.Classes
 
             if (dt > 0)
             {
-                // Mass only — CurrentBushelsPerSec is read straight off the sensor
+                // Mass only — CurrentKgPerSec is read straight off the sensor
                 // and stays valid at a standstill, unlike Calculate().
-                double bushelsInc = yield.CurrentBushelsPerSec() * dt;
-                _tailBushels += bushelsInc;
-                TotalBushels += bushelsInc;
+                double kgInc = yield.CurrentKgPerSec() * dt;
+                _tailKg += kgInc;
+                TotalKg += kgInc;
                 // Real grain into the tank, so a cal run has to see it too — a run
                 // that missed one tail per pass would weigh short against the ticket
                 // and bias the computed YieldFactor.
-                yield.AccumulateCalRun(bushelsInc);
+                yield.AccumulateCalRun(kgInc);
             }
 
             if (yield.CurrentRatio <= clsYieldCalculator.FlowStopRatio)
@@ -892,7 +892,7 @@ namespace YieldFlo.Classes
             _tailActive       = false;
             _tailEndsAt       = DateTime.MaxValue;
             _tailEmptySince   = DateTime.MaxValue;
-            LastTailBushels   = _tailBushels;
+            LastTailKg        = _tailKg;
             LastTailEndReason = reason;
 
             // A timeout is never normal: it means flow never came back to baseline,
@@ -902,7 +902,7 @@ namespace YieldFlo.Classes
             if (reason == "timeout")
                 Props.WriteErrorLog("DataCollector/TailDrain still above baseline after "
                                     + TailTimeoutSec.ToString("0") + " s — check SensorBaseline (drained "
-                                    + _tailBushels.ToString("0.0") + " bu)");
+                                    + _tailKg.ToString("0.0") + " kg)");
         }
 
         private void WritePoint(PendingPoint pt, double yieldRate, double moisture)
@@ -918,7 +918,7 @@ namespace YieldFlo.Classes
                 Heading = pt.Heading,
                 YieldRate = yieldRate,
                 Moisture = moisture,
-                AcresAccumulated = TotalAcres,
+                HaAccumulated = TotalHa,
                 Sensor1Raw = Core.FlowReading,   // what the yield came from, for Recalculate
                 Sensor2Raw = Core.LastNoiseCount,
                 ModuleRpm = Core.LastModuleRpm,

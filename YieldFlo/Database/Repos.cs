@@ -39,14 +39,14 @@ namespace YieldFlo.Database
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        public void UpdateTotals(int jobId, double acres, double bushels)
+        public void UpdateTotals(int jobId, double ha, double kg)
         {
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var cmd = new SQLiteCommand(
-                "UPDATE jobs SET total_acres=@a, total_volume=@b WHERE id=@id", conn);
-            cmd.Parameters.AddWithValue("@a", acres);
-            cmd.Parameters.AddWithValue("@b", bushels);
+                "UPDATE jobs SET total_ha=@a, total_kg=@b WHERE id=@id", conn);
+            cmd.Parameters.AddWithValue("@a", ha);
+            cmd.Parameters.AddWithValue("@b", kg);
             cmd.Parameters.AddWithValue("@id", jobId);
             cmd.ExecuteNonQuery();
         }
@@ -61,13 +61,13 @@ namespace YieldFlo.Database
             cmd.ExecuteNonQuery();
         }
 
-        public List<(int id, string name, string status, string startedAt, double acres, double volume, int profileId, int cropId, int headerId, int fieldId, string notes)> GetAll()
+        public List<(int id, string name, string status, string startedAt, double ha, double kg, int profileId, int cropId, int headerId, int fieldId, string notes)> GetAll()
         {
             var result = new List<(int, string, string, string, double, double, int, int, int, int, string)>();
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var cmd = new SQLiteCommand(
-                "SELECT id, name, status, started_at, total_acres, total_volume, profile_id, crop_id, header_id, field_id, notes FROM jobs ORDER BY id DESC", conn);
+                "SELECT id, name, status, started_at, total_ha, total_kg, profile_id, crop_id, header_id, field_id, notes FROM jobs ORDER BY id DESC", conn);
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
                 result.Add((reader.GetInt32(0), reader.GetString(1), reader.GetString(2),
@@ -153,7 +153,7 @@ namespace YieldFlo.Database
                 using var cmd = new SQLiteCommand(@"
 INSERT INTO yield_data
     (job_id, timestamp, latitude, longitude, elevation, speed, heading,
-     yield_rate, moisture, acres_accumulated, sensor1_raw, sensor2_raw,
+     yield_kg_ha, moisture, ha_accumulated, sensor1_raw, sensor2_raw,
      rpm, paddle_hz, min_cycle_ms, gate_rejects)
 VALUES
     (@jid, @ts, @lat, @lon, @elev, @spd, @hdg,
@@ -168,7 +168,7 @@ VALUES
                 cmd.Parameters.AddWithValue("@hdg", pt.Heading);
                 cmd.Parameters.AddWithValue("@yr", pt.YieldRate);
                 cmd.Parameters.AddWithValue("@mst", pt.Moisture);
-                cmd.Parameters.AddWithValue("@ac", pt.AcresAccumulated);
+                cmd.Parameters.AddWithValue("@ac", pt.HaAccumulated);
                 cmd.Parameters.AddWithValue("@s1", pt.Sensor1Raw);
                 cmd.Parameters.AddWithValue("@s2", pt.Sensor2Raw);
                 cmd.Parameters.AddWithValue("@rpm", pt.ModuleRpm);
@@ -198,7 +198,7 @@ VALUES
             // InvalidCastException on the first row of every job.
             using var cmd = new SQLiteCommand(
                 "SELECT id, job_id, timestamp, latitude, longitude, elevation, speed, heading, " +
-                "yield_rate, moisture, acres_accumulated, sensor1_raw, sensor2_raw, " +
+                "yield_kg_ha, moisture, ha_accumulated, sensor1_raw, sensor2_raw, " +
                 "rpm, paddle_hz, min_cycle_ms, gate_rejects " +
                 "FROM yield_data WHERE job_id=@jid ORDER BY timestamp", conn);
             cmd.Parameters.AddWithValue("@jid", jobId);
@@ -217,7 +217,7 @@ VALUES
                     Heading = reader.GetFloat(7),
                     YieldRate = reader.GetDouble(8),
                     Moisture = reader.GetDouble(9),
-                    AcresAccumulated = reader.GetDouble(10),
+                    HaAccumulated = reader.GetDouble(10),
                     Sensor1Raw = reader.GetDouble(11),
                     Sensor2Raw = reader.GetDouble(12),
                     ModuleRpm = reader.GetInt32(13),
@@ -231,26 +231,26 @@ VALUES
 
         // Re-derives YieldRate for every point in a job from its stored raw sensor
         // reading and speed, using the given (typically just-updated) calibration,
-        // and brings jobs.total_volume along with it. Returns the rows rewritten and
+        // and brings jobs.total_kg along with it. Returns the rows rewritten and
         // the job's new total. Caller repaints the map and, if this is the recording
         // job, syncs the collector's in-memory total (see clsDataCollector).
         //
         // The total is RESCALED by the ratio of area-weighted sums, not recomputed
-        // from the rows. The live total accumulates InstantYield * AcresInc at GPS
+        // from the rows. The live total accumulates InstantYield * HaInc at GPS
         // rate, whereas a row is a 1 Hz mean — so a row-by-row integration loses the
         // within-second covariance between yield and distance and would land on a
         // different number even when nothing changed. Taking a ratio cancels that
         // bias: an unchanged calibration leaves the total bit-identical, and a pure
         // YieldFactor change scales it exactly.
-        public (int rows, double totalVolume) RecalculateJob(int jobId, double baseline, double yieldFactor,
-                                   double headerWidthM, double testWeightLbsBu)
+        public (int rows, double totalKg) RecalculateJob(int jobId, double baseline, double yieldFactor,
+                                   double headerWidthM)
         {
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var tx = conn.BeginTransaction();
 
             double oldTotal = 0;
-            using (var totCmd = new SQLiteCommand("SELECT total_volume FROM jobs WHERE id=@jid", conn, tx))
+            using (var totCmd = new SQLiteCommand("SELECT total_kg FROM jobs WHERE id=@jid", conn, tx))
             {
                 totCmd.Parameters.AddWithValue("@jid", jobId);
                 object o = totCmd.ExecuteScalar();
@@ -258,13 +258,13 @@ VALUES
             }
 
             var updates = new List<(int id, double rate)>();
-            double oldSum = 0, newSum = 0, prevAcres = 0;
+            double oldSum = 0, newSum = 0, prevHa = 0;
 
-            // ORDER BY timestamp is load-bearing here, not cosmetic: acres_accumulated
+            // ORDER BY timestamp is load-bearing here, not cosmetic: ha_accumulated
             // is cumulative, so the per-row area weight is a difference against the
             // previous row and is meaningless in arbitrary order.
             using (var selCmd = new SQLiteCommand(
-                "SELECT id, speed, sensor1_raw, yield_rate, acres_accumulated " +
+                "SELECT id, speed, sensor1_raw, yield_kg_ha, ha_accumulated " +
                 "FROM yield_data WHERE job_id=@jid ORDER BY timestamp", conn, tx))
             {
                 selCmd.Parameters.AddWithValue("@jid", jobId);
@@ -275,25 +275,25 @@ VALUES
                     double speed = reader.GetFloat(1);
                     double sensor1Raw = reader.GetDouble(2);
                     double oldRate = reader.GetDouble(3);
-                    double acres = reader.GetDouble(4);
+                    double ha = reader.GetDouble(4);
 
                     double rate = clsYieldCalculator.ComputeYieldRate(
-                        sensor1Raw, speed, baseline, yieldFactor, headerWidthM, testWeightLbsBu);
+                        sensor1Raw, speed, baseline, yieldFactor, headerWidthM);
                     updates.Add((id, rate));
 
                     // Guard the delta: a resumed job restarts its accumulator, which
                     // would otherwise contribute a large negative area.
-                    double dAcres = acres - prevAcres;
-                    if (dAcres > 0)
+                    double dHa = ha - prevHa;
+                    if (dHa > 0)
                     {
-                        oldSum += oldRate * dAcres;
-                        newSum += rate * dAcres;
+                        oldSum += oldRate * dHa;
+                        newSum += rate * dHa;
                     }
-                    prevAcres = acres;
+                    prevHa = ha;
                 }
             }
 
-            using (var updCmd = new SQLiteCommand("UPDATE yield_data SET yield_rate=@yr WHERE id=@id", conn, tx))
+            using (var updCmd = new SQLiteCommand("UPDATE yield_data SET yield_kg_ha=@yr WHERE id=@id", conn, tx))
             {
                 var pYr = updCmd.Parameters.Add("@yr", System.Data.DbType.Double);
                 var pId = updCmd.Parameters.Add("@id", System.Data.DbType.Int32);
@@ -315,7 +315,7 @@ VALUES
                 // harvested nothing, newSum is ~0 anyway, so the fallback is safe.
                 newTotal = (oldSum > 0 && oldTotal > 0) ? oldTotal * (newSum / oldSum) : newSum;
 
-                using var jobCmd = new SQLiteCommand("UPDATE jobs SET total_volume=@v WHERE id=@jid", conn, tx);
+                using var jobCmd = new SQLiteCommand("UPDATE jobs SET total_kg=@v WHERE id=@jid", conn, tx);
                 jobCmd.Parameters.AddWithValue("@v", newTotal);
                 jobCmd.Parameters.AddWithValue("@jid", jobId);
                 jobCmd.ExecuteNonQuery();

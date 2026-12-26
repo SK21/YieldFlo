@@ -14,7 +14,7 @@ namespace YieldFlo.Forms
         private bool _dragging;
         private Point _dragStart;
 
-        private readonly List<(int id, string name, string startedAt, double acres, double volume, string fieldName, string cropName, int cropId, int headerId, string notes)> _jobs
+        private readonly List<(int id, string name, string startedAt, double ha, double kg, string fieldName, string cropName, int cropId, int headerId, string notes)> _jobs
             = new List<(int, string, string, double, double, string, string, int, int, string)>();
 
         private int _selectedJobId     = -1;
@@ -103,7 +103,7 @@ namespace YieldFlo.Forms
                     ? $"{j.name}  |  {date}  |  {LangCodes.JobStatus(j.status)}"
                     : $"{j.name}  |  {date}  |  {LangCodes.JobStatus(j.status)}  |  {fname}";
                 lbJobs.Items.Add(entry);
-                _jobs.Add((j.id, j.name, date, j.acres, j.volume, fname, cname, j.cropId, j.headerId, j.notes));
+                _jobs.Add((j.id, j.name, date, j.ha, j.kg, fname, cname, j.cropId, j.headerId, j.notes));
             }
 
             int activeId  = Core.Collector?.ActiveJobId ?? -1;
@@ -133,13 +133,13 @@ namespace YieldFlo.Forms
             lblReportNotes.Visible      = !string.IsNullOrEmpty(job.notes);
 
             double testWeight  = Props.CropTestWeight(job.cropId);
-            double displayArea = Props.DisplayArea(job.acres);
+            double displayArea = Props.DisplayArea(job.ha);
             lblReportArea.Text = $"{Lang.lgAreaColon} {displayArea:F2} {Props.AreaUnit}";
 
-            double displayMass = Props.DisplayMass(job.volume, testWeight);
+            double displayMass = Props.DisplayMass(job.kg, testWeight);
             lblReportTotal.Text = $"{Lang.lgTotalColon} {displayMass:F1} {Props.MassUnit}";
 
-            double avgYield = job.acres > 0.001 ? job.volume / job.acres : 0;
+            double avgYield = job.ha > 0.0004 ? job.kg / job.ha : 0;
             double displayRate = Props.DisplayRate(avgYield, testWeight);
             lblReportAvgYield.Text = $"{Lang.lgAvgYield} {displayRate:F1} {Props.RateUnit}";
 
@@ -285,9 +285,9 @@ namespace YieldFlo.Forms
             AddLine(rule);
 
             double testWeight  = Props.CropTestWeight(job.cropId);
-            double displayArea = Props.DisplayArea(job.acres);
-            double displayMass = Props.DisplayMass(job.volume, testWeight);
-            double avgYield    = job.acres > 0.001 ? job.volume / job.acres : 0;
+            double displayArea = Props.DisplayArea(job.ha);
+            double displayMass = Props.DisplayMass(job.kg, testWeight);
+            double avgYield    = job.ha > 0.0004 ? job.kg / job.ha : 0;
             double displayRate = Props.DisplayRate(avgYield, testWeight);
 
             AddRow(Lang.lgAreaColon,   $"{displayArea:F2} {Props.AreaUnit}");

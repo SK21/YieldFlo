@@ -16,7 +16,7 @@ namespace YieldFlo.Forms
         private readonly List<int> _profileIds = new List<int>();
         private readonly List<int> _fieldIds   = new List<int>();
 
-        private readonly List<(int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double acres, double volume, string fieldName, string notes)> _jobData
+        private readonly List<(int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double ha, double kg, string fieldName, string notes)> _jobData
             = new List<(int, string, string, string, int, int, int, int, double, double, string, string)>();
 
         private int  _sortCol = 2;   // Date by default
@@ -219,7 +219,7 @@ namespace YieldFlo.Forms
                 int fi = _fieldIds.IndexOf(j.fieldId);
                 string fname = fi > 0 ? (string)cboField.Items[fi] : "";
                 string date  = j.startedAt.Length >= 10 ? j.startedAt.Substring(0, 10) : j.startedAt;
-                _jobData.Add((j.id, j.name, j.status, date, j.profileId, j.cropId, j.headerId, j.fieldId, j.acres, j.volume, fname, j.notes));
+                _jobData.Add((j.id, j.name, j.status, date, j.profileId, j.cropId, j.headerId, j.fieldId, j.ha, j.kg, fname, j.notes));
             }
             SortJobs();
             UpdateResume();
@@ -235,7 +235,7 @@ namespace YieldFlo.Forms
                 var item = lvJobs.Items.Add(j.jobName);
                 item.SubItems.Add(LangCodes.JobStatus(j.status));
                 item.SubItems.Add(j.startedAt);
-                item.SubItems.Add(Props.DisplayArea(j.acres).ToString("F1"));
+                item.SubItems.Add(Props.DisplayArea(j.ha).ToString("F1"));
                 item.SubItems.Add(j.fieldName);
             }
             int newSel = _jobData.FindIndex(j => j.jobId == selJobId);
@@ -251,7 +251,7 @@ namespace YieldFlo.Forms
                     0 => string.Compare(a.jobName,   b.jobName,   StringComparison.OrdinalIgnoreCase),
                     1 => string.Compare(a.status,    b.status,    StringComparison.OrdinalIgnoreCase),
                     2 => string.Compare(a.startedAt, b.startedAt, StringComparison.Ordinal),
-                    3 => a.acres.CompareTo(b.acres),
+                    3 => a.ha.CompareTo(b.ha),
                     4 => string.Compare(a.fieldName, b.fieldName, StringComparison.OrdinalIgnoreCase),
                     _ => 0
                 };
@@ -439,7 +439,10 @@ namespace YieldFlo.Forms
             Core.Database.Jobs.Update(savedJobId, name, cropId, headerId, profileId, fieldId, txtNotes.Text.Trim());
 
             if (savedJobId == Core.Collector.ActiveJobId)
+            {
                 Core.Collector.RenameActiveJob(name);
+                Core.Yield.TestWeightLbsBu = Props.CropTestWeight(cropId);  // bushels on the main screen
+            }
 
             LoadRecentJobs();
 
@@ -480,7 +483,7 @@ namespace YieldFlo.Forms
             btnSave.Enabled = btnLoad.Enabled = btnDelete.Enabled = false;
         }
 
-        private void StartSelectedJob((int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double acres, double volume, string fieldName, string notes) job)
+        private void StartSelectedJob((int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double ha, double kg, string fieldName, string notes) job)
         {
             int activeId = Core.Collector.ActiveJobId;
             if (activeId > 0 && activeId != job.jobId)
@@ -497,20 +500,20 @@ namespace YieldFlo.Forms
 
             Core.LoadJobConfig(profileId, cropId, headerId);
             // The list can be older than the job's totals: it is read when the page opens.
-            double acres = job.acres, volume = job.volume;
+            double ha = job.ha, kg = job.kg;
             if (activeId == job.jobId)
             {
-                acres  = Core.Collector.TotalAcres;
-                volume = Core.Collector.TotalBushels;
+                ha = Core.Collector.TotalHa;
+                kg = Core.Collector.TotalKg;
             }
             else
             {
                 foreach (var j in Core.Database.Jobs.GetAll())
-                    if (j.id == job.jobId) { acres = j.acres; volume = j.volume; break; }
+                    if (j.id == job.jobId) { ha = j.ha; kg = j.kg; break; }
             }
 
             Core.Database.Jobs.Reopen(job.jobId);
-            Core.Collector.LoadJob(job.jobId, job.jobName, acres, volume);
+            Core.Collector.LoadJob(job.jobId, job.jobName, ha, kg);
             Core.RaiseJobStateChanged();
             LoadRecentJobs();
             SelectInitialJob();

@@ -22,9 +22,9 @@ namespace YieldFlo.Classes
     /// files are pruned so it cannot grow without bound.
     ///
     /// Example:
-    ///   PCTime,Sensor1,Noise,Rpm,Moisture,PaddleHz,MinCycleMs,GateRejects,MedianCycleMs,SpeedKmh,YieldRate,JobId,Sections,PipelineCount,Tail,S1Valid,SensorFault,NewFrac
-    ///   14:32:07.812,0.412,0,412,14.2,7,142,0,141,5.4,48.2,17,1,53,0,1,0,1
-    ///   14:32:08.013,0.538,0,411,14.2,7,9,2,140,5.4,63.1,17,1,54,0,1,0,0.62
+    ///   PCTime,Sensor1,Noise,Rpm,Moisture,PaddleHz,MinCycleMs,GateRejects,MedianCycleMs,SpeedKmh,YieldKgHa,JobId,Sections,PipelineCount,Tail,S1Valid,SensorFault,NewFrac
+    ///   14:32:07.812,0.412,0,412,14.2,7,142,0,141,5.4,3241.6,17,1,53,0,1,0,1
+    ///   14:32:08.013,0.538,0,411,14.2,7,9,2,140,5.4,4243.7,17,1,54,0,1,0,0.62
     ///
     ///   PCTime      - PC clock when the packet was parsed (HH:mm:ss.fff)
     ///   Sensor1     - duty-channel obstruction ratio, raw, NOT baseline-corrected
@@ -39,7 +39,7 @@ namespace YieldFlo.Classes
     ///   MedianCycleMs - the gate's period estimate, ms; its threshold is 75% of this.
     ///                 0 = estimator unarmed, gate passing everything. -1 = not reported.
     ///   SpeedKmh    - ground speed at that moment
-    ///   YieldRate   - instantaneous yield the app computed from this packet
+    ///   YieldKgHa   - instantaneous yield the app computed from this packet, kg/ha
     ///   JobId       - active job, or -1 when none is recording
     ///   Sections    - AOG section state: 1 = crop entering the machine, 0 = header out.
     ///                 Its falling edge is the anchor every clean-out measurement is
@@ -59,12 +59,12 @@ namespace YieldFlo.Classes
     ///                 job. 1 = virgin ground, 0.5 = half the header running over what
     ///                 the previous pass took. Below 0.15 the tick contributes mass but
     ///                 no area and no map row. A pass sitting well under 1 is where the
-    ///                 old acres figure was inflating and the map was painting a cold
+    ///                 old area figure was inflating and the map was painting a cold
     ///                 streak that the ground never had.
-    ///                 NOT comparable row-wise against YieldRate: NewFrac is the position
-    ///                 being marked NOW, while YieldRate is grain cut one ProcessingDelaySec
+    ///                 NOT comparable row-wise against YieldKgHa: NewFrac is the position
+    ///                 being marked NOW, while YieldKgHa is grain cut one ProcessingDelaySec
     ///                 earlier, so on any single row the two describe ground ~10 s apart.
-    ///                 Driving onto cut ground shows as NewFrac falling to 0 with YieldRate
+    ///                 Driving onto cut ground shows as NewFrac falling to 0 with YieldKgHa
     ///                 unchanged, and the yield only responds a delay later. Shift NewFrac
     ///                 forward by ProcessingDelaySec before correlating them.
     ///                 Quantised to 1/n, where n is the number of samples across the
@@ -145,7 +145,7 @@ namespace YieldFlo.Classes
                     cWriter = new StreamWriter(cFilePath, false) { AutoFlush = true };
                     cWriter.WriteLine("PCTime,Sensor1,Noise,Rpm,Moisture,PaddleHz," +
                                       "MinCycleMs,GateRejects,MedianCycleMs," +
-                                      "SpeedKmh,YieldRate,JobId,Sections,PipelineCount,Tail," +
+                                      "SpeedKmh,YieldKgHa,JobId,Sections,PipelineCount,Tail," +
                                       "S1Valid,SensorFault,NewFrac,WorkSwitch,Lat,Lon");
                     cSetup = null;
                     WriteSetup();
