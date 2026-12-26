@@ -318,7 +318,8 @@ ALTER TABLE jobs RENAME COLUMN total_volume TO total_kg;", conn, tx))
                 "scale_kg REAL NOT NULL DEFAULT 0",
                 "scale_use INTEGER NOT NULL DEFAULT 1",
                 "cal_factor REAL NOT NULL DEFAULT 0",
-                "cal_baseline REAL NOT NULL DEFAULT 0" })
+                "cal_baseline REAL NOT NULL DEFAULT 0",
+                "split_from INTEGER NOT NULL DEFAULT 0" })      // the job this was a part of, see JobSplitter
             {
                 try
                 {

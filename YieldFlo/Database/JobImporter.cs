@@ -253,6 +253,7 @@ LEFT JOIN headers  h ON h.id = j.header_id";
                 var headers  = new Dictionary<int, int>();
                 var fields   = new Dictionary<int, int>();
                 var calsDone = new HashSet<(int, int)>();
+                var removed  = new HashSet<int>();
 
                 foreach (var j in accepted)
                 {
@@ -266,9 +267,21 @@ LEFT JOIN headers  h ON h.id = j.header_id";
                     if (profile > 0 && crop > 0 && calsDone.Add((j.ProfileId, j.CropId)))
                         CopyCalibrations(conn, tx, j.ProfileId, j.CropId, profile, crop);
 
-                    int id2 = j.HereId;
+                    int id2 = removed.Contains(j.HereId) ? -1 : j.HereId;
                     if (id2 > 0)
                     {
+                        // The job comes back whole, so what was split off it here goes. One that
+                        // is replaced itself no longer belongs to the split.
+                        Run(conn, tx, "UPDATE main.jobs SET split_from=0 WHERE id=@1", id2);
+                        const string parts = "WITH RECURSIVE p(id) AS (SELECT id FROM main.jobs WHERE split_from=@1 "
+                            + "UNION SELECT s.id FROM main.jobs s JOIN p ON s.split_from=p.id) ";
+                        var gone = Rows(conn, tx, parts + "SELECT id FROM p", id2).Select(r => Convert.ToInt32(r[0])).ToList();
+                        foreach (int g in gone)
+                        {
+                            Run(conn, tx, "DELETE FROM main.yield_data WHERE job_id=@1", g);
+                            Run(conn, tx, "DELETE FROM main.jobs WHERE id=@1", g);
+                            removed.Add(g);
+                        }
                         Run(conn, tx, "DELETE FROM main.yield_data WHERE job_id=@1", id2);
                         replaced++;
                     }

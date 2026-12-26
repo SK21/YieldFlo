@@ -111,7 +111,7 @@ namespace YieldFlo.Forms
                 .OrderBy(j => j.date, StringComparer.Ordinal)
                 .Select(j => (j.id, j.profileId, j.cropId, j.date.Substring(0, Math.Min(4, j.date.Length)))).ToList();
 
-            // Opens on the job chosen in the report, or the newest.
+            // Opens on the job chosen on the Jobs page, or the newest.
             int at = _all.FindIndex(j => j.id == _startJobId);
             if (at < 0) at = _all.Count - 1;
             var start = at >= 0 ? _all[at] : (-1, -1, -1, "");

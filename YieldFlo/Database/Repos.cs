@@ -810,6 +810,20 @@ SELECT last_insert_rowid();", conn);
             return (0, 1, 10);  // defaults
         }
 
+        /// <summary>Whether GetForJob finds a calibration, or has to fall back on the profile.</summary>
+        public bool HasForJob(int jobId, int profileId, int cropId)
+        {
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            using var cmd = new SQLiteCommand(
+                "SELECT EXISTS(SELECT 1 FROM jobs WHERE id=@j AND cal_factor>0) " +
+                "OR EXISTS(SELECT 1 FROM calibrations WHERE profile_id=@p AND crop_id=@c)", conn);
+            cmd.Parameters.AddWithValue("@j", jobId);
+            cmd.Parameters.AddWithValue("@p", profileId);
+            cmd.Parameters.AddWithValue("@c", cropId);
+            return Convert.ToInt32(cmd.ExecuteScalar()) != 0;
+        }
+
         /// <summary>
         /// The calibration to recalculate a job with: the last one saved up to six months after
         /// the job's last point, so a later year's does not change an old job. With none that

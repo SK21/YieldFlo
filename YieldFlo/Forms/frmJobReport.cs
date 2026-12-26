@@ -80,40 +80,7 @@ namespace YieldFlo.Forms
         }
 
         private ColumnList _jobColumns;
-        private readonly YearFilter _years = new YearFilter();
-        private readonly ComboBox _cboYear = new ComboBox();
-        private bool _loadingYears, _yearsShown;
-        private const int YearRow = 40;
-
-        // The year list takes a row of its own above the jobs, and only when there is more
-        // than one year.
-        private void ShowYears(bool show)
-        {
-            if (_cboYear.Parent == null)
-            {
-                _cboYear.DropDownStyle = ComboBoxStyle.DropDownList;
-                _cboYear.Font      = lbJobs.Font;
-                _cboYear.BackColor = Color.FromArgb(60, 60, 60);
-                _cboYear.ForeColor = Color.White;
-                _cboYear.Bounds    = new Rectangle(4, 4, 200, 32);
-                _cboYear.Visible   = false;
-                _cboYear.SelectedIndexChanged += (s, e) =>
-                {
-                    if (_loadingYears) return;
-                    _years.Take(_cboYear);
-                    BeginInvoke((Action)LoadJobs);
-                };
-                pnlContent.Controls.Add(_cboYear);
-            }
-            if (show == _yearsShown) return;
-            _yearsShown = show;
-            int dy = show ? YearRow : -YearRow;
-            MaximumSize = MinimumSize = Size.Empty;
-            Height += dy;
-            foreach (Control c in pnlContent.Controls)
-                if (c != _cboYear) c.Top += dy;
-            _cboYear.Visible = show;
-        }
+        private YearRow _years;
 
         private void LoadJobs()
         {
@@ -141,10 +108,8 @@ namespace YieldFlo.Forms
             int active = Core.Collector?.ActiveJobId ?? -1;
             string activeDate = null;
             foreach (var j in jobs) if (j.id == active) activeDate = j.date;
-            _loadingYears = true;
-            _years.Fill(_cboYear, jobs.ConvertAll(j => j.date), activeDate);
-            _loadingYears = false;
-            ShowYears(_years.HasChoice);
+            if (_years == null) _years = new YearRow(this, pnlContent, lbJobs.Font, LoadJobs);
+            _years.Fill(jobs.ConvertAll(j => j.date), activeDate);
 
             var rows = new List<string[]>();
             foreach (var j in jobs)
@@ -376,14 +341,6 @@ namespace YieldFlo.Forms
             string docName = $"{job.name}_{job.startedAt}";
             new RichTextBoxPrinterRTF(rtb).Print(docName);
             rtb.Dispose();
-        }
-
-        private void btnScale_Click(object sender, EventArgs e)
-        {
-            int id = _selectedJobId;
-            using (var f = new frmScaleWeights(id)) f.ShowDialog(this);
-            int idx = _jobs.FindIndex(j => j.id == id);     // the list was filled again
-            if (idx >= 0) lbJobs.SelectedIndex = idx;
         }
 
         private void btnReportClose_Click(object sender, EventArgs e)   => this.Close();

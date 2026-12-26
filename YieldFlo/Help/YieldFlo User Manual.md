@@ -146,6 +146,51 @@ The jobs list shows all saved jobs with their status, date, area, and linked fie
 
 Only one job can be active at a time.
 
+### Choosing a year
+
+With jobs of more than one year, a year list appears above the Jobs list. A job you start or change is always shown.
+
+### Correcting the crop of a job
+
+1. In **Menu → Jobs**, select the job, change **Crop** and press **Save**
+2. Choose the job on the full-screen map and press **Recalculate**, or enter its scale weight in **Scale Weights**
+
+Step 1 only changes the bushel weight. Step 2 applies the calibration of the right crop. If the combine has no calibration for that crop, Recalculate asks for a Yield Factor, which is kept with this job only.
+
+### Splitting a job
+
+If a job was not changed at the next field, its last acres belong to another field, and perhaps another crop. Move them to a job of their own. Stop the active job first.
+
+1. In **Menu → Jobs**, select the job and press **Split Job**
+2. The parts of the job are listed, oldest first. A new part starts after a stop of 30 minutes or more, or on ground that is not connected. **Separate** means it is not connected to the first part
+3. Tick the parts to move. They turn orange on the map
+4. Enter the name, field and crop of the new job, press **Split** and confirm
+
+The first part always stays. The two jobs add up to the area and total of the original. A scale weight of the original job is removed, because it was for the whole job.
+
+To undo a split, select the job that was split off, press **Split Job**, then **Join Back**.
+
+If a split job is replaced by a later import, it comes back whole and the parts split off are removed.
+
+### Scale weights
+
+Press **Scale Weights** on the Jobs page to correct finished jobs to what the scale said, for example in the office after harvest. The active job is not listed; use Whole Field Calibration for that one.
+
+1. Choose the combine, crop and year
+2. Touch a job and enter its scale weight. The button at the top right changes between bu and lbs; in metric it is kg
+3. Check the **Factor** column. A job in orange is more than 15% from the combined factor
+4. Tick the jobs to correct, press **Apply** and confirm
+
+The weight must be everything hauled off that job and nothing else, as weighed at harvest, before drying or cleaning. Weights are saved as they are entered, so tickets can be added over time.
+
+Each ticked job with a weight is corrected to that weight. A ticked job without one is corrected with the combined factor. Jobs that are not ticked are not changed and don't count in the factor. The map, report and exports follow. Area and sensor readings don't change.
+
+The **Yield Factor** at the bottom comes from all ticked weights together. It can be entered in **Yield Cal** on that combine for next season, if its baseline is close to the one shown. After the sensor is cleaned or zeroed again, check it with a new scale weight.
+
+Leave a job out of the factor if the sensor cut out for long, or if it contains part of another field. Its factor would be wrong.
+
+A corrected job keeps its own factor, so **Recalculate** on the map does not undo it. To remove the correction, enter 0 as its weight. The job is then recalculated with the calibration of its harvest, which is not always what it was recorded with.
+
 ### Importing jobs from another combine
 
 Press **Import Jobs** to copy jobs from another YieldFlo, for example to a computer in the office. Stop the active job first.
@@ -566,7 +611,7 @@ When the yield map is open and a job is actively recording, the map updates auto
 
 If you change a crop's calibration (Sensor Baseline or Yield Factor) *after* a job was recorded, the job's existing points still reflect the old calibration. Press **Recalculate** in the full-screen toolbar, then confirm the prompt, to re-derive every point's yield from its stored raw sensor reading and repaint the map with the corrected values. The job's total in the Job Report is updated to match. This only affects the selected job and does not change the raw sensor data.
 
-The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job. A corrected job (see Scale weights in section 11) keeps the factor of its scale weight.
+The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job. A corrected job (see Scale weights in section 3) keeps the factor of its scale weight.
 
 ### Exporting the map as a PNG
 
@@ -598,25 +643,6 @@ The job report shows a summary of a completed or active job. Select a job from t
 | **Avg Yield** | Average yield rate across all data points |
 | **Avg Moisture** | Average grain moisture across all data points |
 | **Data Points** | Number of recorded GPS data points |
-
-### Scale weights
-
-Press **Scale Weights** in the Job Report to correct finished jobs to what the scale said, for example in the office after harvest. The active job is not listed; use Whole Field Calibration for that one.
-
-1. Choose the combine, crop and year
-2. Touch a job and enter its scale weight. The button at the top right changes between bu and lbs; in metric it is kg
-3. Check the **Factor** column. A job in orange is more than 15% from the combined factor
-4. Tick the jobs to correct, press **Apply** and confirm
-
-The weight must be everything hauled off that job and nothing else, as weighed at harvest, before drying or cleaning. Weights are saved as they are entered, so tickets can be added over time.
-
-Each ticked job with a weight is corrected to that weight. A ticked job without one is corrected with the combined factor. Jobs that are not ticked are not changed and don't count in the factor. The map, report and exports follow. Area and sensor readings don't change.
-
-The **Yield Factor** at the bottom comes from all ticked weights together. It can be entered in **Yield Cal** on that combine for next season, if its baseline is close to the one shown. After the sensor is cleaned or zeroed again, check it with a new scale weight.
-
-Leave a job out of the factor if the sensor cut out for long, or if it contains part of another field. Its factor would be wrong.
-
-A corrected job keeps its own factor, so **Recalculate** on the map does not undo it. To remove the correction, enter 0 as its weight. The job is then recalculated with the calibration of its harvest, which is not always what it was recorded with.
 
 ### Printing a report
 

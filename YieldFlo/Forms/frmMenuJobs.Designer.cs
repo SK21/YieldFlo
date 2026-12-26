@@ -36,6 +36,8 @@ namespace YieldFlo.Forms
             this.btnSave         = new System.Windows.Forms.Button();
             this.btnDelete       = new System.Windows.Forms.Button();
             this.btnImport       = new System.Windows.Forms.Button();
+            this.btnSplit        = new System.Windows.Forms.Button();
+            this.btnScale        = new System.Windows.Forms.Button();
             this.btnJobsClose    = new System.Windows.Forms.Button();
 
             this.SuspendLayout();
@@ -65,7 +67,7 @@ namespace YieldFlo.Forms
             // truncated date looks broken); Job Name/Status/Field are free text
             // that degrades gracefully via EndEllipsis, so they got a smaller bump.
             this.lvJobs.Location    = new System.Drawing.Point(4, 4);
-            this.lvJobs.Size        = new System.Drawing.Size(590, 174);
+            this.lvJobs.Size        = new System.Drawing.Size(740, 174);
             this.lvJobs.View        = System.Windows.Forms.View.Details;
             this.lvJobs.FullRowSelect   = true;
             this.lvJobs.MultiSelect     = false;
@@ -73,11 +75,11 @@ namespace YieldFlo.Forms
             this.lvJobs.HeaderStyle     = System.Windows.Forms.ColumnHeaderStyle.Clickable;
             this.lvJobs.BorderStyle     = System.Windows.Forms.BorderStyle.FixedSingle;
             this.lvJobs.Font        = inputFont;
-            this.lvJobs.Columns.Add(Lang.lgColJobName, 170);
-            this.lvJobs.Columns.Add(Lang.lgColStatus,  120);
+            this.lvJobs.Columns.Add(Lang.lgColJobName, 210);
+            this.lvJobs.Columns.Add(Lang.lgColStatus,  130);
             this.lvJobs.Columns.Add(Lang.lgColDate,    120);
-            this.lvJobs.Columns.Add(Lang.lgColAcres,    70);
-            this.lvJobs.Columns.Add(Lang.lgColField,   110);
+            this.lvJobs.Columns.Add(Lang.lgColAcres,    75);
+            this.lvJobs.Columns.Add(Lang.lgColField,   180);
             this.lvJobs.OwnerDraw = true;
             this.lvJobs.DrawColumnHeader += new System.Windows.Forms.DrawListViewColumnHeaderEventHandler(this.lvJobs_DrawColumnHeader);
             this.lvJobs.DrawSubItem      += new System.Windows.Forms.DrawListViewSubItemEventHandler(this.lvJobs_DrawSubItem);
@@ -88,37 +90,37 @@ namespace YieldFlo.Forms
             this.lblJobName.Text     = Lang.lgJobName; this.lblJobName.Font = labelFont;
             this.lblJobName.Location = new System.Drawing.Point(8, 190); this.lblJobName.Size = new System.Drawing.Size(130, 26); this.lblJobName.AutoSize = false;
             this.txtJobName.Font     = inputFont;
-            this.txtJobName.Location = new System.Drawing.Point(146, 186); this.txtJobName.Size = new System.Drawing.Size(436, 32);
+            this.txtJobName.Location = new System.Drawing.Point(146, 186); this.txtJobName.Size = new System.Drawing.Size(586, 32);
 
             this.lblFieldLabel.Text     = Lang.lgField; this.lblFieldLabel.Font = labelFont;
             this.lblFieldLabel.Location = new System.Drawing.Point(8, 232); this.lblFieldLabel.Size = new System.Drawing.Size(130, 26); this.lblFieldLabel.AutoSize = false;
             this.cboField.Font          = inputFont;
-            this.cboField.Location      = new System.Drawing.Point(146, 228); this.cboField.Size = new System.Drawing.Size(436, 32); this.cboField.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboField.Location      = new System.Drawing.Point(146, 228); this.cboField.Size = new System.Drawing.Size(586, 32); this.cboField.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboField.SelectedIndexChanged += new System.EventHandler(this.cboField_SelectedIndexChanged);
 
             this.lblCropLabel.Text     = Lang.lgCrop; this.lblCropLabel.Font = labelFont;
             this.lblCropLabel.Location = new System.Drawing.Point(8, 274); this.lblCropLabel.Size = new System.Drawing.Size(130, 26); this.lblCropLabel.AutoSize = false;
             this.cboCrop.Font          = inputFont;
-            this.cboCrop.Location      = new System.Drawing.Point(146, 270); this.cboCrop.Size = new System.Drawing.Size(436, 32); this.cboCrop.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboCrop.Location      = new System.Drawing.Point(146, 270); this.cboCrop.Size = new System.Drawing.Size(586, 32); this.cboCrop.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
             this.lblHeaderLabel.Text     = Lang.lgHeader; this.lblHeaderLabel.Font = labelFont;
             this.lblHeaderLabel.Location = new System.Drawing.Point(8, 316); this.lblHeaderLabel.Size = new System.Drawing.Size(130, 26); this.lblHeaderLabel.AutoSize = false;
             this.cboHeader.Font          = inputFont;
-            this.cboHeader.Location      = new System.Drawing.Point(146, 312); this.cboHeader.Size = new System.Drawing.Size(436, 32); this.cboHeader.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboHeader.Location      = new System.Drawing.Point(146, 312); this.cboHeader.Size = new System.Drawing.Size(586, 32); this.cboHeader.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
             this.lblProfileLabel.Text     = Lang.lgProfile; this.lblProfileLabel.Font = labelFont;
             this.lblProfileLabel.Location = new System.Drawing.Point(8, 358); this.lblProfileLabel.Size = new System.Drawing.Size(130, 26); this.lblProfileLabel.AutoSize = false;
             this.cboProfile.Font          = inputFont;
-            this.cboProfile.Location      = new System.Drawing.Point(146, 354); this.cboProfile.Size = new System.Drawing.Size(436, 32); this.cboProfile.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboProfile.Location      = new System.Drawing.Point(146, 354); this.cboProfile.Size = new System.Drawing.Size(586, 32); this.cboProfile.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
             this.lblNotesLabel.Text     = Lang.lgNotes; this.lblNotesLabel.Font = labelFont;
             this.lblNotesLabel.Location = new System.Drawing.Point(8, 400); this.lblNotesLabel.Size = new System.Drawing.Size(130, 26); this.lblNotesLabel.AutoSize = false;
             this.txtNotes.Font          = inputFont;
-            this.txtNotes.Location      = new System.Drawing.Point(146, 396); this.txtNotes.Size = new System.Drawing.Size(436, 68);
+            this.txtNotes.Location      = new System.Drawing.Point(146, 396); this.txtNotes.Size = new System.Drawing.Size(586, 68);
             this.txtNotes.Multiline     = true;
             this.txtNotes.ScrollBars    = System.Windows.Forms.ScrollBars.Vertical;
 
-            // ── Bottom rows: New / Resume / Load / Save, Import / Delete / Close ──
+            // ── Bottom rows: New / Resume / Load / Save / Delete, Import / Split / Scale / Close ──
             this.btnNew.Text      = Lang.lgNew;      this.btnNew.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnNew.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNew.Size      = new System.Drawing.Size(143, 44); this.btnNew.Location = new System.Drawing.Point(4, 476);
@@ -144,18 +146,30 @@ namespace YieldFlo.Forms
 
             this.btnDelete.Text      = Lang.lgDelete; this.btnDelete.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDelete.Size      = new System.Drawing.Size(143, 44); this.btnDelete.Location = new System.Drawing.Point(302, 526);
+            this.btnDelete.Size      = new System.Drawing.Size(143, 44); this.btnDelete.Location = new System.Drawing.Point(600, 476);
             this.btnDelete.Enabled   = false;
             this.btnDelete.Click    += new System.EventHandler(this.btnDelete_Click);
 
             this.btnImport.Text      = Lang.lgTitleImportJobs; this.btnImport.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnImport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnImport.Size      = new System.Drawing.Size(292, 44); this.btnImport.Location = new System.Drawing.Point(4, 526);
+            this.btnImport.Size      = new System.Drawing.Size(143, 44); this.btnImport.Location = new System.Drawing.Point(4, 526);
             this.btnImport.Click    += new System.EventHandler(this.btnImport_Click);
+
+            this.btnSplit.Text      = Lang.lgSplitJob; this.btnSplit.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnSplit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSplit.Size      = new System.Drawing.Size(143, 44); this.btnSplit.Location = new System.Drawing.Point(153, 526);
+            this.btnSplit.Enabled   = false;
+            this.btnSplit.Click    += new System.EventHandler(this.btnSplit_Click);
+            this.btnDelete.EnabledChanged += (s, e) => btnSplit.Enabled = btnDelete.Enabled;    // both need a job
+
+            this.btnScale.Text      = Lang.lgScaleWeights; this.btnScale.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnScale.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnScale.Size      = new System.Drawing.Size(143, 44); this.btnScale.Location = new System.Drawing.Point(302, 526);
+            this.btnScale.Click    += new System.EventHandler(this.btnScale_Click);
 
             this.btnJobsClose.Text      = Lang.lgClose; this.btnJobsClose.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnJobsClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnJobsClose.Size      = new System.Drawing.Size(143, 44); this.btnJobsClose.Location = new System.Drawing.Point(451, 526);
+            this.btnJobsClose.Size      = new System.Drawing.Size(143, 44); this.btnJobsClose.Location = new System.Drawing.Point(600, 526);
             this.btnJobsClose.Click    += new System.EventHandler(this.btnJobsClose_Click);
 
             this.pnlContent.Controls.AddRange(new System.Windows.Forms.Control[] {
@@ -163,12 +177,12 @@ namespace YieldFlo.Forms
                 lblJobName, txtJobName, lblFieldLabel, cboField,
                 lblCropLabel, cboCrop, lblHeaderLabel, cboHeader, lblProfileLabel, cboProfile,
                 lblNotesLabel, txtNotes,
-                btnNew, btnResume, btnLoad, btnSave, btnImport, btnDelete, btnJobsClose });
+                btnNew, btnResume, btnLoad, btnSave, btnDelete, btnImport, btnSplit, btnScale, btnJobsClose });
 
             // ── Form ──────────────────────────────────────────────────────────
-            this.ClientSize      = new System.Drawing.Size(602, 628);
-            this.MinimumSize     = new System.Drawing.Size(602, 628);
-            this.MaximumSize     = new System.Drawing.Size(602, 628);
+            this.ClientSize      = new System.Drawing.Size(752, 628);
+            this.MinimumSize     = new System.Drawing.Size(752, 628);
+            this.MaximumSize     = new System.Drawing.Size(752, 628);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Padding         = new System.Windows.Forms.Padding(2);
             this.BackColor       = System.Drawing.Color.White;
@@ -207,6 +221,8 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Button   btnSave;
         private System.Windows.Forms.Button   btnDelete;
         private System.Windows.Forms.Button   btnImport;
+        private System.Windows.Forms.Button   btnSplit;
+        private System.Windows.Forms.Button   btnScale;
         private System.Windows.Forms.Button   btnJobsClose;
     }
 }

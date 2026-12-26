@@ -374,6 +374,23 @@ namespace YieldFlo.Language
         internal static string lgScaleNoReadings        => Get("lgScaleNoReadings");
         internal static string lgScaleRestorePrompt     => Get("lgScaleRestorePrompt");
         internal static string lgScaleDone              => Get("lgScaleDone");
+        internal static string lgSplitJob               => Get("lgSplitJob");
+        internal static string lgSplit                  => Get("lgSplit");
+        internal static string lgJoinBack               => Get("lgJoinBack");
+        internal static string lgColTime                => Get("lgColTime");
+        internal static string lgSplitNewJob            => Get("lgSplitNewJob");
+        internal static string lgSplitSeparate          => Get("lgSplitSeparate");
+        internal static string lgSplitHint              => Get("lgSplitHint");
+        internal static string lgSplitOnePart           => Get("lgSplitOnePart");
+        internal static string lgSplitMoves             => Get("lgSplitMoves");
+        internal static string lgSplitActive            => Get("lgSplitActive");
+        internal static string lgSplitPrompt            => Get("lgSplitPrompt");
+        internal static string lgSplitScaleGone         => Get("lgSplitScaleGone");
+        internal static string lgSplitRecalc            => Get("lgSplitRecalc");
+        internal static string lgJoinPrompt             => Get("lgJoinPrompt");
+        internal static string lgSplitImportWarning     => Get("lgSplitImportWarning");
+        internal static string lgNoCalPrompt            => Get("lgNoCalPrompt");
+        internal static string lgNoCalActive            => Get("lgNoCalActive");
         internal static string lgApply                  => Get("lgApply");
     }
 }

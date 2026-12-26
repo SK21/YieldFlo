@@ -8,6 +8,7 @@ namespace YieldFlo.Classes
     public class YearFilter
     {
         private string _year = "";          // empty = all
+        private string _mustShow;           // of the last Fill
 
         /// <summary>More than one year, so there is something to choose.</summary>
         public bool HasChoice { get; private set; }
@@ -15,21 +16,27 @@ namespace YieldFlo.Classes
         private static string YearOf(string date) => date != null && date.Length >= 4 ? date.Substring(0, 4) : "";
 
         /// <summary>
-        /// Lists the years, oldest first, and keeps the choice. mustShow is a date that has to
-        /// stay in the list; a choice that hides it goes back to all years.
+        /// Lists the years, oldest first, and keeps the choice. mustShow is the date of the job
+        /// being recorded: when that is a new one and the choice hides it, all years are shown.
+        /// Another year can still be chosen after that.
         /// </summary>
         public void Fill(ComboBox cbo, List<string> dates, string mustShow = null)
         {
             var years = new SortedSet<string>();
             foreach (string d in dates) if (YearOf(d) != "") years.Add(YearOf(d));
             HasChoice = years.Count > 1;
-            if (!years.Contains(_year) || (mustShow != null && YearOf(mustShow) != _year)) _year = "";
+            if (mustShow != null && mustShow != _mustShow) Show(mustShow);
+            _mustShow = mustShow;
+            if (!years.Contains(_year)) _year = "";
 
             cbo.Items.Clear();
             cbo.Items.Add(Lang.lgAllYears);
             foreach (string y in years) cbo.Items.Add(y);
             cbo.SelectedIndex = _year == "" ? 0 : cbo.Items.IndexOf(_year);
         }
+
+        /// <summary>Back to all years, when the choice hides this date.</summary>
+        public void Show(string date) { if (!Shows(date)) _year = ""; }
 
         public void Take(ComboBox cbo) =>
             _year = cbo.SelectedIndex > 0 ? (string)cbo.SelectedItem : "";

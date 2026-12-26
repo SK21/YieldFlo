@@ -451,6 +451,23 @@ The recorded yields are replaced. Continue?</value></data>
   <data name="lgScaleNoReadings" xml:space="preserve"><value>This job has no grain readings to correct.</value></data>
   <data name="lgScaleRestorePrompt" xml:space="preserve"><value>Remove the correction? The job is recalculated with the calibration of its harvest.</value></data>
   <data name="lgScaleDone" xml:space="preserve"><value>Jobs corrected: {0}</value></data>
+  <data name="lgSplitJob" xml:space="preserve"><value>Split Job</value></data>
+  <data name="lgSplit" xml:space="preserve"><value>Split</value></data>
+  <data name="lgJoinBack" xml:space="preserve"><value>Join Back</value></data>
+  <data name="lgColTime" xml:space="preserve"><value>Time</value></data>
+  <data name="lgSplitNewJob" xml:space="preserve"><value>New job:</value></data>
+  <data name="lgSplitSeparate" xml:space="preserve"><value>Separate</value></data>
+  <data name="lgSplitHint" xml:space="preserve"><value>Tick the parts to move to a new job.</value></data>
+  <data name="lgSplitOnePart" xml:space="preserve"><value>This job has only one part.</value></data>
+  <data name="lgSplitMoves" xml:space="preserve"><value>To the new job: {0}</value></data>
+  <data name="lgSplitActive" xml:space="preserve"><value>Stop the active job first.</value></data>
+  <data name="lgSplitPrompt" xml:space="preserve"><value>Move {0} to the new job {1}?</value></data>
+  <data name="lgSplitScaleGone" xml:space="preserve"><value>The scale weight is removed, because it was for the job as it is now.</value></data>
+  <data name="lgSplitRecalc" xml:space="preserve"><value>Recalculate the new job with the calibration for {0}?</value></data>
+  <data name="lgJoinPrompt" xml:space="preserve"><value>Put {0} back into {1}? It gets the crop and field of that job.</value></data>
+  <data name="lgSplitImportWarning" xml:space="preserve"><value>Jobs that were split come back whole, and the parts split off are removed.</value></data>
+  <data name="lgNoCalPrompt" xml:space="preserve"><value>This combine has no calibration for {0}. Enter a Yield Factor for this job? If you have a scale weight, use Scale Weights on the Jobs page instead.</value></data>
+  <data name="lgNoCalActive" xml:space="preserve"><value>There is no calibration for {0} yet. Save one in Yield Cal first.</value></data>
   <data name="lgApply" xml:space="preserve"><value>Apply</value></data>
 
 </root>

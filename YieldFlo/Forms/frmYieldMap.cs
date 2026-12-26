@@ -186,6 +186,12 @@ namespace YieldFlo.Forms
 
         private void InitMap()
         {
+            SetUpMap(gmap);
+            gmap.MouseWheel += Gmap_MouseWheel;
+        }
+
+        internal static void SetUpMap(GMapControl gmap)
+        {
             string cacheDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "YieldFlo", "MapCache");
@@ -198,12 +204,12 @@ namespace YieldFlo.Forms
             gmap.MaxZoom         = 20;
             gmap.Zoom            = 16;
             gmap.ShowCenter      = false;
-            gmap.ScaleMode       = ScaleModes.Fractional;    // see CenterOnData
+            gmap.ScaleMode       = ScaleModes.Fractional;    // see Fit
             gmap.MouseWheelZoomEnabled = false;             // whole steps only
-            gmap.MouseWheel     += Gmap_MouseWheel;
             gmap.PolygonsEnabled = true;
             gmap.MarkersEnabled  = false;
             gmap.RoutesEnabled   = false;
+            gmap.DragButton      = MouseButtons.Left;
             gmap.Position        = new PointLatLng(52.0, -106.0);  // default: prairies
         }
 
@@ -649,19 +655,27 @@ namespace YieldFlo.Forms
         // fixed-length rectangle centred on one point) guarantees continuous coverage
         // regardless of speed or GPS-point spacing — the old approach guessed the
         // length from speed×time and left gaps whenever the guess fell short.
-        private void AddSwath(GMapOverlay overlay, YieldDataPoint a, YieldDataPoint b)
+        // The ground between two points, or null when it is not to be drawn.
+        internal static List<PointLatLng> Swath(YieldDataPoint a, YieldDataPoint b, double headerWidthM)
         {
             // Both ends must carry grain — a ribbon must never bridge FROM a no-yield
             // point (the ground travelled empty stays blank).
-            if (!_scaleSet || a.YieldRate <= 0 || b.YieldRate <= 0 || b.Speed < 0.5) return;
+            if (a.YieldRate <= 0 || b.YieldRate <= 0 || b.Speed < 0.5) return null;
 
             // Break across a time gap (stop / headland turn / auto-pause resume).
             double dt = (b.Timestamp - a.Timestamp).TotalSeconds;
-            if (dt <= 0 || dt > MaxBridgeSeconds) return;
+            if (dt <= 0 || dt > MaxBridgeSeconds) return null;
 
-            var corners = ComputeSegmentCorners(
-                a.Latitude, a.Longitude, b.Latitude, b.Longitude, a.Heading, b.Heading, _headerWidthM, MaxBridgeMeters);
-            if (corners == null) return;   // points coincide or spatial gap too large
+            // Null when the points coincide or the gap is too large.
+            return ComputeSegmentCorners(
+                a.Latitude, a.Longitude, b.Latitude, b.Longitude, a.Heading, b.Heading, headerWidthM, MaxBridgeMeters);
+        }
+
+        private void AddSwath(GMapOverlay overlay, YieldDataPoint a, YieldDataPoint b)
+        {
+            if (!_scaleSet) return;
+            var corners = Swath(a, b, _headerWidthM);
+            if (corners == null) return;
 
             int band = YieldBand(b.YieldRate);
             if (!_brushCache.TryGetValue(band, out SolidBrush fill))
@@ -834,9 +848,17 @@ namespace YieldFlo.Forms
             double minLat = lat[cut], maxLat = lat[last - cut];
             double minLon = lon[cut], maxLon = lon[last - cut];
 
+            Fit(gmap, minLat, maxLat, minLon, maxLon);
+            // Following the combine turns the map, and keeps to whole steps.
+            if (_isMini || _follow) gmap.Zoom = Math.Floor(gmap.Zoom);
+        }
+
+        // Not in whole steps: one doubles the size, so rounding down can leave a field half the
+        // size of the screen. ZoomAndCenterMarkers only works for marker overlays.
+        internal static void Fit(GMapControl gmap, double minLat, double maxLat, double minLon, double maxLon)
+        {
             gmap.Position = new PointLatLng((minLat + maxLat) / 2.0, (minLon + maxLon) / 2.0);
 
-            // Zoom to fit bbox — ZoomAndCenterMarkers only works for marker overlays
             double dLon = Math.Max(0.0005, (maxLon - minLon) * 1.1);
             double dLat = Math.Max(0.0005, (maxLat - minLat) * 1.1);
             int w = gmap.Width  > 0 ? gmap.Width  : 300;
@@ -845,11 +867,7 @@ namespace YieldFlo.Forms
             double cosLat = Math.Cos((minLat + maxLat) / 2.0 * Math.PI / 180.0);
             double zLon = Math.Log(360.0 * w / (256.0 * dLon), 2);
             double zLat = Math.Log(360.0 * cosLat * h / (256.0 * dLat), 2);
-            double zoom = Math.Max(gmap.MinZoom, Math.Min(gmap.MaxZoom, Math.Min(zLon, zLat)));
-
-            // A whole step doubles the size, so rounding down can leave a field half the size
-            // of the screen. Following the combine turns the map, and keeps to whole steps.
-            gmap.Zoom = _isMini || _follow ? Math.Floor(zoom) : zoom;
+            gmap.Zoom = Math.Max(gmap.MinZoom, Math.Min(gmap.MaxZoom, Math.Min(zLon, zLat)));
         }
 
 
@@ -945,28 +963,7 @@ namespace YieldFlo.Forms
 
             if (!frmMsgBox.Ask(this, Lang.lgRecalcMapPrompt, Lang.lgRecalcMap)) return;
 
-            int profileId = -1, cropId = -1, headerId = -1;
-            foreach (var j in Core.Database.Jobs.GetAll())
-            {
-                if (j.id != jobId) continue;
-                profileId = j.profileId;
-                cropId    = j.cropId;
-                headerId  = j.headerId;
-                break;
-            }
-            if (profileId <= 0 || cropId <= 0) return;
-
-            double headerWidthM = 9.144;
-            foreach (var h in Core.Database.Headers.GetAll())
-                if (h.id == headerId) { headerWidthM = h.widthM; break; }
-
-            var cal = Core.Database.Calibrations.GetForJob(jobId, profileId, cropId);
-            var (rows, newTotal) = Core.Database.YieldData.RecalculateJob(
-                jobId, cal.baseline, cal.yieldFactor, headerWidthM);
-
-            // If this is the job currently recording, the collector's running total
-            // must adopt the new figure or its next lifecycle write undoes the rescale.
-            if (rows > 0) Core.Collector?.SyncTotalKg(jobId, newTotal);
+            if (!JobRecalc.Run(this, jobId)) return;
 
             RebuildSwaths(Core.Database.YieldData.GetByJob(jobId), jobId, center: false);
         }

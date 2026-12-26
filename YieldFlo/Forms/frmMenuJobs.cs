@@ -23,6 +23,7 @@ namespace YieldFlo.Forms
 
         private int  _sortCol = 2;   // Date by default
         private bool _sortAsc = true;  // oldest first
+        private YearRow _years;
         private bool _creatingNew = false;  // true between New (prepare) and Save (commit)
 
         private string[] _colNames;
@@ -222,11 +223,18 @@ namespace YieldFlo.Forms
             txtJobName.Text = Lang.lgJobNamePrefix + DateTime.Now.ToString("yyyyMMdd-HHmm");
         }
 
-        private void LoadRecentJobs()
+        // showJobId is listed whatever year was chosen.
+        private void LoadRecentJobs(int showJobId = -1)
         {
+            var jobs = Core.Database.Jobs.GetAll();
+            string DateOf(int id) { foreach (var j in jobs) if (j.id == id) return j.date; return null; }
+            if (_years == null) _years = new YearRow(this, pnlContent, lvJobs.Font, YearChanged);
+            _years.Fill(jobs.ConvertAll(j => j.date), DateOf(Core.Collector.ActiveJobId), DateOf(showJobId));
+
             _jobData.Clear();
-            foreach (var j in Core.Database.Jobs.GetAll())
+            foreach (var j in jobs)
             {
+                if (!_years.Shows(j.date)) continue;
                 int fi = _fieldIds.IndexOf(j.fieldId);
                 string fname = fi > 0 ? (string)cboField.Items[fi] : "";
                 _jobData.Add((j.id, j.name, j.status, j.date, j.profileId, j.cropId, j.headerId, j.fieldId, j.ha, j.kg, fname, j.notes, j.imported, j.combine));
@@ -237,12 +245,14 @@ namespace YieldFlo.Forms
 
         private void RefreshListFromData()
         {
-            int selJobId = lvJobs.SelectedIndices.Count > 0 ? _jobData[lvJobs.SelectedIndices[0]].jobId : -1;
+            // From the row, not by its place: _jobData is already the new list.
+            int selJobId = lvJobs.SelectedItems.Count > 0 ? (int)lvJobs.SelectedItems[0].Tag : -1;
             lvJobs.Items.Clear();
             for (int i = 0; i < _jobData.Count; i++)
             {
                 var j = _jobData[i];
                 var item = lvJobs.Items.Add(j.jobName);
+                item.Tag = j.jobId;
                 item.SubItems.Add(StatusText(j.imported, j.combine, j.status));
                 item.SubItems.Add(j.startedAt);
                 item.SubItems.Add(Props.DisplayArea(j.ha).ToString("F1"));
@@ -276,6 +286,12 @@ namespace YieldFlo.Forms
             for (int i = 0; i < lvJobs.Columns.Count; i++)
                 lvJobs.Columns[i].Text = i == _sortCol ? _colNames[i] + (_sortAsc ? " ▲" : " ▼") : _colNames[i];
             RefreshListFromData();
+        }
+
+        private void YearChanged()
+        {
+            LoadRecentJobs();
+            if (!_creatingNew) SelectInitialJob();      // else it would replace the draft
         }
 
         private void SelectInitialJob()
@@ -403,7 +419,7 @@ namespace YieldFlo.Forms
             Core.RaiseJobStateChanged();
 
             _creatingNew = false;
-            LoadRecentJobs();
+            LoadRecentJobs(jobId);
 
             int idx = _jobData.FindIndex(j => j.jobId == jobId);
             if (idx >= 0)
@@ -417,6 +433,7 @@ namespace YieldFlo.Forms
         private void btnResume_Click(object sender, EventArgs e)
         {
             int lastId = Core.Database.Jobs.LastClosed();
+            if (_jobData.FindIndex(j => j.jobId == lastId) < 0) LoadRecentJobs(lastId);     // another year is shown
             int idx = _jobData.FindIndex(j => j.jobId == lastId);
             if (idx >= 0) StartSelectedJob(_jobData[idx]);
         }
@@ -517,7 +534,7 @@ namespace YieldFlo.Forms
                 Core.Yield.TestWeightLbsBu = Props.CropTestWeight(cropId);  // bushels on the main screen
             }
 
-            LoadRecentJobs();
+            LoadRecentJobs(savedJobId);
 
             int newIdx = _jobData.FindIndex(j => j.jobId == savedJobId);
             if (newIdx >= 0)
@@ -528,12 +545,44 @@ namespace YieldFlo.Forms
         }
 
         // ── Delete ────────────────────────────────────────────────────────────
+        private void btnScale_Click(object sender, EventArgs e)
+        {
+            int jobId = lvJobs.SelectedIndices.Count > 0 ? _jobData[lvJobs.SelectedIndices[0]].jobId : -1;
+            using (var frm = new frmScaleWeights(jobId)) frm.ShowDialog(this);
+        }
+
+        private void btnSplit_Click(object sender, EventArgs e)
+        {
+            if (lvJobs.SelectedIndices.Count == 0) return;
+            int jobId = _jobData[lvJobs.SelectedIndices[0]].jobId;
+            if (jobId == Core.Collector.ActiveJobId) { Props.ShowMessage(Lang.lgSplitActive, "", 3000, true); return; }
+
+            int result;
+            Cursor = Cursors.WaitCursor;
+            using (var frm = new frmSplitJob(jobId))
+            {
+                Cursor = Cursors.Default;
+                frm.ShowDialog(this);
+                result = frm.ResultJobId;
+            }
+            if (result <= 0) return;
+
+            LoadRecentJobs(result);
+            int idx = _jobData.FindIndex(j => j.jobId == result);
+            if (idx >= 0)
+            {
+                lvJobs.Items[idx].Selected = true;
+                lvJobs.Items[idx].EnsureVisible();
+            }
+            Core.RaiseJobStateChanged();        // the map and report lists
+        }
+
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (lvJobs.SelectedIndices.Count == 0)
             { Props.ShowMessage(Lang.lgSelectJobFirst, "", 3000, true); return; }
 
-            if (_jobData.Count <= 1) { Props.ShowMessage(Lang.lgMustHaveOneJob, "", 2000, true); return; }
+            if (Core.Database.Jobs.GetAll().Count <= 1) { Props.ShowMessage(Lang.lgMustHaveOneJob, "", 2000, true); return; }
 
             int idx = lvJobs.SelectedIndices[0];
             if (idx < 0 || idx >= _jobData.Count) return;
@@ -591,7 +640,7 @@ namespace YieldFlo.Forms
             Core.Database.Jobs.Reopen(job.jobId);
             Core.Collector.LoadJob(job.jobId, job.jobName, ha, kg);
             Core.RaiseJobStateChanged();
-            LoadRecentJobs();
+            LoadRecentJobs(job.jobId);
             SelectInitialJob();
         }
 

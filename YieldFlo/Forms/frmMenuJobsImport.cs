@@ -225,6 +225,8 @@ namespace YieldFlo.Forms
 
             string prompt = string.Format(Lang.lgImportPrompt, accepted.Count - replace, replace, rejected.Count);
             if (replace > 0) prompt += Environment.NewLine + Lang.lgImportReplaceWarning;
+            if (JobSplitter.AnySplit(Core.Database, accepted.Where(j => j.HereId > 0).Select(j => j.HereId)))
+                prompt += Environment.NewLine + Lang.lgSplitImportWarning;
             if (!frmMsgBox.Ask(this, prompt, Lang.lgTitleImportJobs)) return;
 
             if (Core.Collector.ActiveJobId > 0) return;     // recording needs the database
