@@ -116,12 +116,24 @@ Use a 12.6 V supply limited to 50 mA, on J2 pin 3 (+) and pin 1 (−). Measure t
 |---|---|
 | U2 pin 8 | About 12 V. Below 11 V is a fault |
 | U1 | 4.98 to 5.03 V |
-| TP7 | Turn RV1 until it reads **3.75 V** |
+| TP7 | 3.75 V, after setting RV1 (next section) |
 | J1 pin 2 at 0 V: J3 pin 3 | Under 0.5 V |
 | J1 pin 2 at 5 V: J3 pin 3 | About the same as U2 pin 8 |
 | Current | Under 20 mA |
 
 Don't connect a second supply to J1 pin 3; it is joined to J2 pin 3.
+
+## Set the threshold (RV1)
+
+The blue trimpot, RV1, sets the voltage where the board switches between beam clear and beam blocked. Set it before the board goes on the combine.
+
+1. Power the board with 12 V on J2: pin 3 is +, pin 1 is ground.
+2. Set a meter to DC volts. Put the red lead on **TP7** and the black lead on **TP8** (GND).
+3. Turn the screw on RV1 until the meter reads **3.75 V**. It takes many turns to go from one end to the other.
+
+3.75 V is for the LEXION 770: halfway between 1.3 V (blocked) and 6.2 V (clear). For another sensor, add its two voltages and divide by 2. RV1 can be set from 0 to 5 V.
+
+It only needs setting once. It doesn't calibrate the yield; that is done in YieldFlo.
 
 ## On the combine
 
