@@ -91,6 +91,35 @@ namespace YieldFlo.Database
             return result;
         }
 
+        /// <summary>
+        /// Scale weight and own calibration of every job that has points, by job id.
+        /// calFactor is 0 for a job that was not corrected.
+        /// </summary>
+        public Dictionary<int, (double scaleKg, bool use, double calFactor)> GetScales()
+        {
+            var result = new Dictionary<int, (double, bool, double)>();
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            using var cmd = new SQLiteCommand(
+                "SELECT id, scale_kg, scale_use, cal_factor FROM jobs " +
+                "WHERE EXISTS (SELECT 1 FROM yield_data y WHERE y.job_id=jobs.id)", conn);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+                result[reader.GetInt32(0)] = (reader.GetDouble(1), reader.GetInt64(2) != 0, reader.GetDouble(3));
+            return result;
+        }
+
+        public void SetScale(int jobId, double scaleKg, bool use)
+        {
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            using var cmd = new SQLiteCommand("UPDATE jobs SET scale_kg=@k, scale_use=@u WHERE id=@id", conn);
+            cmd.Parameters.AddWithValue("@k", scaleKg);
+            cmd.Parameters.AddWithValue("@u", use ? 1 : 0);
+            cmd.Parameters.AddWithValue("@id", jobId);
+            cmd.ExecuteNonQuery();
+        }
+
         /// <summary>yyyy-MM-dd here, from a stored UTC time.</summary>
         public static string LocalDay(string utc)
         {
@@ -262,13 +291,66 @@ VALUES
         // different number even when nothing changed. Taking a ratio cancels that
         // bias: an unchanged calibration leaves the total bit-identical, and a pure
         // YieldFactor change scales it exactly.
+        //
+        // ownCal: true keeps this calibration with the job, for later recalculations (see
+        // CalibrationRepo.GetForJob); false drops the one it has; null leaves that alone.
+        // exactTotalKg: the total to store, when a scale gave it.
         public (int rows, double totalKg) RecalculateJob(int jobId, double baseline, double yieldFactor,
-                                   double headerWidthM)
+                                   double headerWidthM, bool? ownCal = null, double exactTotalKg = 0)
         {
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var tx = conn.BeginTransaction();
 
+            var (updates, newTotal) = Rework(conn, tx, jobId, baseline, yieldFactor, headerWidthM);
+            if (exactTotalKg > 0) newTotal = exactTotalKg;
+
+            using (var updCmd = new SQLiteCommand("UPDATE yield_data SET yield_kg_ha=@yr WHERE id=@id", conn, tx))
+            {
+                var pYr = updCmd.Parameters.Add("@yr", System.Data.DbType.Double);
+                var pId = updCmd.Parameters.Add("@id", System.Data.DbType.Int32);
+                foreach (var (id, rate) in updates)
+                {
+                    pYr.Value = rate;
+                    pId.Value = id;
+                    updCmd.ExecuteNonQuery();
+                }
+            }
+
+            // No rows: leave the stored total untouched rather than zeroing a job whose
+            // points are missing for some other reason.
+            if (updates.Count > 0)
+            {
+                using var jobCmd = new SQLiteCommand("UPDATE jobs SET total_kg=@v WHERE id=@jid", conn, tx);
+                jobCmd.Parameters.AddWithValue("@v", newTotal);
+                jobCmd.Parameters.AddWithValue("@jid", jobId);
+                jobCmd.ExecuteNonQuery();
+            }
+            if (ownCal.HasValue)
+            {
+                using var calCmd = new SQLiteCommand("UPDATE jobs SET cal_factor=@f, cal_baseline=@b WHERE id=@jid", conn, tx);
+                calCmd.Parameters.AddWithValue("@f", ownCal.Value ? yieldFactor : 0);
+                calCmd.Parameters.AddWithValue("@b", ownCal.Value ? baseline : 0);
+                calCmd.Parameters.AddWithValue("@jid", jobId);
+                calCmd.ExecuteNonQuery();
+            }
+
+            tx.Commit();
+            return (updates.Count, newTotal);
+        }
+
+        /// <summary>The total RecalculateJob would give, in kg, without changing anything.</summary>
+        public double TotalAt(int jobId, double baseline, double yieldFactor, double headerWidthM)
+        {
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            return Rework(conn, null, jobId, baseline, yieldFactor, headerWidthM).newTotal;
+        }
+
+        private static (List<(int id, double rate)> updates, double newTotal) Rework(
+            SQLiteConnection conn, SQLiteTransaction tx, int jobId,
+            double baseline, double yieldFactor, double headerWidthM)
+        {
             double oldTotal = 0;
             using (var totCmd = new SQLiteCommand("SELECT total_kg FROM jobs WHERE id=@jid", conn, tx))
             {
@@ -313,18 +395,6 @@ VALUES
                 }
             }
 
-            using (var updCmd = new SQLiteCommand("UPDATE yield_data SET yield_kg_ha=@yr WHERE id=@id", conn, tx))
-            {
-                var pYr = updCmd.Parameters.Add("@yr", System.Data.DbType.Double);
-                var pId = updCmd.Parameters.Add("@id", System.Data.DbType.Int32);
-                foreach (var (id, rate) in updates)
-                {
-                    pYr.Value = rate;
-                    pId.Value = id;
-                    updCmd.ExecuteNonQuery();
-                }
-            }
-
             double newTotal = oldTotal;
             if (updates.Count > 0)
             {
@@ -334,17 +404,8 @@ VALUES
                 // leaving Recalculate visibly doing nothing. Where the job genuinely
                 // harvested nothing, newSum is ~0 anyway, so the fallback is safe.
                 newTotal = (oldSum > 0 && oldTotal > 0) ? oldTotal * (newSum / oldSum) : newSum;
-
-                using var jobCmd = new SQLiteCommand("UPDATE jobs SET total_kg=@v WHERE id=@jid", conn, tx);
-                jobCmd.Parameters.AddWithValue("@v", newTotal);
-                jobCmd.Parameters.AddWithValue("@jid", jobId);
-                jobCmd.ExecuteNonQuery();
             }
-            // else: no rows — leave the stored total untouched rather than zeroing a
-            // job whose points are missing for some other reason.
-
-            tx.Commit();
-            return (updates.Count, newTotal);
+            return (updates, newTotal);
         }
     }
 
@@ -752,12 +813,22 @@ SELECT last_insert_rowid();", conn);
         /// <summary>
         /// The calibration to recalculate a job with: the last one saved up to six months after
         /// the job's last point, so a later year's does not change an old job. With none that
-        /// early, the first one saved after.
+        /// early, the first one saved after. A job corrected from a scale weight has its own,
+        /// which is used instead unless harvestOnly is set.
         /// </summary>
-        public (double baseline, double yieldFactor, int delaySec) GetForJob(int jobId, int profileId, int cropId)
+        public (double baseline, double yieldFactor, int delaySec) GetForJob(int jobId, int profileId, int cropId,
+            bool harvestOnly = false)
         {
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
+            if (!harvestOnly)
+            {
+                using var own = new SQLiteCommand(
+                    "SELECT cal_baseline, cal_factor FROM jobs WHERE id=@j AND cal_factor>0", conn);
+                own.Parameters.AddWithValue("@j", jobId);
+                using var r = own.ExecuteReader();
+                if (r.Read()) return (r.GetDouble(0), r.GetDouble(1), 10);
+            }
             using var cmd = new SQLiteCommand(@"
 WITH lim AS (SELECT datetime(COALESCE(
         (SELECT timestamp FROM yield_data WHERE job_id=@j ORDER BY id DESC LIMIT 1),
@@ -774,7 +845,12 @@ LIMIT 1", conn);
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
                 return (reader.GetDouble(0), reader.GetDouble(1), reader.GetInt32(2));
-            return (0, 1, 10);  // defaults
+
+            // Never calibrated: what the job was recorded with, the profile's own baseline and 1.
+            using var prof = new SQLiteCommand("SELECT sensor_baseline FROM profiles WHERE id=@p", conn);
+            prof.Parameters.AddWithValue("@p", profileId);
+            object b = prof.ExecuteScalar();
+            return (b == null || b == DBNull.Value ? 0 : Convert.ToDouble(b), 1, 10);
         }
     }
 }

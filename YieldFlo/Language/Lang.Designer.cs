@@ -360,5 +360,20 @@ namespace YieldFlo.Language
         internal static string lgImportPrompt           => Get("lgImportPrompt");
         internal static string lgImportReplaceWarning   => Get("lgImportReplaceWarning");
         internal static string lgImportDone             => Get("lgImportDone");
+        internal static string lgScaleWeights           => Get("lgScaleWeights");
+        internal static string lgColRecorded            => Get("lgColRecorded");
+        internal static string lgColScale               => Get("lgColScale");
+        internal static string lgColFactor              => Get("lgColFactor");
+        internal static string lgScaleCorrected         => Get("lgScaleCorrected");
+        internal static string lgScaleHint              => Get("lgScaleHint");
+        internal static string lgScaleHintUnits         => Get("lgScaleHintUnits");
+        internal static string lgScaleFactor            => Get("lgScaleFactor");
+        internal static string lgScaleApplyPrompt       => Get("lgScaleApplyPrompt");
+        internal static string lgScaleNoneTicked        => Get("lgScaleNoneTicked");
+        internal static string lgScaleNoFactor          => Get("lgScaleNoFactor");
+        internal static string lgScaleNoReadings        => Get("lgScaleNoReadings");
+        internal static string lgScaleRestorePrompt     => Get("lgScaleRestorePrompt");
+        internal static string lgScaleDone              => Get("lgScaleDone");
+        internal static string lgApply                  => Get("lgApply");
     }
 }

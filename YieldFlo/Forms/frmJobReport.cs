@@ -79,6 +79,7 @@ namespace YieldFlo.Forms
             btnPrint.ForeColor = Color.White;
         }
 
+        private ColumnList _jobColumns;
         private readonly YearFilter _years = new YearFilter();
         private readonly ComboBox _cboYear = new ComboBox();
         private bool _loadingYears, _yearsShown;
@@ -145,19 +146,23 @@ namespace YieldFlo.Forms
             _loadingYears = false;
             ShowYears(_years.HasChoice);
 
+            var rows = new List<string[]>();
             foreach (var j in jobs)
             {
                 if (!_years.Shows(j.date)) continue;
                 string date  = j.date;
-                string state = j.combine.Length > 0 ? j.combine : LangCodes.JobStatus(j.status);
                 string fname = j.fieldId > 0 && fieldMap.TryGetValue(j.fieldId, out string fn) ? fn : "";
                 string cname = cropMap.TryGetValue(j.cropId, out string cn) ? cn : "";
-                string entry = string.IsNullOrEmpty(fname)
-                    ? $"{j.name}  |  {date}  |  {state}"
-                    : $"{j.name}  |  {date}  |  {state}  |  {fname}";
-                lbJobs.Items.Add(entry);
+                rows.Add(new[] { j.name, date, j.combine });     // as on the map
                 _jobs.Add((j.id, j.name, date, j.ha, j.kg, fname, cname, j.cropId, j.headerId, j.notes));
             }
+
+            if (_jobColumns == null)
+            {
+                _jobColumns   = new ColumnList(lbJobs);
+                lbJobs.Height = 5 * lbJobs.ItemHeight + 4;      // it had shrunk to whole rows of the old height
+            }
+            _jobColumns.SetRows(rows);
 
             int activeId  = Core.Collector?.ActiveJobId ?? -1;
             int activeIdx = activeId > 0 ? _jobs.FindIndex(j => j.id == activeId) : -1;
@@ -371,6 +376,14 @@ namespace YieldFlo.Forms
             string docName = $"{job.name}_{job.startedAt}";
             new RichTextBoxPrinterRTF(rtb).Print(docName);
             rtb.Dispose();
+        }
+
+        private void btnScale_Click(object sender, EventArgs e)
+        {
+            int id = _selectedJobId;
+            using (var f = new frmScaleWeights(id)) f.ShowDialog(this);
+            int idx = _jobs.FindIndex(j => j.id == id);     // the list was filled again
+            if (idx >= 0) lbJobs.SelectedIndex = idx;
         }
 
         private void btnReportClose_Click(object sender, EventArgs e)   => this.Close();

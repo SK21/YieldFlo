@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Windows.Forms;
 namespace YieldFlo.Classes
 {
     /// <summary>
-    /// Draws the rows of a drop-down in lined-up columns. Add the rows with SetRows; an item's
+    /// Draws the rows of a drop-down or list box in lined-up columns. Add the rows with SetRows; an item's
     /// text is still available as one string.
     /// </summary>
     public class ColumnList
@@ -22,7 +23,8 @@ namespace YieldFlo.Classes
         private const TextFormatFlags Flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter
             | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
 
-        private readonly ComboBox _list;
+        private readonly Control _list;
+        private readonly IList _items;
         private int[] _widths = new int[0];
 
         /// <summary>Wide enough to show every column in full.</summary>
@@ -30,10 +32,20 @@ namespace YieldFlo.Classes
 
         public ColumnList(ComboBox cbo)
         {
-            _list = cbo;
+            _list  = cbo;
+            _items = cbo.Items;
             cbo.DrawMode   = DrawMode.OwnerDrawFixed;
             cbo.ItemHeight = cbo.Font.Height + 4;
             cbo.DrawItem  += Draw;
+        }
+
+        public ColumnList(ListBox box)
+        {
+            _list  = box;
+            _items = box.Items;
+            box.DrawMode   = DrawMode.OwnerDrawFixed;
+            box.ItemHeight = box.Font.Height + 4;
+            box.DrawItem  += Draw;
         }
 
         /// <summary>Replaces the rows. Every row has the same number of cells.</summary>
@@ -47,15 +59,15 @@ namespace YieldFlo.Classes
                             TextRenderer.MeasureText(r[i], _list.Font, new Size(int.MaxValue, 100),
                                 TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
 
-            _list.Items.Clear();
-            _list.Items.AddRange(rows.Select(r => (object)new Row { Cells = r }).ToArray());
+            _items.Clear();
+            foreach (var r in rows) _items.Add(new Row { Cells = r });
         }
 
         private void Draw(object sender, DrawItemEventArgs e)
         {
             e.DrawBackground();
             if (e.Index < 0) return;
-            var row = (Row)_list.Items[e.Index];
+            var row = (Row)_items[e.Index];
 
             // Too narrow for everything: the widest columns give way, the short ones stay whole.
             var w = (int[])_widths.Clone();

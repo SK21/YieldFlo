@@ -77,7 +77,7 @@ namespace YieldFlo.Forms
         }
 
         // Windows' own tick boxes are too small to see on a tablet.
-        private static ImageList TickBoxes(int size)
+        internal static ImageList TickBoxes(int size)
         {
             var list = new ImageList { ImageSize = new Size(size, size), ColorDepth = ColorDepth.Depth32Bit };
             foreach (bool on in new[] { false, true })

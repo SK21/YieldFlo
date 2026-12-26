@@ -435,5 +435,22 @@ Jobs to reject: {2}
 Continue?</value></data>
   <data name="lgImportReplaceWarning" xml:space="preserve"><value>Changes made here to the replaced jobs will be lost.</value></data>
   <data name="lgImportDone" xml:space="preserve"><value>Jobs added: {0}, replaced: {1}</value></data>
+  <data name="lgScaleWeights" xml:space="preserve"><value>Scale Weights</value></data>
+  <data name="lgColRecorded" xml:space="preserve"><value>Recorded</value></data>
+  <data name="lgColScale" xml:space="preserve"><value>Scale weight</value></data>
+  <data name="lgColFactor" xml:space="preserve"><value>Factor</value></data>
+  <data name="lgScaleCorrected" xml:space="preserve"><value>Corrected</value></data>
+  <data name="lgScaleHint" xml:space="preserve"><value>Touch a job to enter its scale weight.</value></data>
+  <data name="lgScaleHintUnits" xml:space="preserve"><value>Select units.</value></data>
+  <data name="lgScaleFactor" xml:space="preserve"><value>Yield Factor {0:F2} at baseline {1:0.###}. Weighed jobs used: {2}</value></data>
+  <data name="lgScaleApplyPrompt" xml:space="preserve"><value>Jobs corrected to their scale weight: {0}
+Jobs corrected with the Yield Factor: {1}
+The recorded yields are replaced. Continue?</value></data>
+  <data name="lgScaleNoneTicked" xml:space="preserve"><value>No jobs are ticked.</value></data>
+  <data name="lgScaleNoFactor" xml:space="preserve"><value>Jobs without a scale weight need the factor of at least one ticked job that has one.</value></data>
+  <data name="lgScaleNoReadings" xml:space="preserve"><value>This job has no grain readings to correct.</value></data>
+  <data name="lgScaleRestorePrompt" xml:space="preserve"><value>Remove the correction? The job is recalculated with the calibration of its harvest.</value></data>
+  <data name="lgScaleDone" xml:space="preserve"><value>Jobs corrected: {0}</value></data>
+  <data name="lgApply" xml:space="preserve"><value>Apply</value></data>
 
 </root>

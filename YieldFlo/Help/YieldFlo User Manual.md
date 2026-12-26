@@ -166,7 +166,7 @@ Press **Import Jobs** to copy jobs from another YieldFlo, for example to a compu
 
 The date is the first day with recorded data. The other file is not changed, and the same file can be imported every year without making copies. A year that is not shown is left as it is.
 
-In the Jobs list, imported jobs show the name of their combine instead of a status. They can be viewed, exported and recalculated, but not loaded or resumed. Each combine keeps its own profile and calibrations. Change its name in **Profiles**.
+In the Jobs list, imported jobs show the name of their combine instead of a status. They can be viewed, exported and recalculated, but not loaded or resumed. Each combine keeps its own profile and calibrations. Change its name in **Profiles**. Scale weights entered here are kept when a changed job is replaced, but have to be applied again.
 
 Start the office computer with a new YieldFlo, not with a copy of a combine's database. Jobs in such a copy count as recorded there, and are never replaced.
 
@@ -566,7 +566,7 @@ When the yield map is open and a job is actively recording, the map updates auto
 
 If you change a crop's calibration (Sensor Baseline or Yield Factor) *after* a job was recorded, the job's existing points still reflect the old calibration. Press **Recalculate** in the full-screen toolbar, then confirm the prompt, to re-derive every point's yield from its stored raw sensor reading and repaint the map with the corrected values. The job's total in the Job Report is updated to match. This only affects the selected job and does not change the raw sensor data.
 
-The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job.
+The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job. A corrected job (see Scale weights in section 11) keeps the factor of its scale weight.
 
 ### Exporting the map as a PNG
 
@@ -598,6 +598,25 @@ The job report shows a summary of a completed or active job. Select a job from t
 | **Avg Yield** | Average yield rate across all data points |
 | **Avg Moisture** | Average grain moisture across all data points |
 | **Data Points** | Number of recorded GPS data points |
+
+### Scale weights
+
+Press **Scale Weights** in the Job Report to correct finished jobs to what the scale said, for example in the office after harvest. The active job is not listed; use Whole Field Calibration for that one.
+
+1. Choose the combine, crop and year
+2. Touch a job and enter its scale weight. The button at the top right changes between bu and lbs; in metric it is kg
+3. Check the **Factor** column. A job in orange is more than 15% from the combined factor
+4. Tick the jobs to correct, press **Apply** and confirm
+
+The weight must be everything hauled off that job and nothing else, as weighed at harvest, before drying or cleaning. Weights are saved as they are entered, so tickets can be added over time.
+
+Each ticked job with a weight is corrected to that weight. A ticked job without one is corrected with the combined factor. Jobs that are not ticked are not changed and don't count in the factor. The map, report and exports follow. Area and sensor readings don't change.
+
+The **Yield Factor** at the bottom comes from all ticked weights together. It can be entered in **Yield Cal** on that combine for next season, if its baseline is close to the one shown. After the sensor is cleaned or zeroed again, check it with a new scale weight.
+
+Leave a job out of the factor if the sensor cut out for long, or if it contains part of another field. Its factor would be wrong.
+
+A corrected job keeps its own factor, so **Recalculate** on the map does not undo it. To remove the correction, enter 0 as its weight. The job is then recalculated with the calibration of its harvest, which is not always what it was recorded with.
 
 ### Printing a report
 

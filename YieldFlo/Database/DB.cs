@@ -311,6 +311,23 @@ ALTER TABLE jobs RENAME COLUMN total_volume TO total_kg;", conn, tx))
                 catch { }
             }
 
+            // Scale weights (see frmScaleWeights). scale_kg is what the scale said, 0 = none, and
+            // scale_use its tick. cal_factor and cal_baseline are the job's own calibration once
+            // it has been corrected, 0 = it uses the one of its harvest.
+            foreach (string col in new[] {
+                "scale_kg REAL NOT NULL DEFAULT 0",
+                "scale_use INTEGER NOT NULL DEFAULT 1",
+                "cal_factor REAL NOT NULL DEFAULT 0",
+                "cal_baseline REAL NOT NULL DEFAULT 0" })
+            {
+                try
+                {
+                    using var cmd = new SQLiteCommand("ALTER TABLE jobs ADD COLUMN " + col + ";", conn);
+                    cmd.ExecuteNonQuery();
+                }
+                catch { }
+            }
+
             // Sensor baseline moved from calibrations (per profile+crop) to profiles
             // (per machine): it is the sensor's zero point and does not depend on the
             // crop flowing over the plate. The backfill sits inside the same try as

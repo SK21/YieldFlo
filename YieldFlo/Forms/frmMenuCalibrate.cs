@@ -834,7 +834,7 @@ namespace YieldFlo.Forms
             double headerWidthM = Core.Yield.HeaderWidthM;
             var (rows, newTotal) = Core.Database.YieldData.RecalculateJob(
                 job.jobId, Core.Yield.SensorBaseline, Core.Yield.YieldFactor,
-                headerWidthM);
+                headerWidthM, ownCal: false);
 
             if (rows > 0) Core.Collector?.SyncTotalKg(job.jobId, newTotal);
 

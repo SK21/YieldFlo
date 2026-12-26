@@ -288,6 +288,16 @@ UPDATE main.jobs SET profile_id=@2, crop_id=@3, header_id=@4, field_id=@5, impor
             s.total_ha, s.total_kg, s.notes FROM src.jobs s WHERE s.id=@7)
 WHERE id=@1", id2, DbId(profile), DbId(crop), DbId(header), DbId(field), j.Signature, j.SourceId);
 
+                    // The yields come from the other file, so the correction does too. A scale
+                    // weight typed in here is kept, to be applied again.
+                    Run(conn, tx, @"
+UPDATE main.jobs SET
+    (cal_factor, cal_baseline) = (SELECT s.cal_factor, s.cal_baseline FROM src.jobs s WHERE s.id=@2),
+    (scale_kg, scale_use) = (SELECT CASE WHEN main.jobs.scale_kg>0 THEN main.jobs.scale_kg ELSE s.scale_kg END,
+                                    CASE WHEN main.jobs.scale_kg>0 THEN main.jobs.scale_use ELSE s.scale_use END
+                             FROM src.jobs s WHERE s.id=@2)
+WHERE id=@1", id2, j.SourceId);
+
                     const string cols = "timestamp, latitude, longitude, elevation, speed, heading, yield_kg_ha, moisture, "
                         + "ha_accumulated, sensor1_raw, sensor2_raw, rpm, paddle_hz, min_cycle_ms, gate_rejects";
                     Run(conn, tx, $"INSERT INTO main.yield_data (job_id, {cols}) "

@@ -222,7 +222,7 @@ li { margin: 2px 0; }
 
 <p>The date is the first day with recorded data. The other file is not changed, and the same file can be imported every year without making copies. A year that is not shown is left as it is.</p>
 
-<p>In the Jobs list, imported jobs show the name of their combine instead of a status. They can be viewed, exported and recalculated, but not loaded or resumed. Each combine keeps its own profile and calibrations. Change its name in <strong>Profiles</strong>.</p>
+<p>In the Jobs list, imported jobs show the name of their combine instead of a status. They can be viewed, exported and recalculated, but not loaded or resumed. Each combine keeps its own profile and calibrations. Change its name in <strong>Profiles</strong>. Scale weights entered here are kept when a changed job is replaced, but have to be applied again.</p>
 
 <p>Start the office computer with a new YieldFlo, not with a copy of a combine's database. Jobs in such a copy count as recorded there, and are never replaced.</p>
 
@@ -659,7 +659,7 @@ li { margin: 2px 0; }
 
 <p>If you change a crop's calibration (Sensor Baseline or Yield Factor) <em>after</em> a job was recorded, the job's existing points still reflect the old calibration. Press <strong>Recalculate</strong> in the full-screen toolbar, then confirm the prompt, to re-derive every point's yield from its stored raw sensor reading and repaint the map with the corrected values. The job's total in the Job Report is updated to match. This only affects the selected job and does not change the raw sensor data.</p>
 
-<p>The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job.</p>
+<p>The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job. A corrected job (see Scale weights in section 11) keeps the factor of its scale weight.</p>
 
 <h3>Exporting the map as a PNG</h3>
 
@@ -695,6 +695,27 @@ li { margin: 2px 0; }
 <tr><td><strong>Avg Moisture</strong></td><td>Average grain moisture across all data points</td></tr>
 <tr><td><strong>Data Points</strong></td><td>Number of recorded GPS data points</td></tr>
 </table>
+
+<h3>Scale weights</h3>
+
+<p>Press <strong>Scale Weights</strong> in the Job Report to correct finished jobs to what the scale said, for example in the office after harvest. The active job is not listed; use Whole Field Calibration for that one.</p>
+
+<ol>
+<li>Choose the combine, crop and year</li>
+<li>Touch a job and enter its scale weight. The button at the top right changes between bu and lbs; in metric it is kg</li>
+<li>Check the <strong>Factor</strong> column. A job in orange is more than 15% from the combined factor</li>
+<li>Tick the jobs to correct, press <strong>Apply</strong> and confirm</li>
+</ol>
+
+<p>The weight must be everything hauled off that job and nothing else, as weighed at harvest, before drying or cleaning. Weights are saved as they are entered, so tickets can be added over time.</p>
+
+<p>Each ticked job with a weight is corrected to that weight. A ticked job without one is corrected with the combined factor. Jobs that are not ticked are not changed and don't count in the factor. The map, report and exports follow. Area and sensor readings don't change.</p>
+
+<p>The <strong>Yield Factor</strong> at the bottom comes from all ticked weights together. It can be entered in <strong>Yield Cal</strong> on that combine for next season, if its baseline is close to the one shown. After the sensor is cleaned or zeroed again, check it with a new scale weight.</p>
+
+<p>Leave a job out of the factor if the sensor cut out for long, or if it contains part of another field. Its factor would be wrong.</p>
+
+<p>A corrected job keeps its own factor, so <strong>Recalculate</strong> on the map does not undo it. To remove the correction, enter 0 as its weight. The job is then recalculated with the calibration of its harvest, which is not always what it was recorded with.</p>
 
 <h3>Printing a report</h3>
 

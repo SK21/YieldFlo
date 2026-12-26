@@ -30,6 +30,7 @@ namespace YieldFlo.Forms
             this.lblReportPoints = new System.Windows.Forms.Label();
             this.btnExportCsv = new System.Windows.Forms.Button();
             this.btnPrint = new System.Windows.Forms.Button();
+            this.btnScale = new System.Windows.Forms.Button();
             this.btnReportClose = new System.Windows.Forms.Button();
             this.pnlTitle.SuspendLayout();
             this.pnlContent.SuspendLayout();
@@ -71,6 +72,7 @@ namespace YieldFlo.Forms
             this.pnlContent.Controls.Add(this.lblReportPoints);
             this.pnlContent.Controls.Add(this.btnExportCsv);
             this.pnlContent.Controls.Add(this.btnPrint);
+            this.pnlContent.Controls.Add(this.btnScale);
             this.pnlContent.Controls.Add(this.btnReportClose);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Location = new System.Drawing.Point(2, 50);
@@ -83,7 +85,7 @@ namespace YieldFlo.Forms
             this.lbJobs.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
             this.lbJobs.Location = new System.Drawing.Point(4, 4);
             this.lbJobs.Name = "lbJobs";
-            this.lbJobs.Size = new System.Drawing.Size(552, 130);
+            this.lbJobs.Size = new System.Drawing.Size(552, 134);
             this.lbJobs.TabIndex = 0;
             this.lbJobs.SelectedIndexChanged += new System.EventHandler(this.lbJobs_SelectedIndexChanged);
             //
@@ -183,7 +185,7 @@ namespace YieldFlo.Forms
             this.btnExportCsv.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnExportCsv.Location = new System.Drawing.Point(8, 488);
             this.btnExportCsv.Name = "btnExportCsv";
-            this.btnExportCsv.Size = new System.Drawing.Size(180, 48);
+            this.btnExportCsv.Size = new System.Drawing.Size(268, 48);
             this.btnExportCsv.TabIndex = 8;
             this.btnExportCsv.Text = global::YieldFlo.Language.Lang.lgExportCsv;
             this.btnExportCsv.Click += new System.EventHandler(this.btnExportCsv_Click);
@@ -192,20 +194,31 @@ namespace YieldFlo.Forms
             //
             this.btnPrint.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPrint.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.btnPrint.Location = new System.Drawing.Point(196, 488);
+            this.btnPrint.Location = new System.Drawing.Point(284, 488);
             this.btnPrint.Name = "btnPrint";
-            this.btnPrint.Size = new System.Drawing.Size(170, 48);
+            this.btnPrint.Size = new System.Drawing.Size(268, 48);
             this.btnPrint.TabIndex = 10;
             this.btnPrint.Text = "Print";
             this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
+            //
+            // btnScale
+            //
+            this.btnScale.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnScale.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnScale.Location = new System.Drawing.Point(8, 544);
+            this.btnScale.Name = "btnScale";
+            this.btnScale.Size = new System.Drawing.Size(268, 48);
+            this.btnScale.TabIndex = 11;
+            this.btnScale.Text = global::YieldFlo.Language.Lang.lgScaleWeights;
+            this.btnScale.Click += new System.EventHandler(this.btnScale_Click);
             //
             // btnReportClose
             //
             this.btnReportClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnReportClose.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.btnReportClose.Location = new System.Drawing.Point(374, 488);
+            this.btnReportClose.Location = new System.Drawing.Point(284, 544);
             this.btnReportClose.Name = "btnReportClose";
-            this.btnReportClose.Size = new System.Drawing.Size(178, 48);
+            this.btnReportClose.Size = new System.Drawing.Size(268, 48);
             this.btnReportClose.TabIndex = 9;
             this.btnReportClose.Text = global::YieldFlo.Language.Lang.lgClose;
             this.btnReportClose.Click += new System.EventHandler(this.btnReportClose_Click);
@@ -213,7 +226,7 @@ namespace YieldFlo.Forms
             // frmJobReport
             //
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(564, 596);
+            this.ClientSize = new System.Drawing.Size(564, 652);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTitle);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
@@ -246,6 +259,7 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Label   lblReportPoints;
         private System.Windows.Forms.Button  btnExportCsv;
         private System.Windows.Forms.Button  btnPrint;
+        private System.Windows.Forms.Button  btnScale;
         private System.Windows.Forms.Button  btnReportClose;
     }
 }
