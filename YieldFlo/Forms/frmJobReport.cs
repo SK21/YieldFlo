@@ -79,6 +79,41 @@ namespace YieldFlo.Forms
             btnPrint.ForeColor = Color.White;
         }
 
+        private readonly YearFilter _years = new YearFilter();
+        private readonly ComboBox _cboYear = new ComboBox();
+        private bool _loadingYears, _yearsShown;
+        private const int YearRow = 40;
+
+        // The year list takes a row of its own above the jobs, and only when there is more
+        // than one year.
+        private void ShowYears(bool show)
+        {
+            if (_cboYear.Parent == null)
+            {
+                _cboYear.DropDownStyle = ComboBoxStyle.DropDownList;
+                _cboYear.Font      = lbJobs.Font;
+                _cboYear.BackColor = Color.FromArgb(60, 60, 60);
+                _cboYear.ForeColor = Color.White;
+                _cboYear.Bounds    = new Rectangle(4, 4, 200, 32);
+                _cboYear.Visible   = false;
+                _cboYear.SelectedIndexChanged += (s, e) =>
+                {
+                    if (_loadingYears) return;
+                    _years.Take(_cboYear);
+                    BeginInvoke((Action)LoadJobs);
+                };
+                pnlContent.Controls.Add(_cboYear);
+            }
+            if (show == _yearsShown) return;
+            _yearsShown = show;
+            int dy = show ? YearRow : -YearRow;
+            MaximumSize = MinimumSize = Size.Empty;
+            Height += dy;
+            foreach (Control c in pnlContent.Controls)
+                if (c != _cboYear) c.Top += dy;
+            _cboYear.Visible = show;
+        }
+
         private void LoadJobs()
         {
             lbJobs.Items.Clear();
@@ -94,21 +129,50 @@ namespace YieldFlo.Forms
             foreach (var c in Core.Database.Crops.GetAll())
                 cropMap[c.id] = c.name;
 
-            foreach (var j in Core.Database.Jobs.GetAll())
+            var jobs = Core.Database.Jobs.GetAll();
+            jobs.Sort((a, b) =>
             {
-                string date  = j.startedAt.Length >= 10 ? j.startedAt.Substring(0, 10) : j.startedAt;
+                int c = string.CompareOrdinal(a.date, b.date);      // oldest first, then name
+                if (c == 0) c = string.Compare(a.name, b.name, StringComparison.CurrentCultureIgnoreCase);
+                return c != 0 ? c : a.id.CompareTo(b.id);
+            });
+
+            int active = Core.Collector?.ActiveJobId ?? -1;
+            string activeDate = null;
+            foreach (var j in jobs) if (j.id == active) activeDate = j.date;
+            _loadingYears = true;
+            _years.Fill(_cboYear, jobs.ConvertAll(j => j.date), activeDate);
+            _loadingYears = false;
+            ShowYears(_years.HasChoice);
+
+            foreach (var j in jobs)
+            {
+                if (!_years.Shows(j.date)) continue;
+                string date  = j.date;
+                string state = j.combine.Length > 0 ? j.combine : LangCodes.JobStatus(j.status);
                 string fname = j.fieldId > 0 && fieldMap.TryGetValue(j.fieldId, out string fn) ? fn : "";
                 string cname = cropMap.TryGetValue(j.cropId, out string cn) ? cn : "";
                 string entry = string.IsNullOrEmpty(fname)
-                    ? $"{j.name}  |  {date}  |  {LangCodes.JobStatus(j.status)}"
-                    : $"{j.name}  |  {date}  |  {LangCodes.JobStatus(j.status)}  |  {fname}";
+                    ? $"{j.name}  |  {date}  |  {state}"
+                    : $"{j.name}  |  {date}  |  {state}  |  {fname}";
                 lbJobs.Items.Add(entry);
                 _jobs.Add((j.id, j.name, date, j.ha, j.kg, fname, cname, j.cropId, j.headerId, j.notes));
             }
 
             int activeId  = Core.Collector?.ActiveJobId ?? -1;
             int activeIdx = activeId > 0 ? _jobs.FindIndex(j => j.id == activeId) : -1;
-            lbJobs.SelectedIndex = activeIdx >= 0 ? activeIdx : (_jobs.Count > 0 ? 0 : -1);
+            lbJobs.SelectedIndex = activeIdx >= 0 ? activeIdx : NewestJob();
+        }
+
+        private int NewestJob()
+        {
+            int best = -1;
+            for (int i = 0; i < _jobs.Count; i++)
+            {
+                int c = best < 0 ? 1 : string.CompareOrdinal(_jobs[i].startedAt, _jobs[best].startedAt);
+                if (c > 0 || (c == 0 && _jobs[i].id > _jobs[best].id)) best = i;
+            }
+            return best;
         }
 
         private void lbJobs_SelectedIndexChanged(object sender, EventArgs e)

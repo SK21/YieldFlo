@@ -22,6 +22,7 @@ namespace YieldFlo.Forms
             this.btnMiniClose  = new System.Windows.Forms.Button();
             this.pnlToolbar       = new System.Windows.Forms.Panel();
             this.cboJob           = new System.Windows.Forms.ComboBox();
+            this.cboYear          = new System.Windows.Forms.ComboBox();
             this.btnZoomOutFull   = new System.Windows.Forms.Button();
             this.btnZoomInFull    = new System.Windows.Forms.Button();
             this.btnFollow        = new System.Windows.Forms.Button();
@@ -100,6 +101,13 @@ namespace YieldFlo.Forms
             this.pnlToolbar.Bounds    = new System.Drawing.Rectangle(0, 0, 800, 48);
             this.pnlToolbar.Visible   = false;
 
+            this.cboYear.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboYear.Font          = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
+            this.cboYear.BackColor     = System.Drawing.Color.FromArgb(50, 60, 75);
+            this.cboYear.ForeColor     = System.Drawing.Color.White;
+            this.cboYear.Visible       = false;
+            this.cboYear.SelectedIndexChanged += new System.EventHandler(this.cboYear_SelectedIndexChanged);
+
             this.cboJob.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboJob.Font          = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
             this.cboJob.BackColor     = System.Drawing.Color.FromArgb(50, 60, 75);
@@ -168,7 +176,7 @@ namespace YieldFlo.Forms
             this.btnClose.Click    += new System.EventHandler(this.btnClose_Click);
 
             this.pnlToolbar.Controls.AddRange(new System.Windows.Forms.Control[] {
-                cboJob, btnFollow, btnZoomOutFull, btnZoomInFull, btnPrint, btnRecalc, btnClose });
+                cboYear, cboJob, btnFollow, btnZoomOutFull, btnZoomInFull, btnPrint, btnRecalc, btnClose });
 
             // ── Legend (full mode only) ────────────────────────────────────────
             this.picLegend.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
@@ -200,6 +208,7 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Button  btnZoomIn;
         private System.Windows.Forms.Button  btnMiniClose;
         private System.Windows.Forms.Panel    pnlToolbar;
+        private System.Windows.Forms.ComboBox cboYear;
         private System.Windows.Forms.ComboBox cboJob;
         private System.Windows.Forms.Button   btnZoomOutFull;
         private System.Windows.Forms.Button   btnZoomInFull;

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using YieldFlo.Classes;
+using YieldFlo.Database;
 using YieldFlo.Language;
 
 namespace YieldFlo.Forms
@@ -16,11 +18,11 @@ namespace YieldFlo.Forms
         private readonly List<int> _profileIds = new List<int>();
         private readonly List<int> _fieldIds   = new List<int>();
 
-        private readonly List<(int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double ha, double kg, string fieldName, string notes)> _jobData
-            = new List<(int, string, string, string, int, int, int, int, double, double, string, string)>();
+        private readonly List<(int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double ha, double kg, string fieldName, string notes, bool imported, string combine)> _jobData
+            = new List<(int, string, string, string, int, int, int, int, double, double, string, string, bool, string)>();
 
         private int  _sortCol = 2;   // Date by default
-        private bool _sortAsc = false; // newest first
+        private bool _sortAsc = true;  // oldest first
         private bool _creatingNew = false;  // true between New (prepare) and Save (commit)
 
         private string[] _colNames;
@@ -99,6 +101,8 @@ namespace YieldFlo.Forms
         private void UpdateResume()
         {
             btnResume.Enabled = Core.Collector.ActiveJobId <= 0 && Core.Database.Jobs.LastClosed() > 0;
+            // The import holds the database, and a recording job needs it every second.
+            btnImport.Enabled = Core.Collector.ActiveJobId <= 0;
         }
 
         private void RefreshFieldCombo()
@@ -138,11 +142,23 @@ namespace YieldFlo.Forms
 
         private void RefreshProfileCombo()
         {
-            int cur = cboProfile.SelectedIndex >= 0 ? _profileIds[cboProfile.SelectedIndex] : -1;
+            FillProfiles(cboProfile.SelectedIndex >= 0 ? _profileIds[cboProfile.SelectedIndex] : -1);
+        }
+
+        /// <summary>
+        /// Lists this combine's profiles and selects one. Another combine's profile is only
+        /// listed when it is the one to select, for a job imported from it.
+        /// </summary>
+        private void FillProfiles(int selectId)
+        {
+            var imported = Core.Database.Profiles.ImportedIds();
             cboProfile.Items.Clear(); _profileIds.Clear();
             foreach (var p in Core.Database.Profiles.GetAll())
-            { cboProfile.Items.Add(p.name); _profileIds.Add(p.id); }
-            int idx = _profileIds.IndexOf(cur);
+            {
+                if (imported.Contains(p.id) && p.id != selectId) continue;
+                cboProfile.Items.Add(p.name); _profileIds.Add(p.id);
+            }
+            int idx = _profileIds.IndexOf(selectId);
             cboProfile.SelectedIndex = idx >= 0 ? idx : (cboProfile.Items.Count > 0 ? 0 : -1);
         }
 
@@ -180,7 +196,6 @@ namespace YieldFlo.Forms
         {
             cboCrop.Items.Clear();    _cropIds.Clear();
             cboHeader.Items.Clear();  _headerIds.Clear();
-            cboProfile.Items.Clear(); _profileIds.Clear();
             cboField.Items.Clear();   _fieldIds.Clear();
 
             foreach (var c in Core.Database.Crops.GetAll())
@@ -188,9 +203,6 @@ namespace YieldFlo.Forms
 
             foreach (var h in Core.Database.Headers.GetAll())
             { double w = Props.IsMetric ? h.widthM : h.widthM * 3.28084; string wu = Props.LengthUnit; string wf = Props.IsMetric ? "F2" : "F1"; cboHeader.Items.Add($"{h.name}  ({w.ToString(wf)} {wu})"); _headerIds.Add(h.id); }
-
-            foreach (var p in Core.Database.Profiles.GetAll())
-            { cboProfile.Items.Add(p.name); _profileIds.Add(p.id); }
 
             cboField.Items.Add(Lang.lgNone); _fieldIds.Add(-1);
             foreach (var f in Core.Database.Fields.GetAll())
@@ -205,8 +217,7 @@ namespace YieldFlo.Forms
             cboCrop.SelectedIndex = ci >= 0 ? ci : (cboCrop.Items.Count > 0 ? 0 : -1);
             int hi = _headerIds.IndexOf(Core.ActiveHeaderId);
             cboHeader.SelectedIndex = hi >= 0 ? hi : (cboHeader.Items.Count > 0 ? 0 : -1);
-            int pi = _profileIds.IndexOf(Core.ActiveProfileId);
-            cboProfile.SelectedIndex = pi >= 0 ? pi : (cboProfile.Items.Count > 0 ? 0 : -1);
+            FillProfiles(Core.ActiveProfileId);
             cboField.SelectedIndex = 0;  // default "(none)"
             txtJobName.Text = Lang.lgJobNamePrefix + DateTime.Now.ToString("yyyyMMdd-HHmm");
         }
@@ -218,8 +229,7 @@ namespace YieldFlo.Forms
             {
                 int fi = _fieldIds.IndexOf(j.fieldId);
                 string fname = fi > 0 ? (string)cboField.Items[fi] : "";
-                string date  = j.startedAt.Length >= 10 ? j.startedAt.Substring(0, 10) : j.startedAt;
-                _jobData.Add((j.id, j.name, j.status, date, j.profileId, j.cropId, j.headerId, j.fieldId, j.ha, j.kg, fname, j.notes));
+                _jobData.Add((j.id, j.name, j.status, j.date, j.profileId, j.cropId, j.headerId, j.fieldId, j.ha, j.kg, fname, j.notes, j.imported, j.combine));
             }
             SortJobs();
             UpdateResume();
@@ -233,7 +243,7 @@ namespace YieldFlo.Forms
             {
                 var j = _jobData[i];
                 var item = lvJobs.Items.Add(j.jobName);
-                item.SubItems.Add(LangCodes.JobStatus(j.status));
+                item.SubItems.Add(StatusText(j.imported, j.combine, j.status));
                 item.SubItems.Add(j.startedAt);
                 item.SubItems.Add(Props.DisplayArea(j.ha).ToString("F1"));
                 item.SubItems.Add(j.fieldName);
@@ -242,6 +252,10 @@ namespace YieldFlo.Forms
             if (newSel >= 0) { lvJobs.Items[newSel].Selected = true; lvJobs.Items[newSel].EnsureVisible(); }
         }
 
+        // Which combine an imported job came from; it is always complete.
+        private static string StatusText(bool imported, string combine, string status) =>
+            imported && combine.Length > 0 ? combine : LangCodes.JobStatus(status);
+
         private void SortJobs()
         {
             _jobData.Sort((a, b) =>
@@ -249,12 +263,14 @@ namespace YieldFlo.Forms
                 int cmp = _sortCol switch
                 {
                     0 => string.Compare(a.jobName,   b.jobName,   StringComparison.OrdinalIgnoreCase),
-                    1 => string.Compare(a.status,    b.status,    StringComparison.OrdinalIgnoreCase),
+                    1 => string.Compare(StatusText(a.imported, a.combine, a.status), StatusText(b.imported, b.combine, b.status), StringComparison.CurrentCultureIgnoreCase),
                     2 => string.Compare(a.startedAt, b.startedAt, StringComparison.Ordinal),
                     3 => a.ha.CompareTo(b.ha),
                     4 => string.Compare(a.fieldName, b.fieldName, StringComparison.OrdinalIgnoreCase),
                     _ => 0
                 };
+                if (cmp == 0) cmp = string.Compare(a.jobName, b.jobName, StringComparison.CurrentCultureIgnoreCase);
+                if (cmp == 0) cmp = a.jobId.CompareTo(b.jobId);
                 return _sortAsc ? cmp : -cmp;
             });
             for (int i = 0; i < lvJobs.Columns.Count; i++)
@@ -269,7 +285,15 @@ namespace YieldFlo.Forms
             // Prefer the currently active job; fall back to the most recent
             int activeId = Core.Collector.ActiveJobId;
             int idx = activeId > 0 ? _jobData.FindIndex(j => j.jobId == activeId) : -1;
-            if (idx < 0) idx = 0;
+            if (idx < 0)
+            {
+                idx = 0;
+                for (int i = 1; i < _jobData.Count; i++)
+                {
+                    int c = string.CompareOrdinal(_jobData[i].startedAt, _jobData[idx].startedAt);
+                    if (c > 0 || (c == 0 && _jobData[i].jobId > _jobData[idx].jobId)) idx = i;
+                }
+            }
 
             lvJobs.Items[idx].Selected = true;
             lvJobs.Items[idx].EnsureVisible();
@@ -306,8 +330,8 @@ namespace YieldFlo.Forms
             int hi = _headerIds.IndexOf(job.headerId);
             if (hi >= 0) cboHeader.SelectedIndex = hi;
 
-            int pi = _profileIds.IndexOf(job.profileId);
-            if (pi >= 0) cboProfile.SelectedIndex = pi;
+            FillProfiles(job.profileId);
+            btnLoad.Enabled = !job.imported;
 
             int fi = _fieldIds.IndexOf(job.fieldId);
             cboField.SelectedIndex = fi >= 0 ? fi : 0;
@@ -409,6 +433,55 @@ namespace YieldFlo.Forms
             StartSelectedJob(_jobData[idx]);
         }
 
+        // ── Import (jobs from another combine's database) ─────────────────────
+        private void btnImport_Click(object sender, EventArgs e)
+        {
+            string path;
+            using (var ofd = new OpenFileDialog())
+            {
+                ofd.Title  = Lang.lgImportPickFile;
+                ofd.Filter = "YieldFlo (*.db)|*.db";
+                string last = Properties.Settings.Default.LastImportFolder;
+                if (!string.IsNullOrEmpty(last) && Directory.Exists(last)) ofd.InitialDirectory = last;
+                if (ofd.ShowDialog(this) != DialogResult.OK) return;
+                path = ofd.FileName;
+            }
+            Properties.Settings.Default.LastImportFolder = Path.GetDirectoryName(path);
+            Properties.Settings.Default.Save();
+
+            if (string.Equals(Path.GetFullPath(path), Path.GetFullPath(Core.Database.FilePath), StringComparison.OrdinalIgnoreCase))
+            { Props.ShowMessage(Lang.lgImportSameFile, "", 3000, true); return; }
+
+            JobImporter importer;
+            Cursor = Cursors.WaitCursor;
+            try { importer = new JobImporter(Core.Database.FilePath, path); }
+            catch (Exception ex)
+            {
+                Props.WriteErrorLog("frmMenuJobs/Import: " + ex.Message);
+                Props.ShowMessage(Lang.lgImportFailed + " " + ex.Message, "", 5000, true);
+                return;
+            }
+            finally { Cursor = Cursors.Default; }
+
+            bool changed;
+            using (importer)
+            using (var frm = new frmMenuJobsImport(importer))
+            {
+                frm.ShowDialog(this);
+                changed = frm.Imported;
+            }
+            if (!changed) return;
+
+            LoadCombos();
+            LoadRecentJobs();
+            SelectInitialJob();
+            Core.RaiseFieldListChanged();
+            Core.RaiseCropListChanged();
+            Core.RaiseHeaderListChanged();
+            Core.RaiseProfileListChanged();
+            Core.RaiseJobStateChanged();        // the map and report lists
+        }
+
         // ── Save (create new or update existing) ─────────────────────────────
         private void btnSave_Click(object sender, EventArgs e)
         {
@@ -483,8 +556,11 @@ namespace YieldFlo.Forms
             btnSave.Enabled = btnLoad.Enabled = btnDelete.Enabled = false;
         }
 
-        private void StartSelectedJob((int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double ha, double kg, string fieldName, string notes) job)
+        private void StartSelectedJob((int jobId, string jobName, string status, string startedAt, int profileId, int cropId, int headerId, int fieldId, double ha, double kg, string fieldName, string notes, bool imported, string combine) job)
         {
+            // Recording into it would mix this combine's grain with the other one's.
+            if (job.imported) { Props.ShowMessage(Lang.lgImportedNoLoad, "", 3000, true); return; }
+
             int activeId = Core.Collector.ActiveJobId;
             if (activeId > 0 && activeId != job.jobId)
             {

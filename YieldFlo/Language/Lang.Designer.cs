@@ -341,5 +341,24 @@ namespace YieldFlo.Language
         internal static string lgOtherField             => Get("lgOtherField");
         internal static string lgSensorBlocked          => Get("lgSensorBlocked");
         internal static string lgSensorWarning          => Get("lgSensorWarning");
+        internal static string lgTitleImportJobs        => Get("lgTitleImportJobs");
+        internal static string lgImportPickFile         => Get("lgImportPickFile");
+        internal static string lgImportSameFile         => Get("lgImportSameFile");
+        internal static string lgImportNotYieldFlo      => Get("lgImportNotYieldFlo");
+        internal static string lgImportFailed           => Get("lgImportFailed");
+        internal static string lgImportedNoLoad         => Get("lgImportedNoLoad");
+        internal static string lgImportFrom             => Get("lgImportFrom");
+        internal static string lgAllYears               => Get("lgAllYears");
+        internal static string lgSelectNone             => Get("lgSelectNone");
+        internal static string lgColCrop                => Get("lgColCrop");
+        internal static string lgImportChanged          => Get("lgImportChanged");
+        internal static string lgImportImported         => Get("lgImportImported");
+        internal static string lgImportExisting         => Get("lgImportExisting");
+        internal static string lgImportRejected         => Get("lgImportRejected");
+        internal static string lgImportNoData           => Get("lgImportNoData");
+        internal static string lgImportNoneTicked       => Get("lgImportNoneTicked");
+        internal static string lgImportPrompt           => Get("lgImportPrompt");
+        internal static string lgImportReplaceWarning   => Get("lgImportReplaceWarning");
+        internal static string lgImportDone             => Get("lgImportDone");
     }
 }

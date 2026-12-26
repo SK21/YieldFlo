@@ -1,6 +1,7 @@
 using System.Data.SQLite;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using YieldFlo.Classes;
 
 namespace YieldFlo.Database
@@ -61,13 +62,20 @@ namespace YieldFlo.Database
             cmd.ExecuteNonQuery();
         }
 
-        public List<(int id, string name, string status, string startedAt, double ha, double kg, int profileId, int cropId, int headerId, int fieldId, string notes)> GetAll()
+        /// <summary>
+        /// date is the local day of the first recorded point, or of the start when nothing is
+        /// recorded. combine is the profile name of a job imported from another combine, else empty.
+        /// </summary>
+        public List<(int id, string name, string status, string startedAt, double ha, double kg, int profileId, int cropId, int headerId, int fieldId, string notes, string date, bool imported, string combine)> GetAll()
         {
-            var result = new List<(int, string, string, string, double, double, int, int, int, int, string)>();
+            var result = new List<(int, string, string, string, double, double, int, int, int, int, string, string, bool, string)>();
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var cmd = new SQLiteCommand(
-                "SELECT id, name, status, started_at, total_ha, total_kg, profile_id, crop_id, header_id, field_id, notes FROM jobs ORDER BY id DESC", conn);
+                "SELECT id, name, status, started_at, total_ha, total_kg, profile_id, crop_id, header_id, field_id, notes, " +
+                "(SELECT y.timestamp FROM yield_data y WHERE y.job_id=jobs.id ORDER BY y.id LIMIT 1), " +
+                "import_sig<>'', (SELECT p.name FROM profiles p WHERE p.id=jobs.profile_id) " +
+                "FROM jobs ORDER BY id DESC", conn);
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
                 result.Add((reader.GetInt32(0), reader.GetString(1), reader.GetString(2),
@@ -76,8 +84,20 @@ namespace YieldFlo.Database
                             reader.IsDBNull(7) ? -1 : reader.GetInt32(7),
                             reader.IsDBNull(8) ? -1 : reader.GetInt32(8),
                             reader.IsDBNull(9) ? -1 : reader.GetInt32(9),
-                            reader.IsDBNull(10) ? "" : reader.GetString(10)));
+                            reader.IsDBNull(10) ? "" : reader.GetString(10),
+                            LocalDay(reader.IsDBNull(11) ? reader.GetString(3) : reader.GetString(11)),
+                            reader.GetInt64(12) != 0,
+                            reader.GetInt64(12) != 0 && !reader.IsDBNull(13) ? reader.GetString(13) : ""));
             return result;
+        }
+
+        /// <summary>yyyy-MM-dd here, from a stored UTC time.</summary>
+        public static string LocalDay(string utc)
+        {
+            if (DateTime.TryParse(utc, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var t))
+                return t.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return utc.Length >= 10 ? utc.Substring(0, 10) : utc;
         }
 
         public void Update(int jobId, string name, int cropId, int headerId, int profileId, int fieldId = -1, string notes = "")
@@ -96,13 +116,13 @@ namespace YieldFlo.Database
             cmd.ExecuteNonQuery();
         }
 
-        /// <summary>The job stopped most recently, or -1.</summary>
+        /// <summary>The job recorded here that was stopped most recently, or -1.</summary>
         public int LastClosed()
         {
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var cmd = new SQLiteCommand(
-                "SELECT id FROM jobs WHERE status='Complete' ORDER BY ended_at DESC, id DESC LIMIT 1", conn);
+                "SELECT id FROM jobs WHERE status='Complete' AND import_sig='' ORDER BY ended_at DESC, id DESC LIMIT 1", conn);
             object id = cmd.ExecuteScalar();
             return id == null ? -1 : Convert.ToInt32(id);
         }
@@ -358,6 +378,18 @@ VALUES
                             reader.IsDBNull(4) ? 0.0125 : reader.GetDouble(4),
                             reader.IsDBNull(5) ? 0.001  : reader.GetDouble(5),
                             reader.IsDBNull(6) ? 0.0    : reader.GetDouble(6)));
+            return result;
+        }
+
+        /// <summary>Profiles that came with imported jobs. They belong to other combines.</summary>
+        public HashSet<int> ImportedIds()
+        {
+            var result = new HashSet<int>();
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            using var cmd = new SQLiteCommand("SELECT id FROM profiles WHERE imported<>0", conn);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read()) result.Add(reader.GetInt32(0));
             return result;
         }
 
@@ -693,7 +725,7 @@ SELECT last_insert_rowid();", conn);
             conn.Open();
             using var cmd = new SQLiteCommand(
                 "SELECT datetime(calibrated_at, 'localtime') FROM calibrations " +
-                "WHERE profile_id=@p AND crop_id=@c ORDER BY id DESC LIMIT 1", conn);
+                "WHERE profile_id=@p AND crop_id=@c AND imported=0 ORDER BY id DESC LIMIT 1", conn);
             cmd.Parameters.AddWithValue("@p", profileId);
             cmd.Parameters.AddWithValue("@c", cropId);
             if (cmd.ExecuteScalar() is string s && DateTime.TryParse(s, out var dt))
@@ -707,8 +739,36 @@ SELECT last_insert_rowid();", conn);
             conn.Open();
             using var cmd = new SQLiteCommand(
                 "SELECT sensor_baseline, yield_factor, processing_delay_sec " +
-                "FROM calibrations WHERE profile_id=@p AND crop_id=@c " +
+                "FROM calibrations WHERE profile_id=@p AND crop_id=@c AND imported=0 " +
                 "ORDER BY id DESC LIMIT 1", conn);
+            cmd.Parameters.AddWithValue("@p", profileId);
+            cmd.Parameters.AddWithValue("@c", cropId);
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+                return (reader.GetDouble(0), reader.GetDouble(1), reader.GetInt32(2));
+            return (0, 1, 10);  // defaults
+        }
+
+        /// <summary>
+        /// The calibration to recalculate a job with: the last one saved up to six months after
+        /// the job's last point, so a later year's does not change an old job. With none that
+        /// early, the first one saved after.
+        /// </summary>
+        public (double baseline, double yieldFactor, int delaySec) GetForJob(int jobId, int profileId, int cropId)
+        {
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            using var cmd = new SQLiteCommand(@"
+WITH lim AS (SELECT datetime(COALESCE(
+        (SELECT timestamp FROM yield_data WHERE job_id=@j ORDER BY id DESC LIMIT 1),
+        (SELECT started_at FROM jobs WHERE id=@j)), '+6 months') AS t)
+SELECT sensor_baseline, yield_factor, processing_delay_sec
+FROM calibrations, lim WHERE profile_id=@p AND crop_id=@c
+ORDER BY calibrated_at > lim.t,
+         CASE WHEN calibrated_at > lim.t THEN julianday(calibrated_at) ELSE -julianday(calibrated_at) END,
+         CASE WHEN calibrated_at > lim.t THEN id ELSE -id END
+LIMIT 1", conn);
+            cmd.Parameters.AddWithValue("@j", jobId);
             cmd.Parameters.AddWithValue("@p", profileId);
             cmd.Parameters.AddWithValue("@c", cropId);
             using var reader = cmd.ExecuteReader();

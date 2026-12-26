@@ -198,6 +198,9 @@ namespace YieldFlo.Forms
             gmap.MaxZoom         = 20;
             gmap.Zoom            = 16;
             gmap.ShowCenter      = false;
+            gmap.ScaleMode       = ScaleModes.Fractional;    // see CenterOnData
+            gmap.MouseWheelZoomEnabled = false;             // whole steps only
+            gmap.MouseWheel     += Gmap_MouseWheel;
             gmap.PolygonsEnabled = true;
             gmap.MarkersEnabled  = false;
             gmap.RoutesEnabled   = false;
@@ -218,7 +221,7 @@ namespace YieldFlo.Forms
         {
             int active = Core.Collector?.ActiveJobId ?? -1;
             int idx = cboJob.SelectedIndex;
-            return idx >= 0 && idx < _jobIds.Count && (active > 0 ? _jobIds[idx] == active : idx == 0);
+            return idx >= 0 && idx < _jobIds.Count && _jobIds[idx] == (active > 0 ? active : _newestId);
         }
 
         // Turning it off goes back to north-up, at the same place and zoom.
@@ -228,6 +231,7 @@ namespace YieldFlo.Forms
             btnFollow.BackColor = on ? Color.FromArgb(0, 110, 0) : btnZoomInFull.BackColor;
             if (on)
             {
+                gmap.Zoom = Math.Floor(gmap.Zoom);      // whole steps while the map turns
                 Core_UpdateDisplay(this, EventArgs.Empty);
             }
             else if (!_isMini)
@@ -278,6 +282,7 @@ namespace YieldFlo.Forms
                 btnPrint.Location       = new Point(wa.Width - 314, 6);
                 btnRecalc.Location      = new Point(wa.Width - 530, 6);
                 btnFollow.Location      = new Point(wa.Width - 580, 6);
+                LayoutJobCombos();
 
                 // gmap is first in the Controls collection (= top of z-order);
                 // make sure the toolbar paints above it.
@@ -341,28 +346,82 @@ namespace YieldFlo.Forms
 
         // ── Job combo ────────────────────────────────────────────────────────
 
+        private readonly List<string> _jobNames = new List<string>();
+        private readonly YearFilter _years = new YearFilter();
+        private ColumnList _jobColumns;
+        private int _newestId = -1;         // the newest job in the list
+
         private void LoadJobCombo()
         {
-            cboJob.Items.Clear();
             _jobIds.Clear();
-            foreach (var j in Core.Database.Jobs.GetAll())
+            _jobNames.Clear();
+            var rows = new List<string[]>();
+            string newestDate = "";
+            _newestId = -1;
+
+            var jobs = Core.Database.Jobs.GetAll();
+            jobs.Sort((a, b) =>
             {
-                cboJob.Items.Add(j.name);
+                int c = string.CompareOrdinal(a.date, b.date);      // oldest first, then name
+                if (c == 0) c = string.Compare(a.name, b.name, StringComparison.CurrentCultureIgnoreCase);
+                return c != 0 ? c : a.id.CompareTo(b.id);
+            });
+
+            // The job being recorded has to be in the list.
+            int active = Core.Collector?.ActiveJobId ?? -1;
+            string activeDate = null;
+            foreach (var j in jobs) if (j.id == active) activeDate = j.date;
+            _years.Fill(cboYear, jobs.ConvertAll(j => j.date), activeDate);
+
+            foreach (var j in jobs)
+            {
+                if (!_years.Shows(j.date)) continue;
+                rows.Add(new[] { j.name, j.date, j.combine });
                 _jobIds.Add(j.id);
+                _jobNames.Add(j.name);
+                int c = string.CompareOrdinal(j.date, newestDate);
+                if (c > 0 || (c == 0 && j.id > _newestId)) { newestDate = j.date; _newestId = j.id; }
             }
+            if (_jobColumns == null) _jobColumns = new ColumnList(cboJob);
+            _jobColumns.SetRows(rows);
+            LayoutJobCombos();
+        }
+
+        // The year list only shows when there is more than one year.
+        private void LayoutJobCombos()
+        {
+            int left = _years.HasChoice ? 118 : 8;
+            int full = (_jobColumns?.FullWidth ?? 0) + SystemInformation.VerticalScrollBarWidth + 8;
+            int right = System.Math.Max(388, System.Math.Min(btnFollow.Left - 12, left + full));
+            cboYear.Visible = _years.HasChoice;
+            cboYear.Bounds  = new Rectangle(8, 6, 104, 36);
+            cboJob.Bounds   = new Rectangle(left, 6, right - left, 36);
+            cboJob.DropDownWidth = System.Math.Max(cboJob.Width, full);
+        }
+
+        private void cboYear_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_reloadingCombo) return;
+            _years.Take(cboYear);
+            _reloadingCombo = true;
+            LoadJobCombo();
+            SelectCurrentJob();
+            _reloadingCombo = false;
+            if (_follow) SetFollow(false);
+            LoadYieldData();
         }
 
         private void SelectCurrentJob()
         {
             int targetId = Core.Collector?.ActiveJobId ?? -1;
-            if (targetId <= 0 && _jobIds.Count > 0) targetId = _jobIds[0];
+            if (targetId <= 0) targetId = _newestId;
 
             int idx = _jobIds.IndexOf(targetId);
             cboJob.SelectedIndex = idx >= 0 ? idx : (_jobIds.Count > 0 ? 0 : -1);
 
             int sel = cboJob.SelectedIndex;
-            lblMiniJob.Text = (sel >= 0 && sel < cboJob.Items.Count)
-                ? (string)cboJob.Items[sel]
+            lblMiniJob.Text = (sel >= 0 && sel < _jobNames.Count)
+                ? _jobNames[sel]
                 : Lang.lgNoJobs;
         }
 
@@ -764,33 +823,64 @@ namespace YieldFlo.Forms
 
         private void CenterOnData(List<YieldDataPoint> points)
         {
-            double minLat = double.MaxValue, maxLat = double.MinValue;
-            double minLon = double.MaxValue, maxLon = double.MinValue;
-            foreach (var pt in points)
-            {
-                if (pt.Latitude  < minLat) minLat = pt.Latitude;
-                if (pt.Latitude  > maxLat) maxLat = pt.Latitude;
-                if (pt.Longitude < minLon) minLon = pt.Longitude;
-                if (pt.Longitude > maxLon) maxLon = pt.Longitude;
-            }
-            if (minLat > maxLat) return;
+            if (points.Count == 0) return;
+            // Without a stray patch far away: up to 1% of the points at each end, when they
+            // more than double the size.
+            var lat = points.ConvertAll(p => p.Latitude);  lat.Sort();
+            var lon = points.ConvertAll(p => p.Longitude); lon.Sort();
+            int last = points.Count - 1, cut = points.Count / 100;
+            bool Stray(List<double> v) => v[last] - v[0] > 2.0 * (v[last - cut] - v[cut]) + 0.0005;
+            if (!Stray(lat) && !Stray(lon)) cut = 0;
+            double minLat = lat[cut], maxLat = lat[last - cut];
+            double minLon = lon[cut], maxLon = lon[last - cut];
 
             gmap.Position = new PointLatLng((minLat + maxLat) / 2.0, (minLon + maxLon) / 2.0);
 
             // Zoom to fit bbox — ZoomAndCenterMarkers only works for marker overlays
-            double dLon = Math.Max(0.0001, (maxLon - minLon) * 1.4);
-            double dLat = Math.Max(0.0001, (maxLat - minLat) * 1.4);
+            double dLon = Math.Max(0.0005, (maxLon - minLon) * 1.1);
+            double dLat = Math.Max(0.0005, (maxLat - minLat) * 1.1);
             int w = gmap.Width  > 0 ? gmap.Width  : 300;
             int h = gmap.Height > 0 ? gmap.Height : 270;
-            int zLon = (int)Math.Floor(Math.Log(360.0 * w / (256.0 * dLon), 2));
-            int zLat = (int)Math.Floor(Math.Log(180.0 * h / (256.0 * dLat), 2));
-            gmap.Zoom = Math.Max(gmap.MinZoom, Math.Min(gmap.MaxZoom, Math.Min(zLon, zLat)));
+            // Map tiles stretch north-south by 1/cos(latitude).
+            double cosLat = Math.Cos((minLat + maxLat) / 2.0 * Math.PI / 180.0);
+            double zLon = Math.Log(360.0 * w / (256.0 * dLon), 2);
+            double zLat = Math.Log(360.0 * cosLat * h / (256.0 * dLat), 2);
+            double zoom = Math.Max(gmap.MinZoom, Math.Min(gmap.MaxZoom, Math.Min(zLon, zLat)));
+
+            // A whole step doubles the size, so rounding down can leave a field half the size
+            // of the screen. Following the combine turns the map, and keeps to whole steps.
+            gmap.Zoom = _isMini || _follow ? Math.Floor(zoom) : zoom;
         }
+
 
         // ── Toolbar buttons ───────────────────────────────────────────────────
 
-        private void btnZoomIn_Click(object sender, EventArgs e)  => gmap.Zoom = Math.Min(gmap.MaxZoom, gmap.Zoom + 1);
-        private void btnZoomOut_Click(object sender, EventArgs e) => gmap.Zoom = Math.Max(gmap.MinZoom, gmap.Zoom - 1);
+        private void btnZoomIn_Click(object sender, EventArgs e)  => ZoomBy(0.5);
+        private void btnZoomOut_Click(object sender, EventArgs e) => ZoomBy(-0.5);
+
+        // One is twice the size. The steps start from the zoom shown, so in and out again
+        // comes back to the same picture, also from a field fitted to the screen.
+        private void ZoomBy(double step)
+        {
+            double zoom = gmap.Zoom + step;
+            if (_isMini || _follow)     // whole steps, see CenterOnData
+                zoom = step > 0 ? Math.Floor(gmap.Zoom) + 1 : Math.Ceiling(gmap.Zoom) - 1;
+            gmap.Zoom = Math.Max(gmap.MinZoom, Math.Min(gmap.MaxZoom, zoom));
+        }
+
+        // Keeps the ground under the pointer where it is, except when the map is centred on
+        // the combine.
+        private void Gmap_MouseWheel(object sender, MouseEventArgs e)
+        {
+            if (e.Delta == 0) return;
+            PointLatLng ground = gmap.FromLocalToLatLng(e.X, e.Y);
+            ZoomBy(e.Delta > 0 ? 0.25 : -0.25);
+            if (_isMini || _follow) return;
+
+            GPoint now = gmap.FromLatLngToLocal(ground);
+            gmap.Position = gmap.FromLocalToLatLng(
+                gmap.Width / 2 + (int)now.X - e.X, gmap.Height / 2 + (int)now.Y - e.Y);
+        }
 
         private void btnMiniClose_Click(object sender, EventArgs e) => this.Close();
         private void btnClose_Click(object sender, EventArgs e)    => this.Close();
@@ -801,11 +891,11 @@ namespace YieldFlo.Forms
             if (idx < 0 || idx >= _jobIds.Count) return;
 
             int jobId = _jobIds[idx];
-            string jobName = (string)cboJob.Items[idx];
+            string jobName = _jobNames[idx];
             string date = "";
             foreach (var j in Core.Database.Jobs.GetAll())
             {
-                if (j.id == jobId) { date = j.startedAt.Length >= 10 ? j.startedAt.Substring(0, 10) : j.startedAt; break; }
+                if (j.id == jobId) { date = j.date; break; }
             }
 
             string safeName = string.Concat((jobName + "_" + date).Split(Path.GetInvalidFileNameChars()));
@@ -843,7 +933,8 @@ namespace YieldFlo.Forms
         }
 
         // Re-derives every point's yield in the selected job from its stored raw
-        // sensor reading using the crop's CURRENT calibration, then repaints. Only
+        // sensor reading using the crop's latest calibration for that harvest (see
+        // CalibrationRepo.GetForJob), then repaints. Only
         // the recompute is new — RebuildSwaths already recolors purely from the
         // stored YieldRate, so no drawing logic changes.
         private void btnRecalc_Click(object sender, EventArgs e)
@@ -869,7 +960,7 @@ namespace YieldFlo.Forms
             foreach (var h in Core.Database.Headers.GetAll())
                 if (h.id == headerId) { headerWidthM = h.widthM; break; }
 
-            var cal = Core.Database.Calibrations.GetLatest(profileId, cropId);
+            var cal = Core.Database.Calibrations.GetForJob(jobId, profileId, cropId);
             var (rows, newTotal) = Core.Database.YieldData.RecalculateJob(
                 jobId, cal.baseline, cal.yieldFactor, headerWidthM);
 

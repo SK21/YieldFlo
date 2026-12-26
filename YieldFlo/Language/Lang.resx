@@ -289,7 +289,7 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <data name="lgJobReport" xml:space="preserve"><value>Job Report</value></data>
   <data name="lgPrint" xml:space="preserve"><value>Print</value></data>
   <data name="lgRecalcMap" xml:space="preserve"><value>Recalculate</value></data>
-  <data name="lgRecalcMapPrompt" xml:space="preserve"><value>Recalculate this job's yield map using the current calibration? Previously plotted values will be overwritten.</value></data>
+  <data name="lgRecalcMapPrompt" xml:space="preserve"><value>Recalculate this job's yield map using the latest calibration for that harvest? Previously plotted values will be overwritten.</value></data>
   <data name="lgFieldColon" xml:space="preserve"><value>Field:</value></data>
   <data name="lgAreaColon" xml:space="preserve"><value>Area:</value></data>
   <data name="lgTotalColon" xml:space="preserve"><value>Total:</value></data>
@@ -413,5 +413,27 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <data name="lgOtherField" xml:space="preserve"><value>This job is in another field. Continue?</value></data>
   <data name="lgSensorBlocked" xml:space="preserve"><value>Sensor blocked often. Check lens and flow.</value></data>
   <data name="lgSensorWarning" xml:space="preserve"><value>Sensor Warning</value></data>
+  <data name="lgTitleImportJobs" xml:space="preserve"><value>Import Jobs</value></data>
+  <data name="lgImportPickFile" xml:space="preserve"><value>Choose the other combine's YieldFlo.db</value></data>
+  <data name="lgImportSameFile" xml:space="preserve"><value>This file is already open in YieldFlo.</value></data>
+  <data name="lgImportNotYieldFlo" xml:space="preserve"><value>This is not a YieldFlo database.</value></data>
+  <data name="lgImportFailed" xml:space="preserve"><value>The import failed. Nothing was changed.</value></data>
+  <data name="lgImportedNoLoad" xml:space="preserve"><value>This job was imported, so it can't be recorded into.</value></data>
+  <data name="lgImportFrom" xml:space="preserve"><value>From: {0}</value></data>
+  <data name="lgAllYears" xml:space="preserve"><value>All years</value></data>
+  <data name="lgSelectNone" xml:space="preserve"><value>Select None</value></data>
+  <data name="lgColCrop" xml:space="preserve"><value>Crop</value></data>
+  <data name="lgImportChanged" xml:space="preserve"><value>Changed</value></data>
+  <data name="lgImportImported" xml:space="preserve"><value>Imported</value></data>
+  <data name="lgImportExisting" xml:space="preserve"><value>Existing</value></data>
+  <data name="lgImportRejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="lgImportNoData" xml:space="preserve"><value>No data</value></data>
+  <data name="lgImportNoneTicked" xml:space="preserve"><value>Tick the jobs to import.</value></data>
+  <data name="lgImportPrompt" xml:space="preserve"><value>Jobs to add: {0}
+Jobs to replace: {1}
+Jobs to reject: {2}
+Continue?</value></data>
+  <data name="lgImportReplaceWarning" xml:space="preserve"><value>Changes made here to the replaced jobs will be lost.</value></data>
+  <data name="lgImportDone" xml:space="preserve"><value>Jobs added: {0}, replaced: {1}</value></data>
 
 </root>

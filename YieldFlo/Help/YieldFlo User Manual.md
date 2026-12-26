@@ -146,6 +146,30 @@ The jobs list shows all saved jobs with their status, date, area, and linked fie
 
 Only one job can be active at a time.
 
+### Importing jobs from another combine
+
+Press **Import Jobs** to copy jobs from another YieldFlo, for example to a computer in the office. Stop the active job first.
+
+1. Copy the other combine's **YieldFlo.db** to a USB stick. It is in the **YieldFlo** folder in **Documents**. Close YieldFlo on that combine first, so the file is complete
+2. Press **Import Jobs** and choose the file
+3. Tick the jobs to accept, and untick the ones to reject. Touch a column heading to sort by it. With more than one year in the file, a year can be chosen
+4. Press **Import** and confirm
+
+| Status | Meaning |
+|--------|---------|
+| **New** | Not here yet. Ticked |
+| **Imported** | Imported before. Can't be ticked |
+| **Existing** | Recorded on this computer. Can't be ticked |
+| **Changed** | Changed on the other combine since it was imported. Tick it to replace the copy here; changes made here to that job are lost |
+| **Rejected** | Left out of an earlier import. Tick it to import it after all |
+| **No data** | Nothing was recorded |
+
+The date is the first day with recorded data. The other file is not changed, and the same file can be imported every year without making copies. A year that is not shown is left as it is.
+
+In the Jobs list, imported jobs show the name of their combine instead of a status. They can be viewed, exported and recalculated, but not loaded or resumed. Each combine keeps its own profile and calibrations. Change its name in **Profiles**.
+
+Start the office computer with a new YieldFlo, not with a copy of a combine's database. Jobs in such a copy count as recorded there, and are never replaced.
+
 ### Continuing a job the next day
 
 If YieldFlo was closed with the job still active, the job reloads at the next start (see **Resume Job on Start** in Settings).
@@ -525,10 +549,10 @@ Click the map to expand to full screen. The toolbar at the top provides:
 
 | Control | Action |
 |---------|--------|
-| Job selector (drop-down) | Choose which job to display |
+| Job selector (drop-down) | Choose which job to display. The map zooms to fit it. With more than one year of jobs, a year list appears beside it |
 | **▲** | Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Remembered for next time. Dragging the map turns it off for now |
-| **─** / **+** | Zoom out / in |
-| **Recalculate** | Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's *current* calibration, then repaints the map and updates the job total — see below |
+| **─** / **+** | Zoom out / in. The mouse wheel zooms in smaller steps |
+| **Recalculate** | Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's latest calibration for that harvest, then repaints the map and updates the job total — see below |
 | **Print** | Export the map as a PNG image — see below |
 | **Close** | Close the map |
 
@@ -540,7 +564,9 @@ When the yield map is open and a job is actively recording, the map updates auto
 
 ### Recalculating yield
 
-If you change a crop's calibration (Sensor Baseline or Yield Factor) *after* a job was recorded, the job's existing points still reflect the old calibration. Press **Recalculate** in the full-screen toolbar, then confirm the prompt, to re-derive every point's yield from its stored raw sensor reading using the crop's current calibration and repaint the map with the corrected values. The job's total in the Job Report is updated to match. This only affects the selected job and does not change the raw sensor data.
+If you change a crop's calibration (Sensor Baseline or Yield Factor) *after* a job was recorded, the job's existing points still reflect the old calibration. Press **Recalculate** in the full-screen toolbar, then confirm the prompt, to re-derive every point's yield from its stored raw sensor reading and repaint the map with the corrected values. The job's total in the Job Report is updated to match. This only affects the selected job and does not change the raw sensor data.
+
+The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job.
 
 ### Exporting the map as a PNG
 
@@ -558,7 +584,7 @@ The export folder is remembered for subsequent exports.
 
 **Menu: Menu → Reports**
 
-The job report shows a summary of a completed or active job. Select a job from the list on the left to view its details.
+The job report shows a summary of a completed or active job. Select a job from the list to view its details. With more than one year of jobs, a year list appears above it.
 
 ### Report contents
 

@@ -480,6 +480,20 @@ namespace YieldFlo.Classes
                 if (crops.Count    > 0) ActiveCropId    = crops[0].id;
                 if (headers.Count  > 0) ActiveHeaderId  = headers[0].id;
 
+                // Imported jobs bring other combines' profiles, and those can come first by
+                // name. Start with what this combine used last.
+                var imported = Database.Profiles.ImportedIds();
+                foreach (var p in profiles)
+                    if (!imported.Contains(p.id)) { ActiveProfileId = p.id; break; }
+                foreach (var j in Database.Jobs.GetAll())       // newest first
+                {
+                    if (j.imported || imported.Contains(j.profileId)) continue;
+                    if (j.profileId > 0) ActiveProfileId = j.profileId;
+                    if (j.cropId    > 0) ActiveCropId    = j.cropId;
+                    if (j.headerId  > 0) ActiveHeaderId  = j.headerId;
+                    break;
+                }
+
                 if (ActiveCropId > 0 && ActiveHeaderId > 0)
                     LoadJobConfig(ActiveProfileId, ActiveCropId, ActiveHeaderId);
             }

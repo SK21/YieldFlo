@@ -23,6 +23,14 @@ namespace YieldFlo.Database
         public FieldRepo Fields { get; private set; }
         public CalibrationRepo Calibrations { get; private set; }
 
+        /// <summary>
+        /// Set for the temporary copy an import works on. It is thrown away, so converting
+        /// it to metric does not need a copy of its own.
+        /// </summary>
+        public bool IsTempCopy { get; set; }
+
+        public string FilePath => _dbPath;
+
         public DB(string dbPath)
         {
             _dbPath = dbPath;
@@ -148,6 +156,10 @@ CREATE TABLE IF NOT EXISTS yield_data (
 );
 
 CREATE INDEX IF NOT EXISTS idx_yield_data_job ON yield_data(job_id);
+
+CREATE TABLE IF NOT EXISTS import_rejected (
+    job_key     TEXT PRIMARY KEY
+);
 ";
             using var cmd = new SQLiteCommand(sql, conn);
             cmd.ExecuteNonQuery();
@@ -171,6 +183,7 @@ CREATE INDEX IF NOT EXISTS idx_yield_data_job ON yield_data(job_id);
             try
             {
                 // Not a file copy: recent rows can still be in the -wal file.
+                if (!IsTempCopy)
                 using (var dest = new SQLiteConnection($"Data Source={backup};"))
                 {
                     dest.Open();
@@ -206,7 +219,7 @@ ALTER TABLE jobs RENAME COLUMN total_volume TO total_kg;", conn, tx))
                 try { File.Delete(backup); } catch { }
                 throw new Exception(Lang.lgMetricConvertFailed + " " + ex.Message, ex);
             }
-            Props.WriteActivityLog("Data converted to metric. Copy of the old data: " + backup);
+            if (!IsTempCopy) Props.WriteActivityLog("Data converted to metric. Copy of the old data: " + backup);
         }
 
         private void MigrateSchema(SQLiteConnection conn)
@@ -282,6 +295,21 @@ ALTER TABLE jobs RENAME COLUMN total_volume TO total_kg;", conn, tx))
                 cmd.ExecuteNonQuery();
             }
             catch { }
+
+            // Imported from another database (see JobImporter). A job's import_sig is what the
+            // job looked like in the other database when it was imported; empty = recorded here.
+            foreach (string col in new[] {
+                "jobs ADD COLUMN import_sig TEXT NOT NULL DEFAULT ''",
+                "profiles ADD COLUMN imported INTEGER NOT NULL DEFAULT 0",
+                "calibrations ADD COLUMN imported INTEGER NOT NULL DEFAULT 0" })
+            {
+                try
+                {
+                    using var cmd = new SQLiteCommand("ALTER TABLE " + col + ";", conn);
+                    cmd.ExecuteNonQuery();
+                }
+                catch { }
+            }
 
             // Sensor baseline moved from calibrations (per profile+crop) to profiles
             // (per machine): it is the sensor's zero point and does not depend on the

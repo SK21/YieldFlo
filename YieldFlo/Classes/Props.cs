@@ -11,7 +11,7 @@ namespace YieldFlo.Classes
     public static class Props
     {
         public static readonly string AppName = "YieldFlo";
-        public static readonly string AppVersion = "1.2.0";
+        public static readonly string AppVersion = "1.3.0";
         public static readonly string AppDate = "26-Dec-2026";
 
         private static string cApplicationFolder;
