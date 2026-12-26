@@ -15,7 +15,7 @@ Measure your sensor first, at its plug, with the key on and the elevator empty. 
 | Supply | 12.6 V | 12 V |
 | Beam clear | 6.2 V | Steady, at least 1 V above the threshold |
 | Beam blocked | 1.3 V | Steady, at least 1 V below the threshold |
-| In between | Snaps from one to the other | Same. A voltage that changes gradually won't work |
+| In between | Jumps from one to the other | Best if it jumps. A sensor that changes gradually may work if every paddle takes it well above and well below the threshold, but this hasn't been tested |
 
 Block the beam by unplugging the emitter (B060 on the LEXION). Set the threshold halfway between the two voltages.
 
