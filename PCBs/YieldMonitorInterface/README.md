@@ -133,7 +133,18 @@ The blue trimpot, RV1, sets the voltage where the board switches between beam cl
 
 3.75 V is for the LEXION 770: halfway between 1.3 V (blocked) and 6.2 V (clear). For another sensor, add its two voltages and divide by 2. RV1 can be set from 0 to 5 V.
 
-It only needs setting once. It doesn't calibrate the yield; that is done in YieldFlo.
+It doesn't calibrate the yield; that is done in YieldFlo.
+
+### If the sensor cuts out in heavy crop
+
+The threshold may be too high. Short gaps between paddles may not bring the signal all the way up, so the board misses them.
+
+1. Clean both sensor lenses.
+2. Check the factory monitor during the cut-outs. If it still shows yield, it is seeing gaps that this board misses.
+3. On a LEXION 770, try **2.5 V** at TP7 instead of 3.75 V. This hasn't been tested yet.
+4. Set the baseline and calibrate again in YieldFlo. Changing the threshold changes the yield reading.
+
+If the cut-outs don't change, the beam is probably really blocked. Set RV1 back to 3.75 V and calibrate again.
 
 ## On the combine
 
