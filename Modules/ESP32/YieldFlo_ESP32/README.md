@@ -88,8 +88,9 @@ unused file storage smaller. The build picks it up by itself. The settings stay 
   USB does, and keeps the settings, unless the flash is erased.
 - Modules flashed before 2026-12-27 have the default layout. They refuse firmware over 1,310,720 bytes
   and keep running the old one.
-- The board definition still stops a build at 1,310,720 bytes, so the firmware fits every module. For a
-  larger build use `--build-property upload.maximum_size=1966080`.
+- Keep the firmware under 1,310,720 bytes so it fits every module. arduino-cli stops there, but
+  Visual Micro allows 1,966,080: check the size it reports. For a larger build with arduino-cli use
+  `--build-property upload.maximum_size=1966080`.
 
 ## Protocol
 

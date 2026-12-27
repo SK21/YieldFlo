@@ -41,5 +41,8 @@
     <ClInclude Include="src\ESP2SOTA_RC\index_html.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="YieldCal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
