@@ -217,6 +217,7 @@ void SendUdp()
 	SendUdpPK1();
 	SendUdpPK2();
 	SendUdpPK3();
+	SendUdpStatus();
 }
 
 // Send one packet on the configured UDP transport (WiFi or W5500 ethernet)
@@ -354,13 +355,38 @@ void SendUdpPK3()
 }
 
 
-// ── Receive (drain incoming UDP) ─────────────────────────────────────────
+// ── Calibrated values (1 Hz, WiFi and Ethernet only) ─────────────────────
+// PGN 40005, layout in YieldCal.h. The app compares them with its own.
+void SendUdpStatus()
+{
+	if (millis() - SendLastStatus < SendTimeStatus) return;
+	SendLastStatus = millis();
+
+	ModuleStatus s;
+	bool blocked = TakeBeamTimes(s.LongestBlockedMs, s.ShortestGapMs);
+	s.Flags = (Totals.Fault ? 0x01 : 0) | (Totals.Held ? 0x02 : 0) | (ADSFresh() ? 0x04 : 0)
+		| (Totals.RunActive ? 0x08 : 0) | (blocked ? 0x10 : 0) | (DropoutBeam << 5);
+	DropoutBeam = 0;
+	s.FlowKgs = Totals.TakeAverage();
+	s.Moisture = MoisturePercent(MoistureReading, Cal);
+	s.TotalKg = Totals.TotalKg;
+	s.RunKg = RunKg(Totals.RunUnits, Cal.Crop[RunCrop].Factor);
+	s.Check = CalCheck(Cal);
+
+	byte pkt[StatusMsgLen];
+	BuildStatusMsg(s, pkt);
+	UdpSend(pkt, StatusMsgLen);
+}
+
+// ── Receive ──────────────────────────────────────────────────────────────
+// The only message is the calibration from the app, PGN 40006.
 void ReceiveComm()
 {
-	// Drain incoming UDP packets — no commands defined yet.
+	byte msg[CalMsgMax + 1];
 	int sz = UDP_Wifi.parsePacket();
 	while (sz > 0)
 	{
+		if (sz <= (int)sizeof(msg) && UDP_Wifi.read(msg, sizeof(msg)) == sz) ReceiveCal(msg, sz);
 		UDP_Wifi.flush();
 		sz = UDP_Wifi.parsePacket();
 	}
@@ -370,6 +396,7 @@ void ReceiveComm()
 		sz = UDP_Ethernet.parsePacket();
 		while (sz > 0)
 		{
+			if (sz <= (int)sizeof(msg) && UDP_Ethernet.read(msg, sizeof(msg)) == sz) ReceiveCal(msg, sz);
 			UDP_Ethernet.flush();
 			sz = UDP_Ethernet.parsePacket();
 		}

@@ -10,6 +10,7 @@
 #include <WiFiUdp.h>
 #include <WiFiClient.h>
 #include <EEPROM.h>
+#include <Preferences.h>
 #include <Wire.h>
 
 #include <SPI.h>
@@ -17,10 +18,11 @@
 #include <EthernetUdp.h>
 
 #include "driver/twai.h"
+#include "YieldCal.h"
 
 // YieldFlo module, board: DOIT ESP32 DEVKIT V1
 #define InoDescription "YieldFlo_ESP32"
-#define InoID 24126        // firmware version — update with every build (DDMMY format)
+#define InoID 27126        // firmware version — update with every build (DDMMY format)
 #define StructVersion 7     // EEPROM layout version — increment ONLY when ModuleData fields change
 
 // Comm modes
@@ -75,6 +77,9 @@ volatile bool BeamBlocked = false;		// current committed beam state
 volatile uint16_t NoiseCount = 0;		// rejected noise edges this window
 volatile uint16_t PaddleCycles = 0;		// completed paddle cycles since last TakePaddleHz()
 volatile uint32_t MinCycleUs = 0xFFFFFFFF;	// shortest completed paddle cycle since last TakeMinCycleMs()
+volatile uint32_t MaxBlockedUs = 0;		// longest blocked segment since last TakeBeamTimes()
+volatile uint32_t MinClearUs = 0xFFFFFFFF;	// shortest clear segment since last TakeBeamTimes()
+uint8_t DropoutBeam = 0;		// a dropout since the last status message: 1 = beam blocked, 2 = clear
 bool SensorOK = false;
 uint16_t SensorRatio = 0;		// ratio × 1000, updated by ReadFlow()
 
@@ -257,6 +262,8 @@ uint32_t       SendLastPK2 = SendTimePK2;
 // restarted. The app logs it only when something changes.
 const uint16_t SendTimePK3 = 1000; // ms = 1 Hz  (identity packet)
 uint32_t       SendLastPK3 = SendTimePK3;
+const uint16_t SendTimeStatus = 1000; // ms = 1 Hz  (calibrated values, see YieldCal.h)
+uint32_t       SendLastStatus = SendTimeStatus;
 
 // Why the module last restarted, normalised to the same codes on both
 // platforms so the app does not need to know which one it is talking to:
@@ -286,6 +293,7 @@ void loop()
 	{
 		FlowLast = millis();
 		ReadFlow();
+		UpdateTotals();
 	}
 	if (MDL.CommMode == CommModeCan)
 	{

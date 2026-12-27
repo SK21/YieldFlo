@@ -132,7 +132,7 @@ S'assurer que l'élévateur tourne sans grain.</value></data>
   <!-- Moisture Cal form -->
   <data name="lgMoistureSection"    xml:space="preserve"><value>Humidité</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (enregistré dans la culture)</value></data>
-  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/comptage (enregistré dans le profil)</value></data>
+  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/comptage (enregistré dans la culture)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Température</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (enregistré dans le profil)</value></data>
   <data name="lgDegCPerCount"       xml:space="preserve"><value>°C/comptage (enregistré dans le profil)</value></data>

@@ -316,6 +316,25 @@ ALTER TABLE jobs RENAME COLUMN total_volume TO total_kg;", conn, tx))
                 catch { }
             }
 
+            // Moisture scale moved from profiles to crops, 1.3.0: crops respond differently. Every
+            // crop starts with the scale in use, the one of the combine of the latest job.
+            using (var check = new SQLiteCommand(
+                "SELECT COUNT(*) FROM pragma_table_info('crops') WHERE name='moist_scale';", conn))
+            {
+                if (Convert.ToInt32(check.ExecuteScalar()) == 0)
+                {
+                    using var tx = conn.BeginTransaction();
+                    using (var cmd = new SQLiteCommand(@"
+ALTER TABLE crops ADD COLUMN moist_scale REAL NOT NULL DEFAULT 0.001;
+UPDATE crops SET moist_scale = COALESCE(
+    (SELECT p.moist_scale FROM jobs j JOIN profiles p ON p.id = j.profile_id
+     WHERE p.imported = 0 ORDER BY j.id DESC LIMIT 1),
+    (SELECT moist_scale FROM profiles WHERE imported = 0 ORDER BY id LIMIT 1), 0.001);", conn, tx))
+                        cmd.ExecuteNonQuery();
+                    tx.Commit();
+                }
+            }
+
             // Scale weights (see frmScaleWeights). scale_kg is what the scale said, 0 = none, and
             // scale_use its tick. cal_factor and cal_baseline are the job's own calibration once
             // it has been corrected, 0 = it uses the one of its harvest.

@@ -18,6 +18,8 @@
     <ClCompile Include="YieldFlo_ESP32.ino" />
     <ClCompile Include="Begin.ino" />
     <ClCompile Include="Analog.ino" />
+    <ClCompile Include="Cal.ino" />
+    <ClCompile Include="PgCal.ino" />
     <ClCompile Include="Flow.ino" />
     <ClCompile Include="Comm.ino" />
     <ClCompile Include="GUI.ino" />

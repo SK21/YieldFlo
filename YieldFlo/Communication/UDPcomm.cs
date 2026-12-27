@@ -68,6 +68,21 @@ namespace YieldFlo.Communication
             }
         }
 
+        /// <summary>To one address instead of the whole network.</summary>
+        public void SendTo(byte[] byteData, string ip, int port)
+        {
+            if (!Running || sendSocket == null || !IPAddress.TryParse(ip, out IPAddress address)) return;
+            try
+            {
+                sendSocket.BeginSendTo(byteData, 0, byteData.Length, SocketFlags.None,
+                    new IPEndPoint(address, port), new AsyncCallback(HandleSend), null);
+            }
+            catch (Exception ex)
+            {
+                Props.WriteErrorLog("UDPComm/SendTo " + ex.Message);
+            }
+        }
+
         public void Start()
         {
             try
@@ -164,6 +179,11 @@ namespace YieldFlo.Communication
                     // ── YieldFlo identity packet (PGN 40003, 1 Hz) ────────────
                     case 40003:
                         ParseIdentityPacket(data);
+                        break;
+
+                    // ── YieldFlo calibrated values (PGN 40005, 1 Hz) ──────────
+                    case 40005:
+                        Core.ModuleCal.Parse(data);
                         break;
                 }
             }

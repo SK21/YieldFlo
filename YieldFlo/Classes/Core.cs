@@ -19,6 +19,7 @@ namespace YieldFlo.Classes
         public static clsGPS GPS = new clsGPS();
         public static clsNmeaSerial GpsSerial;                 // GPS without AOG (NMEA on a COM port)
         public static clsYieldCalculator Yield;
+        public static clsModuleCal ModuleCal = new clsModuleCal();
         public static clsDataCollector Collector;
         public static DB Database;
 
@@ -75,6 +76,7 @@ namespace YieldFlo.Classes
             }
 
             Yield?.PushSensorReading(FlowReading);
+            ModuleCal.AddReading();
             if (cutOut) Collector?.OnSensorCutOut();
         }
 
@@ -409,6 +411,7 @@ namespace YieldFlo.Classes
                 if (c.id != cropId) continue;
                 Yield.TestWeightLbsBu = c.testWeight;
                 ActiveMoistureOffset  = c.moistureOffset;
+                ActiveMoistScale      = c.moistScale > 0 ? c.moistScale : 0.001;
                 break;
             }
 
@@ -425,7 +428,6 @@ namespace YieldFlo.Classes
                 if (p.id != profileId) continue;
                 ActiveTempOffset  = p.tempOffset;
                 ActiveTempScale   = p.tempScale  > 0 ? p.tempScale  : 0.0125;
-                ActiveMoistScale  = p.moistScale > 0 ? p.moistScale : 0.001;
                 // Baseline is a property of the sensor, so it loads with the profile
                 // and survives a crop change — the plate's zero point does not care
                 // what is flowing over it.

@@ -87,6 +87,7 @@
       <FileType>CppCode</FileType>
       <DeploymentContent>true</DeploymentContent>
     </ClCompile>
+    <ClInclude Include="YieldCal.h" />
     <ClInclude Include="src\ESP2SOTA_RC\ESP2SOTA_RC.h" />
     <ClInclude Include="src\ESP2SOTA_RC\index_html.h" />
   </ItemGroup>
@@ -98,6 +99,18 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Analog.ino">
+      <FileType>CppCode</FileType>
+      <DeploymentContent>true</DeploymentContent>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Cal.ino">
+      <FileType>CppCode</FileType>
+      <DeploymentContent>true</DeploymentContent>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="PgCal.ino">
       <FileType>CppCode</FileType>
       <DeploymentContent>true</DeploymentContent>
     </ClCompile>

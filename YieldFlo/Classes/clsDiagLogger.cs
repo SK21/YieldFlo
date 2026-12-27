@@ -146,7 +146,9 @@ namespace YieldFlo.Classes
                     cWriter.WriteLine("PCTime,Sensor1,Noise,Rpm,Moisture,PaddleHz," +
                                       "MinCycleMs,GateRejects,MedianCycleMs," +
                                       "SpeedKmh,YieldKgHa,JobId,Sections,PipelineCount,Tail," +
-                                      "S1Valid,SensorFault,NewFrac,WorkSwitch,Lat,Lon");
+                                      "S1Valid,SensorFault,NewFrac,WorkSwitch,Lat,Lon," +
+                                      "ModFlowKgS,AppFlowKgS,ModMoisture,ModTotalKg,ModCalSame," +
+                                      "LongestBlockedMs,ShortestGapMs,DropoutBeam");
                     cSetup = null;
                     WriteSetup();
                     cRunning = true;
@@ -200,7 +202,8 @@ namespace YieldFlo.Classes
                         // AOG's own, so the log shows which one stopped recording.
                         Core.WorkSwitchFitted ? (Core.WorkSwitchOn ? "1" : "0") : "",
                         fix ? Core.GPS.Latitude.ToString("0.0000000", ci) : "",
-                        fix ? Core.GPS.Longitude.ToString("0.0000000", ci) : ""));
+                        fix ? Core.GPS.Longitude.ToString("0.0000000", ci) : "",
+                        ModuleColumns(ci)));
                 }
                 catch (Exception ex)
                 {
@@ -210,6 +213,23 @@ namespace YieldFlo.Classes
                     cRunning = false;
                 }
             }
+        }
+
+        // From the 1 Hz message with the module's calibrated values, so each is repeated on
+        // about five rows. Empty with firmware that doesn't send it.
+        private static string ModuleColumns(CultureInfo ci)
+        {
+            var m = Core.ModuleCal;
+            if (!m.IsConnected) return ",,,,,,,";
+            return string.Join(",",
+                m.FlowKgs.ToString("0.###", ci),
+                m.AppFlowKgs.ToString("0.###", ci),
+                m.Moisture.ToString("0.##", ci),
+                m.TotalKg.ToString("0.#", ci),
+                m.IsSame ? "1" : "0",
+                m.LongestBlockedMs.ToString(ci),
+                m.ShortestGapMs.ToString(ci),
+                m.DropoutBeam.ToString(ci));
         }
 
         // What the rows below were recorded with. Written at the start and when any of it

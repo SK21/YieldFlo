@@ -391,8 +391,8 @@ FROM src.profiles WHERE id=@2", name, id);
 
             if (here.Any(c => Same(c[1].ToString(), name))) name = other;
             Run(conn, tx, @"
-INSERT INTO main.crops (name, category, test_weight, market_moisture, dry_moisture, moisture_offset)
-SELECT @1, category, test_weight, market_moisture, dry_moisture, moisture_offset FROM src.crops WHERE id=@2", name, id);
+INSERT INTO main.crops (name, category, test_weight, market_moisture, dry_moisture, moisture_offset, moist_scale)
+SELECT @1, category, test_weight, market_moisture, dry_moisture, moisture_offset, moist_scale FROM src.crops WHERE id=@2", name, id);
             return NewId(conn, tx);
         }
 

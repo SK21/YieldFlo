@@ -132,7 +132,7 @@ Upewnij się, że elewator pracuje bez ziarna.</value></data>
   <!-- Moisture Cal form -->
   <data name="lgMoistureSection"    xml:space="preserve"><value>Wilgotność</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (zapisane do uprawy)</value></data>
-  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/impuls (zapisane do profilu)</value></data>
+  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/impuls (zapisane do uprawy)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Temperatura</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (zapisane do profilu)</value></data>
   <data name="lgDegCPerCount"       xml:space="preserve"><value>°C/impuls (zapisane do profilu)</value></data>

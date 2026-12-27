@@ -53,6 +53,12 @@ String GetPageStyle()
     st += "table.nets td.sig { text-align:right; white-space:nowrap; color:#333; font-size:14px; }";
     st += "table.nets a { font-size:100%; font-weight:700; text-decoration:none; color:#391f5b; }";
     st += "</style>";
+
+    // On every page: entering a field selects its value, so typing replaces it. Again at the
+    // first click, because some browsers drop the selection then. A second click places the cursor.
+    st += "<script>(function(){var F=null;function sel(f){if(f.tagName=='INPUT'&&f.className=='InputCell')f.setSelectionRange(0,f.value.length);}";
+    st += "document.addEventListener('focusin',function(e){F=e.target;sel(F);});";
+    st += "document.addEventListener('click',function(e){if(F&&e.target==F)sel(F);F=null;});})();</script>";
     return st;
 }
 
@@ -172,6 +178,7 @@ String GetPageMain()
     st += "</form>";
 
     // Everything WiFi lives on its own page — see PgWifi.ino for why.
+    st += "<p><a href='/cal'>Calibration</a></p>";
     st += "<p><a href='/wifi'>WiFi Network</a></p>";
     if (WiFi.isConnected())
         st += "<p class='status'>Connected to " + String(MDL.SSID) + " (" + WiFi.localIP().toString() + ")</p>";

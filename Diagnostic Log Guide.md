@@ -100,7 +100,8 @@ different thing on each build and everything after column 9 is shifted by one.**
 Never parse these files by index without checking the header.
 
 Newer app versions add columns after `Tail`: `S1Valid`, `SensorFault`, `NewFrac`,
-`WorkSwitch`, `Lat` and `Lon`. Older logs don't have them.
+`WorkSwitch`, `Lat`, `Lon`, and from `ModFlowKgS` to `DropoutBeam` the module's own values. Older
+logs don't have them. The module's values are empty on CAN and with firmware older than 26126.
 
 From 1.1.1, lines starting with `#` give the setup for the rows below them. One is written at
 the start and at each change. Skip them when reading the rows:
@@ -133,6 +134,14 @@ Common to both builds:
 | `NewFrac` | app | Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of `YieldRate` by the processing delay |
 | `WorkSwitch` | 5 Hz packet | 1 = work switch on, 0 = off, empty = none fitted. With one fitted, recording needs `Sections` on too |
 | `Lat`, `Lon` | GPS | Position of the GPS antenna, degrees. Empty without GPS |
+| `ModFlowKgS` | 1 Hz packet | Mass flow worked out by the module, kg/s, average of the last second |
+| `AppFlowKgS` | app | The app's own over the same second. The two should agree within about 1% in steady flow |
+| `ModMoisture` | 1 Hz packet | Moisture worked out by the module, % |
+| `ModTotalKg` | 1 Hz packet | Everything through the elevator since the module was new, kg |
+| `ModCalSame` | app | 1 = the module uses the app's calibration |
+| `LongestBlockedMs` | 1 Hz packet | Longest time the beam was blocked that second. Goes on rising while it stays blocked |
+| `ShortestGapMs` | 1 Hz packet | Shortest clear gap that second. −1 = none |
+| `DropoutBeam` | 1 Hz packet | A dropout began that second with the beam blocked (1), clear (2) or both (3). Blocked = grain or dirt in the beam. Clear = wiring, or the elevator stopped |
 
 Method3 only:
 

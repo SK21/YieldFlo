@@ -391,6 +391,8 @@ namespace YieldFlo.Language
         internal static string lgSplitImportWarning     => Get("lgSplitImportWarning");
         internal static string lgNoCalPrompt            => Get("lgNoCalPrompt");
         internal static string lgNoCalActive            => Get("lgNoCalActive");
+        internal static string lgFlowColon              => Get("lgFlowColon");
+        internal static string lgFlowCompare            => Get("lgFlowCompare");
         internal static string lgGroupJobs              => Get("lgGroupJobs");
         internal static string lgGroup                  => Get("lgGroup");
         internal static string lgUngroup                => Get("lgUngroup");

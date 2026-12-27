@@ -132,7 +132,7 @@
   <!-- Moisture Cal form -->
   <data name="lgMoistureSection"    xml:space="preserve"><value>Влажность</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (сохранено в культуре)</value></data>
-  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/импульс (сохранено в профиле)</value></data>
+  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/импульс (сохранено в культуре)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Температура</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (сохранено в профиле)</value></data>
   <data name="lgDegCPerCount"       xml:space="preserve"><value>°C/импульс (сохранено в профиле)</value></data>

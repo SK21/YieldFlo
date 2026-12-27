@@ -34,6 +34,19 @@ Portal settings:
 | Work switch pin | GPIO 35 (default, J7 pin 2, replaces RPM), 17, 25, 26, 34, 36 or 39. 34 and up have no internal pull-up |
 | Work switch reverse | *No* (default): pin high = on. On J7 pin 2 that is the switch closed to ground. Use *Yes* for a switch wired from another pin straight to ground |
 
+Calibration page: `/cal`, linked from the portal. The module works out mass flow, moisture and
+total mass itself, with the app's formula. It keeps up to 12 crops (yield factor, moisture
+offset and scale, delay) and one baseline for all of them. The page also has:
+
+- *Set Empty*: baseline from 10 seconds with the elevator running empty.
+- *Calibration run*: start, stop, enter the scale weight, and the module saves the new factor. A run goes
+  on after a restart, and the page tells that there was one.
+
+While the app is connected over WiFi or Ethernet its calibration counts, and the page can't
+change it. The app still records its own values; the module's are only compared with them, on
+the app's Moisture Cal page and in the diagnostic log. Total mass is saved once a minute while
+grain flows. The calibration is stored apart from the settings below.
+
 Settings are validated against an EEPROM layout version (`StructVersion`, now 7).
 Settings from versions 4, 5 and 6 are imported; any other version resets to defaults.
 
@@ -90,6 +103,16 @@ packet format is identical):
   module ID, InoID uint16 LE, reset reason, mode flags (bits 0-1 comm mode,
   bit 2 Main + Comp, bit 3 NPN, bit 4 ADS found), running time uint16 LE
   (seconds, stops at 65535), CRC8. Not sent on CAN.
+- Calibrated values, 1 Hz: 27 bytes — PGN 40005 LE: mass flow, moisture, total mass, the check
+  number of the calibration in use, longest time blocked, shortest gap, and whether the beam was
+  blocked or clear when a dropout began. Not sent on CAN.
+
+From the app to the module, port 28001:
+
+- Calibration — PGN 40006 LE. Sent when the module's check number differs from the app's, and
+  about every 10 s.
+
+`YieldCal.h` has the layout of both. It has no hardware code, so it can be tested on a PC.
 
 **CAN bus** — 250 kbps, extended IDs, DLC 8:
 

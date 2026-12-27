@@ -125,7 +125,7 @@ All clean and the yield is still wrong?
 
 <p>Columns 1–7 and the four from <code>JobId</code> to <code>Tail</code> are the same on both. Between them they differ, and Method2 has one extra column — so <strong>from column 8 onward, position 8 means a different thing on each build and everything after column 9 is shifted by one.</strong> Never parse these files by index without checking the header.</p>
 
-<p>Newer app versions add columns after <code>Tail</code>: <code>S1Valid</code>, <code>SensorFault</code>, <code>NewFrac</code>, <code>WorkSwitch</code>, <code>Lat</code> and <code>Lon</code>. Older logs don't have them.</p>
+<p>Newer app versions add columns after <code>Tail</code>: <code>S1Valid</code>, <code>SensorFault</code>, <code>NewFrac</code>, <code>WorkSwitch</code>, <code>Lat</code>, <code>Lon</code>, and from <code>ModFlowKgS</code> to <code>DropoutBeam</code> the module's own values. Older logs don't have them. The module's values are empty on CAN and with firmware older than 26126.</p>
 <p>From 1.1.1, lines starting with <code>#</code> give the setup for the rows below them. One is written at the start and at each change. Skip them when reading the rows:</p>
 <pre><code># 2026-12-24 17:27:17, app 1.1.1, firmware v2026.12.24, job 2 may yard, crop Canola 50 lb/bu, factor 30, baseline 0.067, delay 10 s, header 10.67 m
 </code></pre>
@@ -153,6 +153,14 @@ All clean and the yield is still wrong?
 <tr><td><code>NewFrac</code></td><td>app</td><td>Fraction of the last swath not already cut in this job, 0–1. It describes the ground being cut now, so it runs ahead of <code>YieldRate</code> by the processing delay</td></tr>
 <tr><td><code>WorkSwitch</code></td><td>5 Hz packet</td><td>1 = work switch on, 0 = off, empty = none fitted. With one fitted, recording needs <code>Sections</code> on too</td></tr>
 <tr><td><code>Lat</code>, <code>Lon</code></td><td>GPS</td><td>Position of the GPS antenna, degrees. Empty without GPS</td></tr>
+<tr><td><code>ModFlowKgS</code></td><td>1 Hz packet</td><td>Mass flow worked out by the module, kg/s, average of the last second</td></tr>
+<tr><td><code>AppFlowKgS</code></td><td>app</td><td>The app's own over the same second. The two should agree within about 1% in steady flow</td></tr>
+<tr><td><code>ModMoisture</code></td><td>1 Hz packet</td><td>Moisture worked out by the module, %</td></tr>
+<tr><td><code>ModTotalKg</code></td><td>1 Hz packet</td><td>Everything through the elevator since the module was new, kg</td></tr>
+<tr><td><code>ModCalSame</code></td><td>app</td><td>1 = the module uses the app's calibration</td></tr>
+<tr><td><code>LongestBlockedMs</code></td><td>1 Hz packet</td><td>Longest time the beam was blocked that second. Goes on rising while it stays blocked</td></tr>
+<tr><td><code>ShortestGapMs</code></td><td>1 Hz packet</td><td>Shortest clear gap that second. −1 = none</td></tr>
+<tr><td><code>DropoutBeam</code></td><td>1 Hz packet</td><td>A dropout began that second with the beam blocked (1), clear (2) or both (3). Blocked = grain or dirt in the beam. Clear = wiring, or the elevator stopped</td></tr>
 </table>
 
 <p>Method3 only:</p>

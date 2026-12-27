@@ -57,8 +57,11 @@ void IRAM_ATTR CommitEdge(bool blocked, uint32_t EdgeUs)
 	// fact is known.
 	CompRejectsSinceCommit = 0;
 
+	uint32_t segment = EdgeUs - SegStartUs;		// the one that ends here
 	if (blocked)
 	{
+		if (segment < MinClearUs) MinClearUs = segment;
+
 		// Feed the period estimator first, with the raw interval since the last
 		// leading edge — before the gate has any say. This is what keeps the
 		// estimator independent of the gate's own decisions.
@@ -108,7 +111,8 @@ void IRAM_ATTR CommitEdge(bool blocked, uint32_t EdgeUs)
 	else
 	{
 		// blocked→clear edge: add the blocked segment to the current cycle
-		CycBlockedUs += EdgeUs - SegStartUs;
+		CycBlockedUs += segment;
+		if (segment > MaxBlockedUs) MaxBlockedUs = segment;
 	}
 
 	BeamBlocked = blocked;
@@ -210,6 +214,33 @@ uint8_t TakeMinCycleMs()
 	return (ms > 255) ? 255 : (uint8_t)ms;
 }
 
+// The beam as it is now. An edge stays pending until the next one, so a beam that has
+// stopped changing shows only there. Call with interrupts off.
+static bool BeamNow(uint32_t& sinceUs)
+{
+	sinceUs = PendingValid ? PendingTimeUs : SegStartUs;
+	return PendingValid ? PendingBlocked : BeamBlocked;
+}
+
+// For the status message: longest time blocked, the one still going on included, and
+// shortest clear gap since the last call, in ms. Returns whether the beam is blocked now.
+bool TakeBeamTimes(uint16_t& longestBlockedMs, uint16_t& shortestGapMs)
+{
+	uint32_t since;
+	noInterrupts();
+	uint32_t blockedUs = MaxBlockedUs;  MaxBlockedUs = 0;
+	uint32_t clearUs = MinClearUs;      MinClearUs = 0xFFFFFFFF;
+	bool blocked = BeamNow(since);
+	uint32_t now = micros();
+	interrupts();
+
+	if (blocked && now - since > blockedUs) blockedUs = now - since;
+	blockedUs /= 1000;
+	longestBlockedMs = blockedUs > 65535 ? 65535 : (uint16_t)blockedUs;
+	shortestGapMs = clearUs / 1000 > 65535 ? 65535 : (uint16_t)(clearUs / 1000);
+	return blocked;
+}
+
 // Gate rejections for the 1 Hz packet. A steady low count at high flow is the
 // gate doing its job; zero means either a clean signal or a threshold set too
 // loose to catch anything, which min_cycle_ms distinguishes.
@@ -294,7 +325,17 @@ void ReadFlow()
 	// once reused it as a window marker, which reset it every read and made
 	// this check always pass, so a beam latched blocked (paddle or grain
 	// parked in front of the sensor) reported 100% flow with no pulses.
+	bool wasOK = SensorOK;
 	SensorOK = ((micros() - lastEdge) < 500000);
+	if (wasOK && !SensorOK)
+	{
+		// Blocked = grain or dirt in the beam. Clear = wiring, or the elevator stopped.
+		uint32_t since;
+		noInterrupts();
+		bool blocked = BeamNow(since);
+		interrupts();
+		DropoutBeam |= blocked ? 1 : 2;
+	}
 
 	if (!SensorOK)
 	{

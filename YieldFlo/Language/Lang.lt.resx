@@ -132,7 +132,7 @@
   <!-- Moisture Cal form -->
   <data name="lgMoistureSection"    xml:space="preserve"><value>Drėgmė</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (išsaugota kultūroje)</value></data>
-  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/impulsas (išsaugota profilyje)</value></data>
+  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/impulsas (išsaugota kultūroje)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Temperatūra</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (išsaugota profilyje)</value></data>
   <data name="lgDegCPerCount"       xml:space="preserve"><value>°C/impulsas (išsaugota profilyje)</value></data>

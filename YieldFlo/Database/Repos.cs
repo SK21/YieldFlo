@@ -427,19 +427,18 @@ VALUES
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        public List<(int id, string name, string combineId, double tempOffset, double tempScale, double moistScale, double sensorBaseline)> GetAll()
+        public List<(int id, string name, string combineId, double tempOffset, double tempScale, double sensorBaseline)> GetAll()
         {
-            var result = new List<(int, string, string, double, double, double, double)>();
+            var result = new List<(int, string, string, double, double, double)>();
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
-            using var cmd = new SQLiteCommand("SELECT id, name, combine_id, temp_offset, temp_scale, moist_scale, sensor_baseline FROM profiles ORDER BY name", conn);
+            using var cmd = new SQLiteCommand("SELECT id, name, combine_id, temp_offset, temp_scale, sensor_baseline FROM profiles ORDER BY name", conn);
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
                 result.Add((reader.GetInt32(0), reader.GetString(1), reader.GetString(2),
                             reader.IsDBNull(3) ? 0.0    : reader.GetDouble(3),
                             reader.IsDBNull(4) ? 0.0125 : reader.GetDouble(4),
-                            reader.IsDBNull(5) ? 0.001  : reader.GetDouble(5),
-                            reader.IsDBNull(6) ? 0.0    : reader.GetDouble(6)));
+                            reader.IsDBNull(5) ? 0.0    : reader.GetDouble(5)));
             return result;
         }
 
@@ -507,16 +506,6 @@ VALUES
             cmd.ExecuteNonQuery();
         }
 
-        public void UpdateMoistScale(int id, double scale)
-        {
-            using var conn = new SQLiteConnection(_cs);
-            conn.Open();
-            using var cmd = new SQLiteCommand("UPDATE profiles SET moist_scale=@s WHERE id=@id", conn);
-            cmd.Parameters.AddWithValue("@s",  scale);
-            cmd.Parameters.AddWithValue("@id", id);
-            cmd.ExecuteNonQuery();
-        }
-
         public void Update(int id, string name, string combineId)
         {
             using var conn = new SQLiteConnection(_cs);
@@ -566,8 +555,10 @@ VALUES
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var cmd = new SQLiteCommand(
-                "INSERT INTO crops (name, category, test_weight, market_moisture, dry_moisture, moisture_offset) " +
-                "VALUES (@n, @cat, @tw, @mm, @dm, @mo); SELECT last_insert_rowid();", conn);
+                // The moisture scale of the last crop added is a better start than the default.
+                "INSERT INTO crops (name, category, test_weight, market_moisture, dry_moisture, moisture_offset, moist_scale) " +
+                "VALUES (@n, @cat, @tw, @mm, @dm, @mo, " +
+                "COALESCE((SELECT moist_scale FROM crops ORDER BY id DESC LIMIT 1), 0.001)); SELECT last_insert_rowid();", conn);
             cmd.Parameters.AddWithValue("@n",   name);
             cmd.Parameters.AddWithValue("@cat", category);
             cmd.Parameters.AddWithValue("@tw",  testWeight);
@@ -577,18 +568,18 @@ VALUES
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        public List<(int id, string name, string category, double testWeight, double marketMoisture, double dryMoisture, double moistureOffset)> GetAll()
+        public List<(int id, string name, string category, double testWeight, double marketMoisture, double dryMoisture, double moistureOffset, double moistScale)> GetAll()
         {
-            var result = new List<(int, string, string, double, double, double, double)>();
+            var result = new List<(int, string, string, double, double, double, double, double)>();
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var cmd = new SQLiteCommand(
-                "SELECT id, name, category, test_weight, market_moisture, dry_moisture, moisture_offset FROM crops ORDER BY name", conn);
+                "SELECT id, name, category, test_weight, market_moisture, dry_moisture, moisture_offset, moist_scale FROM crops ORDER BY name", conn);
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
                 result.Add((reader.GetInt32(0), reader.GetString(1), reader.GetString(2),
                             reader.GetDouble(3), reader.GetDouble(4), reader.GetDouble(5),
-                            reader.IsDBNull(6) ? 0.0 : reader.GetDouble(6)));
+                            reader.IsDBNull(6) ? 0.0 : reader.GetDouble(6), reader.GetDouble(7)));
             return result;
         }
 
@@ -607,6 +598,16 @@ VALUES
             cmd.Parameters.AddWithValue("@dm",  dryMoisture);
             cmd.Parameters.AddWithValue("@mo",  moistureOffset);
             cmd.Parameters.AddWithValue("@id",  id);
+            cmd.ExecuteNonQuery();
+        }
+
+        public void UpdateMoistScale(int id, double scale)
+        {
+            using var conn = new SQLiteConnection(_cs);
+            conn.Open();
+            using var cmd = new SQLiteCommand("UPDATE crops SET moist_scale=@s WHERE id=@id", conn);
+            cmd.Parameters.AddWithValue("@s",  scale);
+            cmd.Parameters.AddWithValue("@id", id);
             cmd.ExecuteNonQuery();
         }
 

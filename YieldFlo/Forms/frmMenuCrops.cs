@@ -11,7 +11,7 @@ namespace YieldFlo.Forms
     {
         private bool _dragging;
         private Point _dragStart;
-        private List<(int id, string name, string category, double testWeight, double marketMoisture, double dryMoisture, double moistureOffset)> _crops;
+        private List<(int id, string name, string category, double testWeight, double marketMoisture, double dryMoisture, double moistureOffset, double moistScale)> _crops;
         private int _editingId = -1;
         private double _editingMoistureOffset = 0;
 

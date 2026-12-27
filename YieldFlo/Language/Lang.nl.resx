@@ -132,7 +132,7 @@ Zorg dat de elevator leeg loopt.</value></data>
   <!-- Moisture Cal form -->
   <data name="lgMoistureSection"    xml:space="preserve"><value>Vocht</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (opgeslagen in gewas)</value></data>
-  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/telling (opgeslagen in profiel)</value></data>
+  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/telling (opgeslagen in gewas)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Temperatuur</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (opgeslagen in profiel)</value></data>
   <data name="lgDegCPerCount"       xml:space="preserve"><value>°C/telling (opgeslagen in profiel)</value></data>

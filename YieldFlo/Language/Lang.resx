@@ -225,7 +225,7 @@ Rewrite this job's recorded points and total using the new factor, so the map an
   <!-- ── Moisture Cal form ──────────────────────────────────────────────── -->
   <data name="lgMoistureSection" xml:space="preserve"><value>Moisture</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (saved to crop)</value></data>
-  <data name="lgPercentPerCount" xml:space="preserve"><value>%/count (saved to profile)</value></data>
+  <data name="lgPercentPerCount" xml:space="preserve"><value>%/count (saved to crop)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Temperature</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (saved to profile)</value></data>
   <data name="lgDegCPerCount" xml:space="preserve"><value>°C/count (saved to profile)</value></data>
@@ -468,6 +468,8 @@ The recorded yields are replaced. Continue?</value></data>
   <data name="lgSplitImportWarning" xml:space="preserve"><value>Jobs that were split come back whole, and the parts split off are removed.</value></data>
   <data name="lgNoCalPrompt" xml:space="preserve"><value>This combine has no calibration for {0}. Enter a Yield Factor for this job? If you have a scale weight, use Scale Weights on the Jobs page instead.</value></data>
   <data name="lgNoCalActive" xml:space="preserve"><value>There is no calibration for {0} yet. Save one in Yield Cal first.</value></data>
+  <data name="lgFlowColon" xml:space="preserve"><value>Flow:</value></data>
+  <data name="lgFlowCompare" xml:space="preserve"><value>module {0}, app {1} {2}</value></data>
   <data name="lgGroupJobs" xml:space="preserve"><value>Group Jobs</value></data>
   <data name="lgGroup" xml:space="preserve"><value>Group</value></data>
   <data name="lgUngroup" xml:space="preserve"><value>Ungroup</value></data>

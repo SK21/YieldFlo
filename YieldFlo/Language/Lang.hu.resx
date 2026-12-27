@@ -132,7 +132,7 @@ Az elevátor szalag üres legyen.</value></data>
   <!-- Moisture Cal form -->
   <data name="lgMoistureSection"    xml:space="preserve"><value>Nedvesség</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (növénybe mentve)</value></data>
-  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/számolás (profilba mentve)</value></data>
+  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/számolás (növénybe mentve)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Hőmérséklet</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (profilba mentve)</value></data>
   <data name="lgDegCPerCount"       xml:space="preserve"><value>°C/számolás (profilba mentve)</value></data>

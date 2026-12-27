@@ -35,6 +35,7 @@ void DoSetup()
 
 	EEPROM.begin(256);
 	LoadData();
+	StartCal();
 
 
 	Serial.println("");
@@ -151,6 +152,8 @@ void DoSetup()
 
 	server.on("/", HandleRoot);
 	server.on("/wifi", HandleWifiPage);		// all WiFi settings — see PgWifi.ino
+	server.on("/cal", HandleCalPage);		// calibration — see PgCal.ino
+	server.on("/caldata", HTTP_GET, HandleCalData);
 	server.onNotFound(HandleRoot);
 
 	server.on("/generate_204", []() {server.send(204, "text/plain", "");	});

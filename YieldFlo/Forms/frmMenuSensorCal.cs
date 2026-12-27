@@ -12,8 +12,8 @@ namespace YieldFlo.Forms
         private bool _dragging;
         private Point _dragStart;
 
-        private List<(int id, string name, string category, double testWeight, double marketMoisture, double dryMoisture, double moistureOffset)> _crops;
-        private List<(int id, string name, string combineId, double tempOffset, double tempScale, double moistScale, double sensorBaseline)> _profiles;
+        private List<(int id, string name, string category, double testWeight, double marketMoisture, double dryMoisture, double moistureOffset, double moistScale)> _crops;
+        private List<(int id, string name, string combineId, double tempOffset, double tempScale, double sensorBaseline)> _profiles;
 
         private int _selectedCropId    = -1;
         private int _selectedProfileId = -1;
@@ -45,7 +45,7 @@ namespace YieldFlo.Forms
         {
             NumpadHelper.Wire(this, numCalMeter,    0,  40, 1, Lang.lgNumMeterReading);
             NumpadHelper.Wire(this, numMoistOffset, -25,   25,    1, Lang.lgNumMoistOffset);
-            NumpadHelper.Wire(this, numMoistScale,  0.0001, 0.01, 4, Lang.lgNumMoistScale);
+            NumpadHelper.Wire(this, numMoistScale,  0.0001, 0.01, 6, Lang.lgNumMoistScale);
             NumpadHelper.Wire(this, numCalThermo,  -20,   60,    1, Lang.lgNumMeterTemp);
             NumpadHelper.Wire(this, numTempOffset, -10,   10,    1, Lang.lgNumTempOffset);
             NumpadHelper.Wire(this, numTempScale,  0.001, 0.1, 4, Lang.lgNumTempScale);
@@ -102,6 +102,9 @@ namespace YieldFlo.Forms
             _selectedCropId = c.id;
             numMoistOffset.Value = (decimal)System.Math.Max((double)numMoistOffset.Minimum,
                                    System.Math.Min((double)numMoistOffset.Maximum, c.moistureOffset));
+            double mscale = c.moistScale > 0 ? c.moistScale : 0.001;
+            numMoistScale.Value = (decimal)System.Math.Max((double)numMoistScale.Minimum,
+                                  System.Math.Min((double)numMoistScale.Maximum, mscale));
         }
 
         private void cboProfile_SelectedIndexChanged(object sender, EventArgs e)
@@ -115,9 +118,6 @@ namespace YieldFlo.Forms
             double tscale = p.tempScale > 0 ? p.tempScale : 0.0125;
             numTempScale.Value  = (decimal)System.Math.Max((double)numTempScale.Minimum,
                                   System.Math.Min((double)numTempScale.Maximum, tscale));
-            double mscale = p.moistScale > 0 ? p.moistScale : 0.001;
-            numMoistScale.Value = (decimal)System.Math.Max((double)numMoistScale.Minimum,
-                                  System.Math.Min((double)numMoistScale.Maximum, mscale));
         }
 
         private void tmrLive_Tick(object sender, EventArgs e)
@@ -127,6 +127,15 @@ namespace YieldFlo.Forms
 
             double t = Core.LastTemperature;
             lblTempLive.Text = Core.LastTemperatureOk ? $"{t:F1}°C" : "—";
+
+            // The module's own flow beside the app's; orange until it has the app's calibration.
+            var mod = Core.ModuleCal;
+            double unit = Props.IsMetric ? 1 : Props.KgPerLb;
+            lblFlowLive.Text = mod.IsConnected
+                ? string.Format(Lang.lgFlowCompare, (mod.FlowKgs / unit).ToString("F2"), (mod.AppFlowKgs / unit).ToString("F2"),
+                    Props.IsMetric ? "kg/s" : "lb/s")
+                : "—";
+            lblFlowLive.ForeColor = mod.IsConnected && !mod.IsSame ? Color.Orange : lblFlow.ForeColor;
         }
 
         private void btnApplyMoist_Click(object sender, EventArgs e)
@@ -154,24 +163,27 @@ namespace YieldFlo.Forms
             if (_selectedCropId > 0)
             {
                 double mo = (double)numMoistOffset.Value;
+                double ms = (double)numMoistScale.Value;
                 Core.Database.Crops.UpdateMoistureOffset(_selectedCropId, mo);
+                Core.Database.Crops.UpdateMoistScale(_selectedCropId, ms);
                 if (_selectedCropId == Core.ActiveCropId)
+                {
                     Core.ActiveMoistureOffset = mo;
+                    Core.ActiveMoistScale     = ms;
+                }
+                _crops = Core.Database.Crops.GetAll();      // for when this crop is chosen again
             }
 
             if (_selectedProfileId > 0)
             {
                 double to = (double)numTempOffset.Value;
                 double ts = (double)numTempScale.Value;
-                double ms = (double)numMoistScale.Value;
                 Core.Database.Profiles.UpdateTempOffset(_selectedProfileId, to);
                 Core.Database.Profiles.UpdateTempScale(_selectedProfileId, ts);
-                Core.Database.Profiles.UpdateMoistScale(_selectedProfileId, ms);
                 if (_selectedProfileId == Core.ActiveProfileId)
                 {
                     Core.ActiveTempOffset = to;
                     Core.ActiveTempScale  = ts;
-                    Core.ActiveMoistScale = ms;
                 }
             }
 

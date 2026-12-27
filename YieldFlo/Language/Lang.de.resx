@@ -132,7 +132,7 @@ Elevator muss ohne Erntegut laufen.</value></data>
   <!-- Moisture Cal form -->
   <data name="lgMoistureSection"    xml:space="preserve"><value>Feuchte</value></data>
   <data name="lgPercentSavedToCrop" xml:space="preserve"><value>% (in Kultur gespeichert)</value></data>
-  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/Zählung (in Profil gespeichert)</value></data>
+  <data name="lgPercentPerCount"    xml:space="preserve"><value>%/Zählung (in Kultur gespeichert)</value></data>
   <data name="lgTemperatureSection" xml:space="preserve"><value>Temperatur</value></data>
   <data name="lgDegCSavedToProfile" xml:space="preserve"><value>°C (in Profil gespeichert)</value></data>
   <data name="lgDegCPerCount"       xml:space="preserve"><value>°C/Zählung (in Profil gespeichert)</value></data>
