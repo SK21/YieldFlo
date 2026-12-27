@@ -79,6 +79,18 @@ stay under `src/` so Arduino builds compile it). The `.vcxproj` / `__vm`
 files are a Visual Micro project for building from Visual Studio; plain
 Arduino IDE users can ignore them.
 
+### Partition layout
+
+`partitions.csv` gives the program 1,920 KB instead of the default 1,280 KB, by making the
+unused file storage smaller. The build picks it up by itself. The settings stay in the same place.
+
+- An update at `/update` doesn't change the layout. Loading the bootloader, partitions and program by
+  USB does, and keeps the settings, unless the flash is erased.
+- Modules flashed before 2026-12-27 have the default layout. They refuse firmware over 1,310,720 bytes
+  and keep running the old one.
+- The board definition still stops a build at 1,310,720 bytes, so the firmware fits every module. For a
+  larger build use `--build-property upload.maximum_size=1966080`.
+
 ## Protocol
 
 Both transports carry the same 8-byte data body:
