@@ -422,13 +422,11 @@ li { margin: 2px 0; }
 <tr><th>Field</th><th>Description</th></tr>
 <tr><td><strong>Name</strong></td><td>Profile name (e.g. JD 9600, Case 2388)</td></tr>
 <tr><td><strong>Combine ID</strong></td><td>Identifier for the module — must match the module configuration</td></tr>
-<tr><td><strong>Moisture offset</strong></td><td>Fixed offset applied to all moisture readings for this profile</td></tr>
-<tr><td><strong>Moisture scale</strong></td><td>%/count scale factor for the moisture sensor</td></tr>
 <tr><td><strong>Temperature offset</strong></td><td>Temperature offset (°C)</td></tr>
 <tr><td><strong>Temperature scale</strong></td><td>°C/count scale factor for the temperature sensor</td></tr>
 </table>
 
-<blockquote><strong>Note:</strong> Moisture and temperature calibration values are set in <strong>Menu &rarr; Moisture Cal</strong> and saved automatically to the active profile.</blockquote>
+<blockquote><strong>Note:</strong> The temperature offset and scale are set in <strong>Menu &rarr; Moisture Cal</strong>. The moisture offset and scale are set there too, but are kept for each crop.</blockquote>
 
 <h3>Adding a profile</h3>
 
@@ -617,11 +615,11 @@ li { margin: 2px 0; }
 
 <pre>Value = raw_count &times; scale  +  offset</pre>
 
-<p>Both support single-point calibration. With offset set to 0, adjust scale until the displayed reading matches a reference instrument:</p>
+<p>Both support single-point calibration. With <strong>Offset</strong> at 0, work out the scale from one reference reading:</p>
 
-<pre>scale = known_value / raw_count</pre>
+<pre>new scale = old scale &times; meter reading &divide; app reading</pre>
 
-<p>For example: if the raw count is 420 and a certified meter reads 18.5%, set scale to 18.5 &divide; 420 &asymp; 0.044. The offset field can then be used for fine trimming against a second reference point if needed.</p>
+<p>For example: the scale is 0.001, the app reads 13.2% and the meter 14.5%. The new scale is 0.001 &times; 14.5 &divide; 13.2 = 0.001098.</p>
 
 <h3>Quick calibration &mdash; Calculate</h3>
 
@@ -638,10 +636,10 @@ li { margin: 2px 0; }
 
 <h3>Full calibration &mdash; scale</h3>
 
-<p>Calculate shifts every reading by the same amount. If the reading is correct at one moisture but wrong at another, set the scale instead:</p>
+<p>Calculate shifts every reading by the same amount. If the reading is correct at one moisture but wrong at another, set the scale instead. Crops respond differently, so each crop has its own:</p>
 
 <ol>
-<li>Set <strong>Offset</strong> to 0</li>
+<li>Choose the <strong>Crop</strong> and set <strong>Offset</strong> to 0</li>
 <li>With grain flowing, adjust <strong>%/count</strong> until the displayed reading matches the meter</li>
 <li>Press <strong>Save</strong></li>
 </ol>
@@ -650,8 +648,8 @@ li { margin: 2px 0; }
 
 <table>
 <tr><th>Field</th><th>Saved to</th><th>Description</th></tr>
-<tr><td><strong>%</strong></td><td>Active crop</td><td>Moisture offset — set to 0 for single-point scale calibration</td></tr>
-<tr><td><strong>%/count</strong></td><td>Active profile</td><td>Scale factor converting raw ADS1115 counts to moisture percent</td></tr>
+<tr><td><strong>%</strong></td><td>Chosen crop</td><td>Moisture offset — set to 0 for single-point scale calibration</td></tr>
+<tr><td><strong>%/count</strong></td><td>Chosen crop</td><td>Scale factor converting raw ADS1115 counts to moisture percent</td></tr>
 </table>
 
 <h3>Temperature calibration</h3>
@@ -665,6 +663,18 @@ li { margin: 2px 0; }
 </table>
 
 <blockquote><strong>Note:</strong> Temperature calibration is optional. Temperature does not appear directly on the main screen.</blockquote>
+
+<h3>Flow line</h3>
+
+<p>The <strong>Flow</strong> line at the bottom shows the flow worked out by the module beside the app's own. In steady flow they should agree within about 1%.</p>
+
+<table>
+<tr><th>Flow line</th><th>Meaning</th></tr>
+<tr><td>Orange</td><td>The module does not have the app's calibration yet. It should take a few seconds</td></tr>
+<tr><td>Dash</td><td>The module is on CAN, or its firmware is older than 2026.12.27</td></tr>
+</table>
+
+<p>The app records its own values, so yield is not affected.</p>
 
 <p class="back-link"><a href="#table-of-contents">&#8593; Contents</a></p>
 <div style="page-break-before: always; height: 0; margin: 0; padding: 0;"></div>
@@ -1005,7 +1015,7 @@ li { margin: 2px 0; }
 
 <p>Press <strong>Save / Restart</strong> to store the settings in the module and restart it.</p>
 
-<p>WiFi settings are on their own page &mdash; follow the <strong>WiFi Network</strong> link at the bottom of the portal.</p>
+<p>WiFi settings and calibration are on their own pages &mdash; follow the <strong>WiFi Network</strong> and <strong>Calibration</strong> links at the bottom of the portal.</p>
 
 <h3>WiFi network</h3>
 
@@ -1032,6 +1042,36 @@ li { margin: 2px 0; }
 </table>
 
 <p>If the module cannot join, it keeps trying in the background and the page shows the reason. <strong>Password refused</strong> means the password is wrong &mdash; correct it and press <strong>Save / Restart</strong>. Press <strong>Retry Connection Now</strong> to try again straight away after changing something at the router.</p>
+
+<h3>Calibration</h3>
+
+<p>The <strong>Calibration</strong> page is for using the module without the app. With the app connected over WiFi or Ethernet you don't need it: the app sends its own calibration, and the page can't change it.</p>
+
+<p>The app's calibration replaces the module's for the same crop. To keep a factor made on this page, enter it in the app under <strong>Menu &rarr; Yield Cal</strong>.</p>
+
+<table>
+<tr><th>Setting</th><th>Description</th></tr>
+<tr><td><strong>Crop</strong></td><td>Choose a crop and press <strong>Use</strong>, or type a new one and press <strong>Add</strong>. The module keeps 12 crops. After that, a new one replaces the crop not used for the longest time</td></tr>
+<tr><td><strong>Yield factor</strong></td><td>Set by the calibration run, or typed in</td></tr>
+<tr><td><strong>Moisture offset</strong>, <strong>Moisture scale</strong></td><td>As in <a href="#9-moisture-calibration">Moisture Calibration</a>, for this crop</td></tr>
+<tr><td><strong>Delay</strong></td><td>Processing delay in seconds</td></tr>
+<tr><td><strong>Baseline</strong></td><td>What the sensor reads with an empty elevator. The same for all crops</td></tr>
+</table>
+
+<p>Press <strong>Save</strong> below the values to keep them.</p>
+
+<p>To set the baseline, run the elevator empty at harvest speed and press <strong>Set Empty</strong>. It takes 10 seconds. <strong>Beam blocked now</strong> shows the sensor's reading.</p>
+
+<p>To calibrate against a scale:</p>
+
+<ol>
+<li>Choose the crop and set the baseline</li>
+<li>Press <strong>Start Run</strong> and harvest at least one full tank</li>
+<li>Press <strong>Stop Run</strong> and weigh the grain</li>
+<li>Enter the <strong>Scale weight</strong> and its unit, and press <strong>Save New Factor</strong></li>
+</ol>
+
+<p>The run goes on if the module is turned off and on again, for example at lunch. Let the elevator run empty for 10 seconds before turning it off. The page then says the module restarted during the run. If grain was flowing when the power went off, stop the run and start a new one. <strong>Clear Run</strong> removes a stopped run you don't want.</p>
 
 <h3>Firmware update</h3>
 
@@ -1099,7 +1139,7 @@ li { margin: 2px 0; }
 <h3>Moisture reads incorrectly</h3>
 <ul>
 <li>Verify the moisture sensor is installed and wired correctly</li>
-<li>Check that the moisture calibration (offset and scale) is set in the active profile via <strong>Menu &rarr; Moisture Cal</strong></li>
+<li>Check that the moisture calibration (offset and scale) is set for the crop in <strong>Menu &rarr; Moisture Cal</strong></li>
 <li>Compare against a certified grain moisture meter and adjust the calibration</li>
 </ul>
 

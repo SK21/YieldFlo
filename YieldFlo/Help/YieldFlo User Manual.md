@@ -349,12 +349,10 @@ Profiles store combine-specific and calibration settings. Use a separate profile
 |-------|-------------|
 | **Name** | Profile name (e.g. JD 9600, Case 2388) |
 | **Combine ID** | Identifier for the module — must match the module configuration |
-| **Moisture offset** | Fixed offset applied to all moisture readings for this profile |
-| **Moisture scale** | %/count scale factor for the moisture sensor |
 | **Temperature offset** | Temperature offset (°C) |
 | **Temperature scale** | °C/count scale factor for the temperature sensor |
 
-> **Note:** Moisture and temperature calibration values are set in **Menu → Moisture Cal** and saved automatically to the active profile.
+> **Note:** The temperature offset and scale are set in **Menu → Moisture Cal**. The moisture offset and scale are set there too, but are kept for each crop.
 
 ### Adding a profile
 
@@ -523,13 +521,13 @@ Moisture and temperature readings are both calculated the same way:
 Value = raw_count × scale  +  offset
 ```
 
-Both support single-point calibration. With offset set to 0, adjust scale until the displayed reading matches a reference instrument:
+Both support single-point calibration. With **Offset** at 0, work out the scale from one reference reading:
 
 ```
-scale = known_value / raw_count
+new scale = old scale × meter reading ÷ app reading
 ```
 
-For example: if the raw count is 420 and a certified meter reads 18.5%, set scale to 18.5 ÷ 420 ≈ 0.044. The offset field can then be used for fine trimming against a second reference point if needed.
+For example: the scale is 0.001, the app reads 13.2% and the meter 14.5%. The new scale is 0.001 × 14.5 ÷ 13.2 = 0.001098.
 
 ### Quick calibration — Calculate
 
@@ -544,9 +542,9 @@ Temperature works the same way: enter a thermometer reading in the Temperature s
 
 ### Full calibration — scale
 
-Calculate shifts every reading by the same amount. If the reading is correct at one moisture but wrong at another, set the scale instead:
+Calculate shifts every reading by the same amount. If the reading is correct at one moisture but wrong at another, set the scale instead. Crops respond differently, so each crop has its own:
 
-1. Set **Offset** to 0
+1. Choose the **Crop** and set **Offset** to 0
 2. With grain flowing, adjust **%/count** until the displayed reading matches the meter
 3. Press **Save**
 
@@ -554,8 +552,8 @@ Calculate shifts every reading by the same amount. If the reading is correct at 
 
 | Field | Saved to | Description |
 |-------|----------|--------------|
-| **%** | Active crop | Moisture offset — set to 0 for single-point scale calibration |
-| **%/count** | Active profile | Scale factor converting raw ADS1115 counts to moisture percent |
+| **%** | Chosen crop | Moisture offset — set to 0 for single-point scale calibration |
+| **%/count** | Chosen crop | Scale factor converting raw ADS1115 counts to moisture percent |
 
 ### Temperature calibration
 
@@ -567,6 +565,17 @@ Same principle as moisture. The default scale of 0.0125 assumes an LM35 sensor (
 | **°C/count** | Active profile | Scale factor converting raw ADS1115 counts to degrees Celsius |
 
 > **Note:** Temperature calibration is optional. Temperature does not appear directly on the main screen.
+
+### Flow line
+
+The **Flow** line at the bottom shows the flow worked out by the module beside the app's own. In steady flow they should agree within about 1%.
+
+| Flow line | Meaning |
+|-----------|---------|
+| Orange | The module does not have the app's calibration yet. It should take a few seconds |
+| Dash | The module is on CAN, or its firmware is older than 2026.12.27 |
+
+The app records its own values, so yield is not affected.
 
 ---
 
@@ -878,7 +887,7 @@ The YieldFlo module has a built-in settings page served from its own WiFi hotspo
 
 Press **Save / Restart** to store the settings in the module and restart it.
 
-WiFi settings are on their own page — follow the **WiFi Network** link at the bottom of the portal.
+WiFi settings and calibration are on their own pages — follow the **WiFi Network** and **Calibration** links at the bottom of the portal.
 
 ### WiFi network
 
@@ -902,6 +911,33 @@ To join a network:
 | **Hotspot — Password** | Password for the module's own hotspot. Use 8–10 characters, or leave empty for an open hotspot. |
 
 If the module cannot join, it keeps trying in the background and the page shows the reason. **Password refused** means the password is wrong — correct it and press **Save / Restart**. Press **Retry Connection Now** to try again straight away after changing something at the router.
+
+### Calibration
+
+The **Calibration** page is for using the module without the app. With the app connected over WiFi or Ethernet you don't need it: the app sends its own calibration, and the page can't change it.
+
+The app's calibration replaces the module's for the same crop. To keep a factor made on this page, enter it in the app under **Menu → Yield Cal**.
+
+| Setting | Description |
+|---------|-------------|
+| **Crop** | Choose a crop and press **Use**, or type a new one and press **Add**. The module keeps 12 crops. After that, a new one replaces the crop not used for the longest time |
+| **Yield factor** | Set by the calibration run, or typed in |
+| **Moisture offset**, **Moisture scale** | As in [Moisture Calibration](#9-moisture-calibration), for this crop |
+| **Delay** | Processing delay in seconds |
+| **Baseline** | What the sensor reads with an empty elevator. The same for all crops |
+
+Press **Save** below the values to keep them.
+
+To set the baseline, run the elevator empty at harvest speed and press **Set Empty**. It takes 10 seconds. **Beam blocked now** shows the sensor's reading.
+
+To calibrate against a scale:
+
+1. Choose the crop and set the baseline
+2. Press **Start Run** and harvest at least one full tank
+3. Press **Stop Run** and weigh the grain
+4. Enter the **Scale weight** and its unit, and press **Save New Factor**
+
+The run goes on if the module is turned off and on again, for example at lunch. Let the elevator run empty for 10 seconds before turning it off. The page then says the module restarted during the run. If grain was flowing when the power went off, stop the run and start a new one. **Clear Run** removes a stopped run you don't want.
 
 ### Firmware update
 
@@ -961,7 +997,7 @@ The sensor needs a clear gap between paddles. If grain or dirt fills the gap, **
 ### Moisture reads incorrectly
 
 - Verify the moisture sensor is installed and wired correctly
-- Check that the moisture calibration (offset and scale) is set in the active profile via **Menu → Moisture Cal**
+- Check that the moisture calibration (offset and scale) is set for the crop in **Menu → Moisture Cal**
 - Compare against a certified grain moisture meter and adjust the calibration
 
 ### App crashes on start
