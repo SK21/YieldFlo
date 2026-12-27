@@ -77,12 +77,29 @@ namespace YieldFlo.Classes
         private void KeepSame(ushort check)
         {
             byte[] msg = Build();
-            if (msg == null) { IsSame = false; return; }
+            if (msg == null)
+            {
+                IsSame = false;
+                if ((DateTime.UtcNow - _lastSend).TotalSeconds < 9.5) return;
+                _lastSend = DateTime.UtcNow;
+                Core.UDPmodule?.SendTo(Here(), Core.UDPmodule.ModuleIP, ModulePort);
+                return;
+            }
 
             IsSame = check == Crc16(msg, 5, msg.Length - 6);
             if ((DateTime.UtcNow - _lastSend).TotalSeconds < (IsSame ? 9.5 : 1.5)) return;
             _lastSend = DateTime.UtcNow;
             Core.UDPmodule?.SendTo(msg, Core.UDPmodule.ModuleIP, ModulePort);
+        }
+
+        /// <summary>PGN 40007: without a crop there is no calibration to send, only that the app is here.</summary>
+        public static byte[] Here()
+        {
+            byte[] m = { 0x47, 0x9C, (byte)'Y', (byte)'F', 1, 0 };
+            int sum = 0;
+            for (int i = 0; i < m.Length - 1; i++) sum += m[i];
+            m[m.Length - 1] = (byte)sum;
+            return m;
         }
 
         /// <summary>The active calibration as PGN 40006. Null without an active crop.</summary>

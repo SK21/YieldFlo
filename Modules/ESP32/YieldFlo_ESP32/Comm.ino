@@ -379,14 +379,42 @@ void SendUdpStatus()
 }
 
 // ── Receive ──────────────────────────────────────────────────────────────
-// The only message is the calibration from the app, PGN 40006.
+// From the app: the calibration, PGN 40006, or that it is there, PGN 40007.
+uint32_t LastAppMs = 0;
+bool AppSeen = false;
+String AppNetwork;					// where its last message came from
+
+static void TakeMsg(const byte* msg, int sz, const String& network)
+{
+	if (!IsCalMsg(msg, sz) && !IsHereMsg(msg, sz)) return;
+	LastAppMs = millis();
+	AppSeen = true;
+	AppNetwork = network;
+	ReceiveCal(msg, sz);
+}
+
+// For the main page. Empty in CAN mode: the app sends nothing there, so the module can't tell.
+String AppStatus()
+{
+	if (MDL.CommMode == CommModeCan) return "";
+	if (!AppSeen || millis() - LastAppMs > 30000) return "YieldFlo not connected";
+	return "YieldFlo connected on " + AppNetwork;
+}
+
+static String WifiNetworkOf(const IPAddress& from)
+{
+	IPAddress own = WiFi.softAPIP();
+	bool hotspot = from[0] == own[0] && from[1] == own[1] && from[2] == own[2];
+	return hotspot ? WiFi.softAPSSID() : String(MDL.SSID);
+}
+
 void ReceiveComm()
 {
 	byte msg[CalMsgMax + 1];
 	int sz = UDP_Wifi.parsePacket();
 	while (sz > 0)
 	{
-		if (sz <= (int)sizeof(msg) && UDP_Wifi.read(msg, sizeof(msg)) == sz) ReceiveCal(msg, sz);
+		if (sz <= (int)sizeof(msg) && UDP_Wifi.read(msg, sizeof(msg)) == sz) TakeMsg(msg, sz, WifiNetworkOf(UDP_Wifi.remoteIP()));
 		UDP_Wifi.flush();
 		sz = UDP_Wifi.parsePacket();
 	}
@@ -396,7 +424,7 @@ void ReceiveComm()
 		sz = UDP_Ethernet.parsePacket();
 		while (sz > 0)
 		{
-			if (sz <= (int)sizeof(msg) && UDP_Ethernet.read(msg, sizeof(msg)) == sz) ReceiveCal(msg, sz);
+			if (sz <= (int)sizeof(msg) && UDP_Ethernet.read(msg, sizeof(msg)) == sz) TakeMsg(msg, sz, "Ethernet");
 			UDP_Ethernet.flush();
 			sz = UDP_Ethernet.parsePacket();
 		}

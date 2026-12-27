@@ -148,20 +148,20 @@ String GetPageWifi()
     // Status first — it is the reason most people open this page.
     if (WiFi.isConnected())
     {
-        st += "<p class='status'>Connected to " + HtmlEscape(String(MDL.SSID));
-        st += " (" + WiFi.localIP().toString() + ") on channel " + String(WiFi.channel()) + "</p>";
+        st += "<p class='status'>" + HtmlEscape(String(MDL.SSID)) + " connected</p>";
+        st += "<p class='hint'>" + WiFi.localIP().toString() + ", channel " + String(WiFi.channel()) + "</p>";
     }
     else if (MDL.WifiModeUseStation && StaAuthRejected())
     {
         // Name the actual fault. "Not connected" otherwise covers a wrong
         // password, an absent router and a dead aerial alike, and only one of
         // those is fixed on this page.
-        st += "<p class='status'>Password refused by " + HtmlEscape(String(MDL.SSID)) + ".</p>";
+        st += "<p class='status'>" + HtmlEscape(String(MDL.SSID)) + " not connected - it refused the password</p>";
         st += "<p class='hint'>Check the password below, then Save. Still trying every 10 minutes.</p>";
     }
     else if (MDL.WifiModeUseStation)
     {
-        st += "<p class='status'>Not connected — retrying in the background.</p>";
+        st += "<p class='status'>" + (MDL.SSID[0] ? HtmlEscape(String(MDL.SSID)) : String("Network")) + " not connected - retrying in the background</p>";
     }
     else
     {

@@ -244,6 +244,14 @@ inline bool IsCalMsg(const uint8_t* m, int len)
 		&& m[20] > 0 && m[20] < CalNameLength && len == 22 + m[20] && m[len - 1] == ByteSum(m, len - 1);
 }
 
+// PGN 40007, app to module, every 10 s when it has no crop and so no calibration to send:
+// only says that the app is there.
+//   [0-1] 0x47 0x9C  [2-3] 'Y' 'F'  [4] format version, 1  [5] sum of the bytes before it
+inline bool IsHereMsg(const uint8_t* m, int len)
+{
+	return len >= 6 && m[0] == 0x47 && m[1] == 0x9C && m[2] == 'Y' && m[3] == 'F' && m[len - 1] == ByteSum(m, len - 1);
+}
+
 // Takes over the calibration in a message that passed IsCalMsg(). False if its values are
 // impossible. keep: see CalPlace().
 inline bool TakeCalMsg(ModuleCal& c, const uint8_t* m, int keep = -1)

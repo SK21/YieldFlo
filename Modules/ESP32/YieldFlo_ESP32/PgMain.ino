@@ -180,10 +180,9 @@ String GetPageMain()
     // Everything WiFi lives on its own page — see PgWifi.ino for why.
     st += "<p><a href='/cal'>Calibration</a></p>";
     st += "<p><a href='/wifi'>WiFi Network</a></p>";
-    if (WiFi.isConnected())
-        st += "<p class='status'>Connected to " + String(MDL.SSID) + " (" + WiFi.localIP().toString() + ")</p>";
-    else if (MDL.WifiModeUseStation)
-        st += "<p class='status'>Network not connected</p>";
+    // Is the app there? The state of the WiFi network itself is on the WiFi page.
+    st += "<p class='status' id='app'></p>";
+    st += "<script>function a(){fetch('/app').then(r=>r.text()).then(t=>document.getElementById('app').textContent=t).catch(()=>{})}a();setInterval(a,3000)</script>";
     st += "<p><a href='/update'>Update Firmware</a></p>";
     st += "</BODY></HTML>";
 
