@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using YieldFlo.Classes;
+using YieldFlo.Database;
 using YieldFlo.Language;
 using YieldFlo.Printing;
 
@@ -16,6 +17,9 @@ namespace YieldFlo.Forms
 
         private readonly List<(int id, string name, string startedAt, double ha, double kg, string fieldName, string cropName, int cropId, int headerId, string notes)> _jobs
             = new List<(int, string, string, double, double, string, string, int, int, string)>();
+
+        // Groups are in the same list, by JobGroup.ListId.
+        private readonly Dictionary<int, JobGroup> _groups = new Dictionary<int, JobGroup>();
 
         private int _selectedJobId     = -1;
         private string _selectedName   = "";
@@ -112,8 +116,24 @@ namespace YieldFlo.Forms
             _years.Fill(jobs.ConvertAll(j => j.date), activeDate);
 
             var rows = new List<string[]>();
+            _groups.Clear();
+            var groups = JobGroups.GetAll(Core.Database);
+            void AddGroups(string before)       // after the jobs of the same day
+            {
+                while (groups.Count > 0 && (before == null || string.CompareOrdinal(groups[0].Date, before) < 0))
+                {
+                    var g = groups[0];
+                    groups.RemoveAt(0);
+                    if (!_years.Shows(g.Date)) continue;
+                    rows.Add(new[] { g.Name, g.Date, string.Format(Lang.lgGroupCount, g.Jobs.Count) });
+                    _jobs.Add((g.ListId, g.Name, g.Date, g.CountedHa, g.Kg, "", cropMap.TryGetValue(g.CropId, out string gc) ? gc : "", g.CropId, -1, ""));
+                    _groups[g.ListId] = g;
+                }
+            }
+
             foreach (var j in jobs)
             {
+                AddGroups(j.date);
                 if (!_years.Shows(j.date)) continue;
                 string date  = j.date;
                 string fname = j.fieldId > 0 && fieldMap.TryGetValue(j.fieldId, out string fn) ? fn : "";
@@ -122,6 +142,7 @@ namespace YieldFlo.Forms
                 _jobs.Add((j.id, j.name, date, j.ha, j.kg, fname, cname, j.cropId, j.headerId, j.notes));
             }
 
+            AddGroups(null);
             if (_jobColumns == null)
             {
                 _jobColumns   = new ColumnList(lbJobs);
@@ -139,6 +160,7 @@ namespace YieldFlo.Forms
             int best = -1;
             for (int i = 0; i < _jobs.Count; i++)
             {
+                if (_groups.ContainsKey(_jobs[i].id)) continue;
                 int c = best < 0 ? 1 : string.CompareOrdinal(_jobs[i].startedAt, _jobs[best].startedAt);
                 if (c > 0 || (c == 0 && _jobs[i].id > _jobs[best].id)) best = i;
             }
@@ -167,38 +189,87 @@ namespace YieldFlo.Forms
             lblReportNotes.Visible      = !string.IsNullOrEmpty(job.notes);
 
             double testWeight  = Props.CropTestWeight(job.cropId);
-            double displayArea = Props.DisplayArea(job.ha);
-            lblReportArea.Text = $"{Lang.lgAreaColon} {displayArea:F2} {Props.AreaUnit}";
+            _groups.TryGetValue(job.id, out var group);
+            double ha = job.ha;
+            string both = "";
+            ShowGroupLines(group != null);
+            if (group != null)
+            {
+                Cursor = Cursors.WaitCursor;
+                try { ha = GroupGround.Ha(Core.Database, group); }
+                finally { Cursor = Cursors.Default; }
+                both = "  (" + CutTwice(group, ha) + ")";
+                lblReportField.Text = string.Format(Lang.lgGroupCount, group.Jobs.Count);
+                lblReportNotes.Text = string.Join(Environment.NewLine, GroupLines(group, testWeight));
+                lblReportNotes.Visible = true;
+            }
+            double displayArea = Props.DisplayArea(ha);
+            lblReportArea.Text = $"{Lang.lgAreaColon} {displayArea:F2} {Props.AreaUnit}{both}";
 
             double displayMass = Props.DisplayMass(job.kg, testWeight);
             lblReportTotal.Text = $"{Lang.lgTotalColon} {displayMass:F1} {Props.MassUnit}";
 
-            double avgYield = job.ha > 0.0004 ? job.kg / job.ha : 0;
+            double avgYield = ha > 0.0004 ? job.kg / ha : 0;
             double displayRate = Props.DisplayRate(avgYield, testWeight);
             lblReportAvgYield.Text = $"{Lang.lgAvgYield} {displayRate:F1} {Props.RateUnit}";
 
-            // Get point count and average moisture from database
-            int pointCount   = 0;
-            double avgMoist  = 0;
-            try
-            {
-                var points = Core.Database.YieldData.GetByJob(job.id);
-                pointCount = points.Count;
-                if (pointCount > 0)
-                {
-                    double moistSum = 0;
-                    foreach (var p in points) moistSum += p.Moisture;
-                    avgMoist = moistSum / pointCount;
-                }
-            }
-            catch { }
+            var (pointCount, avgMoist) = Readings(job.id);
 
             lblReportAvgMoist.Text = $"{Lang.lgAvgMoisture} {avgMoist:F1} %";
             lblReportPoints.Text   = $"{Lang.lgDataPoints} {pointCount}";
         }
 
+        // Point count and average moisture, from the database.
+        private (int count, double moisture) Readings(int listId)
+        {
+            int count = 0;
+            double sum = 0;
+            try
+            {
+                var ids = new List<int>();
+                if (_groups.TryGetValue(listId, out var g)) foreach (var j in g.Jobs) ids.Add(j.Id);
+                else ids.Add(listId);
+                foreach (int id in ids)
+                    foreach (var p in Core.Database.YieldData.GetByJob(id)) { sum += p.Moisture; count++; }
+            }
+            catch { }
+            return (count, count > 0 ? sum / count : 0);
+        }
+
+        private static string CutTwice(JobGroup group, double ha) => string.Format(Lang.lgGroupTwice,
+            Props.DisplayArea(group.CountedHa - ha).ToString("F1") + " " + Props.AreaUnit);
+
+        private static List<string> GroupLines(JobGroup group, double testWeight)
+        {
+            var lines = new List<string>();
+            foreach (var j in group.Jobs)
+                lines.Add($"{j.Combine}, {j.Name}: {Props.DisplayArea(j.Ha):F1} {Props.AreaUnit}, "
+                    + $"{Props.DisplayMass(j.Kg, testWeight):F1} {Props.MassUnit}, "
+                    + $"{Props.DisplayRate(j.Ha > 0.0004 ? j.Kg / j.Ha : 0, testWeight):F1} {Props.RateUnit}");
+            return lines;
+        }
+
+        // The jobs of a group are listed where a job has its notes, with the title's room too.
+        private Font _noteFont, _lineFont;
+        private bool _groupLines;
+        private void ShowGroupLines(bool on)
+        {
+            if (on == _groupLines) return;
+            _groupLines = on;
+            if (_noteFont == null)
+            {
+                _noteFont = lblReportNotes.Font;
+                _lineFont = new Font(_noteFont.FontFamily, 11.25f);
+            }
+            int up = on ? lblReportNotesTitle.Height + 4 : -(lblReportNotesTitle.Height + 4);
+            lblReportNotes.Top    -= up;
+            lblReportNotes.Height += up;
+            lblReportNotes.Font    = on ? _lineFont : _noteFont;
+        }
+
         private void ClearSummary()
         {
+            ShowGroupLines(false);
             _selectedJobId = -1;
             _selectedName  = "";
             _selectedDate  = "";
@@ -240,7 +311,9 @@ namespace YieldFlo.Forms
                 Properties.Settings.Default.LastExportFolder = Path.GetDirectoryName(sfd.FileName);
                 Properties.Settings.Default.Save();
 
-                string path = CsvExporter.ExportJob(_selectedJobId, _selectedName, sfd.FileName);
+                string path = _groups.TryGetValue(_selectedJobId, out var group)
+                    ? CsvExporter.ExportGroup(group, sfd.FileName)
+                    : CsvExporter.ExportJob(_selectedJobId, _selectedName, sfd.FileName);
                 if (path != null)
                     Props.ShowMessage(string.Format(Lang.lgExported, path));
                 else
@@ -272,21 +345,9 @@ namespace YieldFlo.Forms
                     break;
                 }
 
-            // Average moisture and point count
-            int    pointCount = 0;
-            double avgMoist   = 0;
-            try
-            {
-                var points = Core.Database.YieldData.GetByJob(job.id);
-                pointCount = points.Count;
-                if (pointCount > 0)
-                {
-                    double sum = 0;
-                    foreach (var p in points) sum += p.Moisture;
-                    avgMoist = sum / pointCount;
-                }
-            }
-            catch { }
+            var (pointCount, avgMoist) = Readings(job.id);
+            _groups.TryGetValue(job.id, out var group);
+            double ha = group != null ? GroupGround.Ha(Core.Database, group) : job.ha;
 
             // Build RTF content in a hidden RichTextBox
             var rtb = new RichTextBox { Font = new Font("Courier New", 10f), Visible = false };
@@ -319,9 +380,9 @@ namespace YieldFlo.Forms
             AddLine(rule);
 
             double testWeight  = Props.CropTestWeight(job.cropId);
-            double displayArea = Props.DisplayArea(job.ha);
+            double displayArea = Props.DisplayArea(ha);
             double displayMass = Props.DisplayMass(job.kg, testWeight);
-            double avgYield    = job.ha > 0.0004 ? job.kg / job.ha : 0;
+            double avgYield    = ha > 0.0004 ? job.kg / ha : 0;
             double displayRate = Props.DisplayRate(avgYield, testWeight);
 
             AddRow(Lang.lgAreaColon,   $"{displayArea:F2} {Props.AreaUnit}");
@@ -330,6 +391,13 @@ namespace YieldFlo.Forms
             AddRow(Lang.lgAvgMoisture, $"{avgMoist:F1} %");
             AddRow(Lang.lgDataPoints,  $"{pointCount}");
             AddLine(rule);
+
+            if (group != null)
+            {
+                AddLine(CutTwice(group, ha));
+                AddLine("");
+                foreach (string line in GroupLines(group, testWeight)) AddLine(line);
+            }
 
             if (!string.IsNullOrEmpty(job.notes))
             {

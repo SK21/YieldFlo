@@ -157,6 +157,11 @@ CREATE TABLE IF NOT EXISTS yield_data (
 
 CREATE INDEX IF NOT EXISTS idx_yield_data_job ON yield_data(job_id);
 
+CREATE TABLE IF NOT EXISTS job_groups (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS import_rejected (
     job_key     TEXT PRIMARY KEY
 );
@@ -319,7 +324,8 @@ ALTER TABLE jobs RENAME COLUMN total_volume TO total_kg;", conn, tx))
                 "scale_use INTEGER NOT NULL DEFAULT 1",
                 "cal_factor REAL NOT NULL DEFAULT 0",
                 "cal_baseline REAL NOT NULL DEFAULT 0",
-                "split_from INTEGER NOT NULL DEFAULT 0" })      // the job this was a part of, see JobSplitter
+                "split_from INTEGER NOT NULL DEFAULT 0",        // the job this was a part of, see JobSplitter
+                "group_id INTEGER NOT NULL DEFAULT 0" })        // see JobGroups
             {
                 try
                 {

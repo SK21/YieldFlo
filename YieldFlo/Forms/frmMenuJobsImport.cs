@@ -18,7 +18,7 @@ namespace YieldFlo.Forms
         public bool Imported { get; private set; }
 
         private readonly JobImporter _importer;
-        private readonly YearFilter _years = new YearFilter();
+        private readonly YearFilter _years = new YearFilter(shared: false);
         private readonly HashSet<ImportJob> _ticked = new HashSet<ImportJob>();
         private bool _filling;
         private int  _sortCol = 0;          // date, oldest first, then field name

@@ -294,7 +294,7 @@ LEFT JOIN headers  h ON h.id = j.header_id";
 
                     // Never Active: at start-up YieldFlo carries on recording into the active job.
                     Run(conn, tx, @"
-UPDATE main.jobs SET profile_id=@2, crop_id=@3, header_id=@4, field_id=@5, import_sig=@6, status='Complete',
+UPDATE main.jobs SET group_id=CASE WHEN crop_id=@3 THEN group_id ELSE 0 END, profile_id=@2, crop_id=@3, header_id=@4, field_id=@5, import_sig=@6, status='Complete',
     (name, started_at, ended_at, total_ha, total_kg, notes) =
     (SELECT s.name, s.started_at,
             COALESCE(s.ended_at, (SELECT datetime(y.timestamp) FROM src.yield_data y WHERE y.job_id=s.id ORDER BY y.id DESC LIMIT 1), s.started_at),

@@ -15,7 +15,7 @@ namespace YieldFlo.Classes
         private readonly Form _form;
         private readonly Control _panel;
         private readonly ComboBox _cbo = new ComboBox();
-        private readonly YearFilter _years = new YearFilter();
+        private readonly YearFilter _years = new YearFilter(shared: true);
         private bool _filling;
 
         public YearRow(Form form, Control panel, Font font, Action changed)
@@ -30,10 +30,11 @@ namespace YieldFlo.Classes
             _cbo.Visible   = false;
             _cbo.SelectedIndexChanged += (s, e) =>
             {
-                if (_filling) return;
-                _years.Take(_cbo);
-                form.BeginInvoke(changed);
+                if (!_filling) _years.Take(_cbo);
             };
+            void Reload() { if (form.IsHandleCreated && !form.IsDisposed) form.BeginInvoke(changed); }
+            YearFilter.Changed += Reload;
+            form.Disposed += (s, e) => YearFilter.Changed -= Reload;
             panel.Controls.Add(_cbo);
         }
 

@@ -391,6 +391,20 @@ namespace YieldFlo.Language
         internal static string lgSplitImportWarning     => Get("lgSplitImportWarning");
         internal static string lgNoCalPrompt            => Get("lgNoCalPrompt");
         internal static string lgNoCalActive            => Get("lgNoCalActive");
+        internal static string lgGroupJobs              => Get("lgGroupJobs");
+        internal static string lgGroup                  => Get("lgGroup");
+        internal static string lgUngroup                => Get("lgUngroup");
+        internal static string lgColGroup               => Get("lgColGroup");
+        internal static string lgColJobs                => Get("lgColJobs");
+        internal static string lgColCombine             => Get("lgColCombine");
+        internal static string lgGroupName              => Get("lgGroupName");
+        internal static string lgGroupNew               => Get("lgGroupNew");
+        internal static string lgGroupGrouped           => Get("lgGroupGrouped");
+        internal static string lgGroupSuggested         => Get("lgGroupSuggested");
+        internal static string lgGroupHint              => Get("lgGroupHint");
+        internal static string lgGroupTicked            => Get("lgGroupTicked");
+        internal static string lgGroupCount             => Get("lgGroupCount");
+        internal static string lgGroupTwice              => Get("lgGroupTwice");
         internal static string lgApply                  => Get("lgApply");
     }
 }

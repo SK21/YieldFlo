@@ -38,6 +38,7 @@ namespace YieldFlo.Forms
             this.btnImport       = new System.Windows.Forms.Button();
             this.btnSplit        = new System.Windows.Forms.Button();
             this.btnScale        = new System.Windows.Forms.Button();
+            this.btnGroups       = new System.Windows.Forms.Button();
             this.btnJobsClose    = new System.Windows.Forms.Button();
 
             this.SuspendLayout();
@@ -120,7 +121,7 @@ namespace YieldFlo.Forms
             this.txtNotes.Multiline     = true;
             this.txtNotes.ScrollBars    = System.Windows.Forms.ScrollBars.Vertical;
 
-            // ── Bottom rows: New / Resume / Load / Save / Delete, Import / Split / Scale / Close ──
+            // ── Bottom rows: New / Resume / Load / Save / Delete, Import / Split / Scale / Group / Close ──
             this.btnNew.Text      = Lang.lgNew;      this.btnNew.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnNew.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNew.Size      = new System.Drawing.Size(143, 44); this.btnNew.Location = new System.Drawing.Point(4, 476);
@@ -167,6 +168,11 @@ namespace YieldFlo.Forms
             this.btnScale.Size      = new System.Drawing.Size(143, 44); this.btnScale.Location = new System.Drawing.Point(302, 526);
             this.btnScale.Click    += new System.EventHandler(this.btnScale_Click);
 
+            this.btnGroups.Text      = Lang.lgGroupJobs; this.btnGroups.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
+            this.btnGroups.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGroups.Size      = new System.Drawing.Size(143, 44); this.btnGroups.Location = new System.Drawing.Point(451, 526);
+            this.btnGroups.Click    += new System.EventHandler(this.btnGroups_Click);
+
             this.btnJobsClose.Text      = Lang.lgClose; this.btnJobsClose.Font      = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
             this.btnJobsClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnJobsClose.Size      = new System.Drawing.Size(143, 44); this.btnJobsClose.Location = new System.Drawing.Point(600, 526);
@@ -177,7 +183,7 @@ namespace YieldFlo.Forms
                 lblJobName, txtJobName, lblFieldLabel, cboField,
                 lblCropLabel, cboCrop, lblHeaderLabel, cboHeader, lblProfileLabel, cboProfile,
                 lblNotesLabel, txtNotes,
-                btnNew, btnResume, btnLoad, btnSave, btnDelete, btnImport, btnSplit, btnScale, btnJobsClose });
+                btnNew, btnResume, btnLoad, btnSave, btnDelete, btnImport, btnSplit, btnScale, btnGroups, btnJobsClose });
 
             // ── Form ──────────────────────────────────────────────────────────
             this.ClientSize      = new System.Drawing.Size(752, 628);
@@ -223,6 +229,7 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Button   btnImport;
         private System.Windows.Forms.Button   btnSplit;
         private System.Windows.Forms.Button   btnScale;
+        private System.Windows.Forms.Button   btnGroups;
         private System.Windows.Forms.Button   btnJobsClose;
     }
 }

@@ -134,7 +134,8 @@ namespace YieldFlo.Database
             using var conn = new SQLiteConnection(_cs);
             conn.Open();
             using var cmd = new SQLiteCommand(
-                "UPDATE jobs SET name=@n, crop_id=@c, header_id=@h, profile_id=@p, field_id=@f, notes=@nt WHERE id=@id", conn);
+                // Another crop does not belong in its group.
+                "UPDATE jobs SET group_id=CASE WHEN crop_id=@c THEN group_id ELSE 0 END, name=@n, crop_id=@c, header_id=@h, profile_id=@p, field_id=@f, notes=@nt WHERE id=@id", conn);
             cmd.Parameters.AddWithValue("@n",  name);
             cmd.Parameters.AddWithValue("@c",  cropId);
             cmd.Parameters.AddWithValue("@h",  headerId);

@@ -50,11 +50,12 @@ namespace YieldFlo.Forms
         // drawn only where grain flows on both ends AND the two points are close in
         // space and time — otherwise the machine travelled that ground without grain
         // (flow stopped, headland turn, GPS jump) and it must stay blank.
-        private const double MaxBridgeMeters  = 5.0;
-        private const double MaxBridgeSeconds = 3.0;
+        internal const double MaxBridgeMeters  = 5.0;
+        internal const double MaxBridgeSeconds = 3.0;
 
-        // Job list
+        // Job list, with the groups of jobs in it (see JobGroup.ListId)
         private readonly List<int> _jobIds = new List<int>();
+        private readonly Dictionary<int, JobGroup> _groups = new Dictionary<int, JobGroup>();
 
         // Live-update timer
         private System.Windows.Forms.Timer _liveTimer;
@@ -88,6 +89,8 @@ namespace YieldFlo.Forms
             _reloadingCombo = false;
             SetMiniMode(true);
             LoadYieldData();
+            YearFilter.Changed += YearFilter_Changed;
+            this.FormClosed += (s, ev) => YearFilter.Changed -= YearFilter_Changed;
             Core.JobStateChanged += Core_JobStateChanged;
             this.FormClosed += (s, ev) => Core.JobStateChanged -= Core_JobStateChanged;
 
@@ -250,7 +253,11 @@ namespace YieldFlo.Forms
 
         private void SetMiniMode(bool mini)
         {
-            _isMini            = mini;
+            if (_isMini != mini)
+            {
+                _isMini = mini;
+                ReloadJobCombo(SelectedJobId);      // the year only counts on the full map
+            }
             SetFollow(false);
             pnlToolbar.Visible = !mini;
             pnlMiniBar.Visible = mini;
@@ -353,17 +360,20 @@ namespace YieldFlo.Forms
         // ── Job combo ────────────────────────────────────────────────────────
 
         private readonly List<string> _jobNames = new List<string>();
-        private readonly YearFilter _years = new YearFilter();
+        private readonly YearFilter _years = new YearFilter(shared: true);
+        // The small map has no year list, and has to show the job being recorded.
+        private bool Shows(string date) => _isMini || _years.Shows(date);
         private ColumnList _jobColumns;
-        private int _newestId = -1;         // the newest job in the list
+        private int _newestId = -1;         // the newest job
+        private int _newestShownId = -1;    // and the newest in the list
 
         private void LoadJobCombo()
         {
             _jobIds.Clear();
             _jobNames.Clear();
             var rows = new List<string[]>();
-            string newestDate = "";
-            _newestId = -1;
+            string newestDate = "", newestShown = "";
+            _newestId = _newestShownId = -1;
 
             var jobs = Core.Database.Jobs.GetAll();
             jobs.Sort((a, b) =>
@@ -379,15 +389,36 @@ namespace YieldFlo.Forms
             foreach (var j in jobs) if (j.id == active) activeDate = j.date;
             _years.Fill(cboYear, jobs.ConvertAll(j => j.date), activeDate);
 
+            _groups.Clear();
+            var groups = JobGroups.GetAll(Core.Database);
+            void AddGroups(string before)       // after the jobs of the same day
+            {
+                while (groups.Count > 0 && (before == null || string.CompareOrdinal(groups[0].Date, before) < 0))
+                {
+                    var g = groups[0];
+                    groups.RemoveAt(0);
+                    if (!Shows(g.Date)) continue;
+                    rows.Add(new[] { g.Name, g.Date, string.Format(Lang.lgGroupCount, g.Jobs.Count) });
+                    _jobIds.Add(g.ListId);
+                    _jobNames.Add(g.Name);
+                    _groups[g.ListId] = g;
+                }
+            }
+
             foreach (var j in jobs)
             {
-                if (!_years.Shows(j.date)) continue;
+                AddGroups(j.date);
+                int c = string.CompareOrdinal(j.date, newestDate);
+                bool newest = c > 0 || (c == 0 && j.id > _newestId);
+                if (newest) { newestDate = j.date; _newestId = j.id; }
+                if (!Shows(j.date)) continue;
                 rows.Add(new[] { j.name, j.date, j.combine });
                 _jobIds.Add(j.id);
                 _jobNames.Add(j.name);
-                int c = string.CompareOrdinal(j.date, newestDate);
-                if (c > 0 || (c == 0 && j.id > _newestId)) { newestDate = j.date; _newestId = j.id; }
+                c = string.CompareOrdinal(j.date, newestShown);
+                if (c > 0 || (c == 0 && j.id > _newestShownId)) { newestShown = j.date; _newestShownId = j.id; }
             }
+            AddGroups(null);
             if (_jobColumns == null) _jobColumns = new ColumnList(cboJob);
             _jobColumns.SetRows(rows);
             LayoutJobCombos();
@@ -407,22 +438,41 @@ namespace YieldFlo.Forms
 
         private void cboYear_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (_reloadingCombo) return;
-            _years.Take(cboYear);
-            _reloadingCombo = true;
-            LoadJobCombo();
-            SelectCurrentJob();
-            _reloadingCombo = false;
+            if (!_reloadingCombo) _years.Take(cboYear);
+        }
+
+        // Chosen here or on another page.
+        private void YearFilter_Changed()
+        {
+            if (_isMini || !IsHandleCreated || IsDisposed) return;
+            BeginInvoke((Action)ShowYear);
+        }
+
+        private void ShowYear()
+        {
+            if (_isMini) return;
+            ReloadJobCombo(-1);
             if (_follow) SetFollow(false);
             LoadYieldData();
         }
 
-        private void SelectCurrentJob()
+        // Selects keepId when it is in the list, else the current job.
+        private void ReloadJobCombo(int keepId)
         {
-            int targetId = Core.Collector?.ActiveJobId ?? -1;
-            if (targetId <= 0) targetId = _newestId;
+            _reloadingCombo = true;
+            LoadJobCombo();
+            SelectCurrentJob(keepId);
+            _reloadingCombo = false;
+        }
 
-            int idx = _jobIds.IndexOf(targetId);
+        private int SelectedJobId =>
+            cboJob.SelectedIndex >= 0 && cboJob.SelectedIndex < _jobIds.Count ? _jobIds[cboJob.SelectedIndex] : -1;
+
+        private void SelectCurrentJob(int keepId = -1)
+        {
+            int idx = _jobIds.IndexOf(keepId);
+            if (idx < 0) idx = _jobIds.IndexOf(Core.Collector?.ActiveJobId ?? -1);
+            if (idx < 0) idx = _jobIds.IndexOf(_newestShownId);
             cboJob.SelectedIndex = idx >= 0 ? idx : (_jobIds.Count > 0 ? 0 : -1);
 
             int sel = cboJob.SelectedIndex;
@@ -468,6 +518,8 @@ namespace YieldFlo.Forms
             if (idx < 0 || idx >= _jobIds.Count) return;   // combo mid-reload — keep current drawing
 
             int jobId = _jobIds[idx];
+            btnRecalc.Enabled = !JobGroup.IsGroup(jobId);       // one job at a time
+            if (_groups.TryGetValue(jobId, out var group)) { DrawGroup(group, center); return; }
 
             List<YieldDataPoint> points;
             // Keep the current drawing on a transient read failure, but log it.
@@ -515,7 +567,7 @@ namespace YieldFlo.Forms
                     // continuous (start at 1 so points[i-1] is valid; _drawnRawCount
                     // is the first unbridged point, whose predecessor is already drawn).
                     for (int i = Math.Max(1, _drawnRawCount); i < points.Count; i++)
-                        AddSwath(_yieldOverlay, points[i - 1], points[i]);
+                        AddSwath(_yieldOverlay, points[i - 1], points[i], _headerWidthM);
                     _drawnRawCount = points.Count;
                     // gmap.Refresh() — a plain Invalidate leaves the tile-cached
                     // control unpainted, so appended swaths never show (matches the
@@ -531,12 +583,40 @@ namespace YieldFlo.Forms
             RebuildSwaths(points, jobId, center);
         }
 
-        private void RebuildSwaths(List<YieldDataPoint> points, int jobId, bool center)
+        // All the jobs of a group, on one colour scale. Where two cut the same ground, the later
+        // one is on top.
+        private void DrawGroup(JobGroup group, bool center)
+        {
+            var widths = new Dictionary<int, double>();
+            foreach (var h in Core.Database.Headers.GetAll()) widths[h.id] = h.widthM;
+
+            var all = new List<YieldDataPoint>();
+            var strips = new List<(YieldDataPoint a, YieldDataPoint b, double widthM)>();
+            try
+            {
+                foreach (var j in group.Jobs)
+                {
+                    var points = Core.Database.YieldData.GetByJob(j.Id);
+                    PassTransients.Apply(points);
+                    double w = widths.TryGetValue(j.HeaderId, out double x) ? x : 9.144;
+                    for (int i = 1; i < points.Count; i++) strips.Add((points[i - 1], points[i], w));
+                    all.AddRange(points);
+                }
+            }
+            catch (Exception ex) { Props.WriteErrorLog("frmYieldMap/DrawGroup: " + ex.Message); return; }
+            strips.Sort((p, q) => p.b.Timestamp.CompareTo(q.b.Timestamp));
+            RebuildSwaths(all, group.Jobs[0].Id, center, strips);
+            _drawnJobId = group.ListId;
+        }
+
+        // strips: for a group, the pairs of points to draw, with their header width.
+        private void RebuildSwaths(List<YieldDataPoint> points, int jobId, bool center,
+            List<(YieldDataPoint a, YieldDataPoint b, double widthM)> strips = null)
         {
             // Also applied here, not only in LoadYieldData: btnRecalc_Click passes a
             // freshly read list straight in. Idempotent, so the double call on the
             // LoadYieldData path costs one pass over the list and nothing else.
-            _drawnPassCount = PassTransients.Apply(points);
+            if (strips == null) _drawnPassCount = PassTransients.Apply(points);
 
             // Header width can change between jobs; resolve it on a full rebuild only.
             _headerWidthM = 9.144;
@@ -618,8 +698,11 @@ namespace YieldFlo.Forms
                 // Bridge every consecutive pair; AddSwath itself breaks the ribbon
                 // across no-yield stretches and space/time gaps (no thinning — that
                 // would inflate the gap between drawn points past the break guards).
+                if (strips != null)
+                    foreach (var s in strips) AddSwath(newOverlay, s.a, s.b, s.widthM);
+                else
                 for (int i = 1; i < points.Count; i++)
-                    AddSwath(newOverlay, points[i - 1], points[i]);
+                    AddSwath(newOverlay, points[i - 1], points[i], _headerWidthM);
             }
 
             gmap.Overlays.Clear();
@@ -671,10 +754,10 @@ namespace YieldFlo.Forms
                 a.Latitude, a.Longitude, b.Latitude, b.Longitude, a.Heading, b.Heading, headerWidthM, MaxBridgeMeters);
         }
 
-        private void AddSwath(GMapOverlay overlay, YieldDataPoint a, YieldDataPoint b)
+        private void AddSwath(GMapOverlay overlay, YieldDataPoint a, YieldDataPoint b, double widthM)
         {
             if (!_scaleSet) return;
-            var corners = Swath(a, b, _headerWidthM);
+            var corners = Swath(a, b, widthM);
             if (corners == null) return;
 
             int band = YieldBand(b.YieldRate);
@@ -774,7 +857,7 @@ namespace YieldFlo.Forms
         // edges are offset perpendicular to the travel direction by half the header
         // width, so consecutive segments share an edge and tile without gaps on
         // straight runs. Returns null if the points coincide (no direction).
-        private static List<PointLatLng> ComputeSegmentCorners(
+        internal static List<PointLatLng> ComputeSegmentCorners(
             double lat1, double lon1, double lat2, double lon2,
             double heading1, double heading2, double widthM, double maxLenM)
         {
@@ -910,7 +993,7 @@ namespace YieldFlo.Forms
 
             int jobId = _jobIds[idx];
             string jobName = _jobNames[idx];
-            string date = "";
+            string date = _groups.TryGetValue(jobId, out var group) ? group.Date : "";
             foreach (var j in Core.Database.Jobs.GetAll())
             {
                 if (j.id == jobId) { date = j.date; break; }
@@ -960,6 +1043,7 @@ namespace YieldFlo.Forms
             int idx = cboJob.SelectedIndex;
             if (idx < 0 || idx >= _jobIds.Count) return;
             int jobId = _jobIds[idx];
+            if (JobGroup.IsGroup(jobId)) return;
 
             if (!frmMsgBox.Ask(this, Lang.lgRecalcMapPrompt, Lang.lgRecalcMap)) return;
 

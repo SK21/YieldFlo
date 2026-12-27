@@ -148,7 +148,9 @@ Only one job can be active at a time.
 
 ### Choosing a year
 
-With jobs of more than one year, a year list appears above the Jobs list. A job you start or change is always shown.
+With jobs of more than one year, a year list appears above the Jobs list. The year chosen on one page is used on the Jobs page, the map, the Job Report, Scale Weights and Group Jobs until it is changed, also after a restart. The small map always shows the current job.
+
+A job you start or change is always shown. If the chosen year would hide it, the lists go back to all years.
 
 ### Correcting the crop of a job
 
@@ -190,6 +192,21 @@ The **Yield Factor** at the bottom comes from all ticked weights together. It ca
 Leave a job out of the factor if the sensor cut out for long, or if it contains part of another field. Its factor would be wrong.
 
 A corrected job keeps its own factor, so **Recalculate** on the map does not undo it. To remove the correction, enter 0 as its weight. The job is then recalculated with the calibration of its harvest, which is not always what it was recorded with.
+
+### Grouping jobs
+
+Press **Group Jobs** on the Jobs page to see the jobs of one field as one, for example when two combines cut it. The jobs are not changed.
+
+1. Choose the crop and year
+2. Choose a suggestion, shown in orange, or **New group**. Jobs are suggested when they were cut within two weeks of each other on mostly the same ground
+3. Check the ticks and the group name
+4. Press **Group**
+
+The map draws all jobs of the group on one colour scale. The Job Report gives one total and one average, with ground cut by more than one of the jobs counted once, and a line for each job. **Export CSV** puts them in one file, with the combine in the last column.
+
+In the lists on the map and the Job Report, a group comes after the jobs of its first day and shows the number of jobs instead of the combine. **Recalculate** works on one job at a time.
+
+To change a group, choose it, change the ticks or the name and press **Group**. **Ungroup** removes the group and keeps the jobs. A job can be in one group. The active job is not listed. If a job also covers another field, split it first.
 
 ### Importing jobs from another combine
 

@@ -551,6 +551,12 @@ namespace YieldFlo.Forms
             using (var frm = new frmScaleWeights(jobId)) frm.ShowDialog(this);
         }
 
+        private void btnGroups_Click(object sender, EventArgs e)
+        {
+            int jobId = lvJobs.SelectedIndices.Count > 0 ? _jobData[lvJobs.SelectedIndices[0]].jobId : -1;
+            using (var frm = new frmGroupJobs(jobId)) frm.ShowDialog(this);
+        }
+
         private void btnSplit_Click(object sender, EventArgs e)
         {
             if (lvJobs.SelectedIndices.Count == 0) return;

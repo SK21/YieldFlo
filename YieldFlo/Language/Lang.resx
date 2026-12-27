@@ -468,6 +468,20 @@ The recorded yields are replaced. Continue?</value></data>
   <data name="lgSplitImportWarning" xml:space="preserve"><value>Jobs that were split come back whole, and the parts split off are removed.</value></data>
   <data name="lgNoCalPrompt" xml:space="preserve"><value>This combine has no calibration for {0}. Enter a Yield Factor for this job? If you have a scale weight, use Scale Weights on the Jobs page instead.</value></data>
   <data name="lgNoCalActive" xml:space="preserve"><value>There is no calibration for {0} yet. Save one in Yield Cal first.</value></data>
+  <data name="lgGroupJobs" xml:space="preserve"><value>Group Jobs</value></data>
+  <data name="lgGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="lgUngroup" xml:space="preserve"><value>Ungroup</value></data>
+  <data name="lgColGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="lgColJobs" xml:space="preserve"><value>Jobs</value></data>
+  <data name="lgColCombine" xml:space="preserve"><value>Combine</value></data>
+  <data name="lgGroupName" xml:space="preserve"><value>Group name:</value></data>
+  <data name="lgGroupNew" xml:space="preserve"><value>New group</value></data>
+  <data name="lgGroupGrouped" xml:space="preserve"><value>Grouped</value></data>
+  <data name="lgGroupSuggested" xml:space="preserve"><value>Suggested</value></data>
+  <data name="lgGroupHint" xml:space="preserve"><value>Tick the jobs of one field.</value></data>
+  <data name="lgGroupTicked" xml:space="preserve"><value>Jobs ticked: {0}, {1}</value></data>
+  <data name="lgGroupCount" xml:space="preserve"><value>{0} jobs</value></data>
+  <data name="lgGroupTwice" xml:space="preserve"><value>{0} cut twice, counted once</value></data>
   <data name="lgApply" xml:space="preserve"><value>Apply</value></data>
 
 </root>

@@ -146,6 +146,7 @@ namespace YieldFlo.Forms
         private void FillYears(string year)
         {
             _filling = true;
+            if (YearFilter.Chosen != "") year = YearFilter.Chosen;
             cboYear.Items.Clear();
             foreach (string y in _all.Where(j => j.profileId == ProfileId && j.cropId == CropId).Select(j => j.year).Distinct())
                 cboYear.Items.Add(y);
@@ -157,7 +158,7 @@ namespace YieldFlo.Forms
 
         private void cboCombine_SelectedIndexChanged(object sender, EventArgs e) { if (!_filling) FillCrops(CropId, cboYear.Text); }
         private void cboCrop_SelectedIndexChanged(object sender, EventArgs e)    { if (!_filling) FillYears(cboYear.Text); }
-        private void cboYear_SelectedIndexChanged(object sender, EventArgs e)    { if (!_filling) LoadRows(); }
+        private void cboYear_SelectedIndexChanged(object sender, EventArgs e)    { if (!_filling) { YearFilter.Choose(cboYear.Text); LoadRows(); } }
 
         // ── The list ─────────────────────────────────────────────────────────
 

@@ -132,6 +132,15 @@ namespace YieldFlo.Properties
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string JobYear
+        {
+            get { return ((string)(this["JobYear"])); }
+            set { this["JobYear"] = value; }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string LastImportFolder
         {
             get { return ((string)(this["LastImportFolder"])); }
