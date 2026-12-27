@@ -35,6 +35,7 @@ void handleSettings()
     MDL.CommMode = CommModeWifi;
     if (commmode == "can") MDL.CommMode = CommModeCan;
     else if (commmode == "eth") MDL.CommMode = CommModeEth;
+    else if (commmode == "isobus") MDL.CommMode = CommModeIsobus;
 
     // Ethernet subnet ("192.168.1" — module gets .50+ID on it)
     if (server.hasArg("ethsubnet"))

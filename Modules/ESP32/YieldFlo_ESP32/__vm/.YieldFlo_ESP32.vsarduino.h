@@ -24,6 +24,7 @@
 #include "..\Comm.ino"
 #include "..\Flow.ino"
 #include "..\GUI.ino"
+#include "..\Isobus.ino"
 #include "..\PgCal.ino"
 #include "..\PgMain.ino"
 #include "..\PgUpdate.ino"

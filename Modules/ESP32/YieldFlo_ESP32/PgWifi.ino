@@ -243,7 +243,8 @@ void HandleWifiSettings()
 
     // Only the app's WiFi setup sends this. The page's own form has no such
     // field, so saving from a browser never takes a module off CAN or Ethernet.
-    if (server.arg("commmode") == "wifi") MDL.CommMode = CommModeWifi;
+    // ISOBUS has WiFi next to it, so it stays.
+    if (server.arg("commmode") == "wifi" && MDL.CommMode != CommModeIsobus) MDL.CommMode = CommModeWifi;
 
     // AP / Hotspot password (prop3 — may be empty for open network)
     if (server.hasArg("prop3"))

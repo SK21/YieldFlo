@@ -1,0 +1,4 @@
+AgIsoStack++ (https://github.com/Open-Agriculture/AgIsoStack-plus-plus), MIT licence, commit d29e670 (2026-11-18),
+the same commit RateControl's make_lib.sh uses.
+Only the files the task controller client, diagnostics and ESP32 CAN (TWAI) driver need, in one flat folder.
+Changed: include paths, and log messages turned off in can_stack_logger.hpp (saves 76 KB). Bundled here because the AgIsoStack library in the Arduino folder is built for Teensy.

@@ -110,6 +110,7 @@ inline double KgPerSec(double netRatio, uint32_t factor)
 struct FlowTotals
 {
 	double TotalKg = 0;
+	uint32_t TotalMs = 0;		// time counted, wraps around
 	double RunUnits = 0;		// net ratio x seconds
 	bool RunActive = false;
 
@@ -142,6 +143,7 @@ struct FlowTotals
 		TotalKg += kg;
 		SumKg += kg;
 		SumMs += dt;
+		TotalMs += dt;
 		if (RunActive) RunUnits += net * dt / 1000.0;
 	}
 

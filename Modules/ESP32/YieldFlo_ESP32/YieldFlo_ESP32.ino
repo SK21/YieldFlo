@@ -18,6 +18,13 @@
 #include <EthernetUdp.h>
 
 #include "driver/twai.h"
+
+// ISOBUS (AgIsoStack++, see src/AgIsoStack/Notes.txt)
+#include "src/AgIsoStack/can_hardware_interface.hpp"
+#include "src/AgIsoStack/can_network_manager.hpp"
+#include "src/AgIsoStack/isobus_diagnostic_protocol.hpp"
+#include "src/AgIsoStack/isobus_task_controller_client.hpp"
+#include "src/AgIsoStack/twai_plugin.hpp"
 #include "YieldCal.h"
 
 // YieldFlo module, board: DOIT ESP32 DEVKIT V1
@@ -29,6 +36,7 @@
 const uint8_t CommModeWifi = 0;
 const uint8_t CommModeCan = 1;
 const uint8_t CommModeEth = 2;
+const uint8_t CommModeIsobus = 3;	// and WiFi next to it
 
 const uint8_t NC = 0xFF;		// Pin not connected
 const uint8_t ModStringLengths = 15;	// AP name, AP password
@@ -216,7 +224,7 @@ struct ModuleConfig
 	bool InvertSensor = false;	// false = PNP (HIGH = beam clear, FarmTrx), true = NPN (inverted logic)
 	uint8_t AlertPin = 16;
 	uint8_t AnalogPin = NC;
-	uint8_t CommMode = CommModeWifi;	// 0 = WiFi UDP, 1 = CAN bus, 2 = Ethernet UDP
+	uint8_t CommMode = CommModeWifi;	// 0 = WiFi UDP, 1 = CAN bus, 2 = Ethernet UDP, 3 = ISOBUS and WiFi UDP
 	uint8_t CanTxPin = 14;			// TWAI TX → MCP2562 TXD
 	uint8_t CanRxPin = 27;			// TWAI RX ← MCP2562 RXD
 	uint8_t EthIP0 = 192;			// Ethernet subnet — module IP is EthIP0.EthIP1.EthIP2.(50+ID)
@@ -303,6 +311,7 @@ void loop()
 	else
 	{
 		SendUdp();   // WiFi or Ethernet, per MDL.CommMode
+		if (MDL.CommMode == CommModeIsobus) ServiceIsobus();
 	}
 	//Blink();
 }

@@ -201,6 +201,8 @@ void DoSetup()
 			Serial.println("TWAI CAN failed to start.");
 	}
 
+	if (MDL.CommMode == CommModeIsobus) StartIsobus();
+
 	// Ethernet (W5500) — only when configured; WiFi AP stays active for web portal regardless
 	if (MDL.CommMode == CommModeEth)
 	{
@@ -398,7 +400,7 @@ bool ValidData()
 	if (!PinValid(MDL.CanTxPin)) return false;
 	if (!PinValid(MDL.CanRxPin)) return false;
 
-	if (MDL.CommMode > CommModeEth) return false;
+	if (MDL.CommMode > CommModeIsobus) return false;
 
 	// 0 = none cached. A corrupt value would put the softAP on a channel the
 	// radio cannot use, so fail validation rather than start a broken hotspot.

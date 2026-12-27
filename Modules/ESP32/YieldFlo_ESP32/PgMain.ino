@@ -97,6 +97,7 @@ String GetPageMain()
     st += "    <label><input class='styled' type='radio' name='commmode' value='wifi'" + String(MDL.CommMode == CommModeWifi ? " checked" : "") + "> WiFi</label>";
     st += "    <label><input class='styled' type='radio' name='commmode' value='can'"  + String(MDL.CommMode == CommModeCan  ? " checked" : "") + "> CAN</label>";
     st += "    <label><input class='styled' type='radio' name='commmode' value='eth'"  + String(MDL.CommMode == CommModeEth  ? " checked" : "") + "> Ethernet</label>";
+    st += "    <label><input class='styled' type='radio' name='commmode' value='isobus'"  + String(MDL.CommMode == CommModeIsobus ? " checked" : "") + "> ISOBUS (test)</label>";
     st += "  </div></div></td>";
     st += "</tr>";
 
@@ -184,6 +185,13 @@ String GetPageMain()
         st += "<p class='status'>Connected to " + String(MDL.SSID) + " (" + WiFi.localIP().toString() + ")</p>";
     else if (MDL.WifiModeUseStation)
         st += "<p class='status'>Network not connected</p>";
+    if (MDL.CommMode == CommModeIsobus)
+    {
+        st += "<p class='status'>" + IsobusStatus() + "</p>";
+        st += "<p class='status'>" + IsobusBusStatus() + "</p>";
+        st += "<p class='status'>Free memory: " + String(ESP.getFreeHeap() / 1024) + " KB, lowest "
+            + String(ESP.getMinFreeHeap() / 1024) + " KB, largest block " + String(ESP.getMaxAllocHeap() / 1024) + " KB</p>";
+    }
     st += "<p><a href='/update'>Update Firmware</a></p>";
     st += "</BODY></HTML>";
 
