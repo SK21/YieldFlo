@@ -889,6 +889,8 @@ Press **Save / Restart** to store the settings in the module and restart it.
 
 WiFi settings and calibration are on their own pages — follow the **WiFi Network** and **Calibration** links at the bottom of the portal.
 
+The bottom of the portal also shows whether the app is connected: **YieldFlo connected on** and the network, or **YieldFlo not connected**. It updates by itself. In CAN mode it shows nothing.
+
 ### WiFi network
 
 The **WiFi Network** page joins the module to an existing network and sets the password for the module's own hotspot. The module keeps its hotspot running whether or not it joins a network, so the portal stays reachable either way.
@@ -910,7 +912,7 @@ To join a network:
 | **Use this Network** | Joins the network. Stays on until you turn it off. |
 | **Hotspot — Password** | Password for the module's own hotspot. Use 8–10 characters, or leave empty for an open hotspot. |
 
-If the module cannot join, it keeps trying in the background and the page shows the reason. **Password refused** means the password is wrong — correct it and press **Save / Restart**. Press **Retry Connection Now** to try again straight away after changing something at the router.
+If the module cannot join, it keeps trying in the background and the page shows the reason. **It refused the password** means the password is wrong — correct it and press **Save / Restart**. Press **Retry Connection Now** to try again straight away after changing something at the router.
 
 ### Calibration
 
@@ -972,7 +974,7 @@ The **Update Firmware** link at the bottom of the portal opens the over-the-air 
 ### Module will not join a WiFi network
 
 - Open the module portal and follow the **WiFi Network** link — the page shows the current state
-- **Password refused** means the password is wrong; correct it and press **Save / Restart**
+- **It refused the password** means the password is wrong; correct it and press **Save / Restart**
 - Press **Scan for Networks** to confirm the network is in range
 - Press **Retry Connection Now** after changing anything at the router
 
