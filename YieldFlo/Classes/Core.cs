@@ -12,6 +12,7 @@ namespace YieldFlo.Classes
     {
         // Subsystems
         public static UDPComm UDPaog;                           // GPS from AOG       recv:17777 send:15555
+        public static clsGpsListener GpsListener;                // elevation from AgIO  recv:15555 on its own address
         public static clsModuleOffer ModuleOffer;
         public static clsTabletHotspot Hotspot;                // Windows Mobile Hotspot as the module's network (WiFi mode)
         public static UDPComm UDPmodule;                        // YieldFlo module    recv:30100 (WiFi mode)
@@ -201,6 +202,9 @@ namespace YieldFlo.Classes
                 if (!UDPaog.IsRunning)
                     Props.ShowMessage(Lang.lgAogUdpFailed, "", 3000, true);
 
+                GpsListener = new clsGpsListener(MainForm, GPS.ParsePgn214);
+                GpsListener.Start();
+
                 GpsSerial = new clsNmeaSerial(MainForm);
                 ApplyGpsSource();
 
@@ -250,6 +254,7 @@ namespace YieldFlo.Classes
                 IsShuttingDown = true;
                 SafeTry(() => MainTimer.Enabled = false);
                 SafeTry(() => UDPaog?.Stop());
+                SafeTry(() => GpsListener?.Stop());
                 SafeTry(() => GpsSerial?.Stop());
                 SafeTry(() => UDPmodule?.Stop());
                 SafeTry(() => CanModule?.Stop());

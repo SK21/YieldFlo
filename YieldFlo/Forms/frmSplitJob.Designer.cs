@@ -22,6 +22,7 @@ namespace YieldFlo.Forms
             this.gmap           = new GMap.NET.WindowsForms.GMapControl();
             this.btnZoomIn      = new System.Windows.Forms.Button();
             this.btnZoomOut     = new System.Windows.Forms.Button();
+            this.btnZoomAll     = new System.Windows.Forms.Button();
             this.lblHint        = new System.Windows.Forms.Label();
             this.lblName        = new System.Windows.Forms.Label();
             this.txtName        = new System.Windows.Forms.TextBox();
@@ -94,6 +95,7 @@ namespace YieldFlo.Forms
                 btn.Size      = new System.Drawing.Size(w, h);
                 btn.Click    += click;
             }
+            Btn(this.btnZoomAll,    Lang.lgSplitMapAll, 716, 2, 100, 34, this.btnZoomAll_Click);
             Btn(this.btnZoomOut,    "─",               824, 2,   70,  34, this.btnZoomOut_Click);
             Btn(this.btnZoomIn,     "+",               902, 2,   70,  34, this.btnZoomIn_Click);
             Btn(this.btnJoin,       Lang.lgJoinBack,   4,   456, 180, 48, this.btnJoin_Click);
@@ -114,7 +116,7 @@ namespace YieldFlo.Forms
             this.lvParts.MouseClick   += new System.Windows.Forms.MouseEventHandler(this.lvParts_MouseClick);
 
             this.pnlContent.Controls.AddRange(new System.Windows.Forms.Control[] {
-                lblJob, lvParts, btnZoomOut, btnZoomIn, gmap, lblHint, lblName, txtName, lblField, cboField, lblCrop, cboCrop,
+                lblJob, lvParts, btnZoomAll, btnZoomOut, btnZoomIn, gmap, lblHint, lblName, txtName, lblField, cboField, lblCrop, cboCrop,
                 btnJoin, btnSplit, btnSplitClose });
 
             // ── Form ──────────────────────────────────────────────────────────
@@ -141,6 +143,7 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Label lblJob;
         private System.Windows.Forms.ListView lvParts;
         private GMap.NET.WindowsForms.GMapControl gmap;
+        private System.Windows.Forms.Button btnZoomAll;
         private System.Windows.Forms.Button btnZoomIn;
         private System.Windows.Forms.Button btnZoomOut;
         private System.Windows.Forms.Label lblHint;

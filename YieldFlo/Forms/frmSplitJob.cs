@@ -137,12 +137,29 @@ namespace YieldFlo.Forms
             gmap.Overlays.Add(overlay);
             if (_points.Count == 0) return;
 
-            // Everything, also a small part far away: that is what this window is for.
-            var cut = _points.Where(p => p.YieldRate > 0).ToList();
-            if (cut.Count == 0) cut = _points;
-            frmYieldMap.Fit(gmap, cut.Min(p => p.Latitude), cut.Max(p => p.Latitude), cut.Min(p => p.Longitude), cut.Max(p => p.Longitude));
+            ShowAll();
         }
 
+        // Everything, also a small part far away: that is what this window is for.
+        private void ShowAll() => FitTo(_points, 0);
+
+        // A small part far away is only a dot on the whole job, so the map goes to a touched part,
+        // with enough around it to see which field it is in.
+        private void ShowPart(JobPart part) => FitTo(_points.GetRange(part.First, part.Last - part.First + 1), 800);
+
+        private void FitTo(List<YieldDataPoint> points, double leastMetres)
+        {
+            var cut = points.Where(p => p.YieldRate > 0).ToList();
+            if (cut.Count == 0) cut = points;
+            if (cut.Count == 0) return;
+            double minLat = cut.Min(p => p.Latitude),  maxLat = cut.Max(p => p.Latitude);
+            double minLon = cut.Min(p => p.Longitude), maxLon = cut.Max(p => p.Longitude);
+            double lat = leastMetres / 111320, lon = lat / Math.Cos(minLat * Math.PI / 180);
+            double addLat = Math.Max(0, lat - (maxLat - minLat)) / 2, addLon = Math.Max(0, lon - (maxLon - minLon)) / 2;
+            frmYieldMap.Fit(gmap, minLat - addLat, maxLat + addLat, minLon - addLon, maxLon + addLon);
+        }
+
+        private void btnZoomAll_Click(object sender, EventArgs e) => ShowAll();
         private void btnZoomIn_Click(object sender, EventArgs e)  => gmap.Zoom = Math.Min(gmap.MaxZoom, gmap.Zoom + 0.5);
         private void btnZoomOut_Click(object sender, EventArgs e) => gmap.Zoom = Math.Max(gmap.MinZoom, gmap.Zoom - 0.5);
 
@@ -160,6 +177,7 @@ namespace YieldFlo.Forms
         {
             if (e.Item.Index < 0 || e.Item.Index >= _drawn.Count) return;
             foreach (var poly in _drawn[e.Item.Index]) poly.Fill = e.Item.Checked ? _moves : _stays;
+            if (e.Item.Checked) ShowPart((JobPart)e.Item.Tag); else ShowAll();
             gmap.Refresh();
             ShowChoice();
         }
@@ -168,6 +186,7 @@ namespace YieldFlo.Forms
         private void lvParts_MouseClick(object sender, MouseEventArgs e)
         {
             var hit = lvParts.HitTest(e.Location);
+            if (hit.Item?.Index == 0) ShowPart((JobPart)hit.Item.Tag);     // always stays, so it can only be looked at
             if (hit.Item == null || hit.Location == ListViewHitTestLocations.StateImage) return;
             hit.Item.Checked = !hit.Item.Checked;
         }

@@ -24,6 +24,7 @@
 #define InoDescription "YieldFlo_ESP32"
 #define InoID 27126        // firmware version — update with every build (DDMMY format)
 #define StructVersion 7     // EEPROM layout version — increment ONLY when ModuleData fields change
+#define ShowCalPage 0         // the web page's Calibration page. Only useful when the module is used without the app (ISOBUS)
 
 // Comm modes
 const uint8_t CommModeWifi = 0;

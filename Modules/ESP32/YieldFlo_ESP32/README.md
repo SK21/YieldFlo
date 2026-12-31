@@ -34,17 +34,19 @@ Portal settings:
 | Work switch pin | GPIO 35 (default, J7 pin 2, replaces RPM), 17, 25, 26, 34, 36 or 39. 34 and up have no internal pull-up |
 | Work switch reverse | *No* (default): pin high = on. On J7 pin 2 that is the switch closed to ground. Use *Yes* for a switch wired from another pin straight to ground |
 
-Calibration page: `/cal`, linked from the portal. The module works out mass flow, moisture and
+Calibration page: `/cal`. Off: set `ShowCalPage` to 1 in `YieldFlo_ESP32.ino` to show it. The app doesn't need it.
+
+The module works out mass flow, moisture and
 total mass itself, with the app's formula. It keeps up to 12 crops (yield factor, moisture
-offset and scale, delay) and one baseline for all of them. The page also has:
+offset and scale, delay) and one baseline for all of them. The page has:
 
 - *Set Empty*: baseline from 10 seconds with the elevator running empty.
 - *Calibration run*: start, stop, enter the scale weight, and the module saves the new factor. A run goes
   on after a restart, and the page tells that there was one.
 
 While the app is connected over WiFi or Ethernet its calibration counts, and the page can't
-change it. The app still records its own values; the module's are only compared with them, on
-the app's Moisture Cal page and in the diagnostic log. Total mass is saved once a minute while
+change it. The app still records its own values; the module's are only compared with them, in
+the diagnostic log. Total mass is saved once a minute while
 grain flows. The calibration is stored apart from the settings below.
 
 Settings are validated against an EEPROM layout version (`StructVersion`, now 7).

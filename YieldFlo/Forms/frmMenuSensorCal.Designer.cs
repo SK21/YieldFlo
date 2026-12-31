@@ -50,9 +50,6 @@ namespace YieldFlo.Forms
             this.lblTempScale = new System.Windows.Forms.Label();
             this.numTempScale = new System.Windows.Forms.NumericUpDown();
             this.lblTempScaleUnit = new System.Windows.Forms.Label();
-            this.pnlSep4 = new System.Windows.Forms.Panel();
-            this.lblFlow = new System.Windows.Forms.Label();
-            this.lblFlowLive = new System.Windows.Forms.Label();
             this.pnlSep3 = new System.Windows.Forms.Panel();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnSCClose = new System.Windows.Forms.Button();
@@ -122,16 +119,13 @@ namespace YieldFlo.Forms
             this.pnlContent.Controls.Add(this.lblTempScale);
             this.pnlContent.Controls.Add(this.numTempScale);
             this.pnlContent.Controls.Add(this.lblTempScaleUnit);
-            this.pnlContent.Controls.Add(this.pnlSep4);
-            this.pnlContent.Controls.Add(this.lblFlow);
-            this.pnlContent.Controls.Add(this.lblFlowLive);
             this.pnlContent.Controls.Add(this.pnlSep3);
             this.pnlContent.Controls.Add(this.btnSave);
             this.pnlContent.Controls.Add(this.btnSCClose);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Location = new System.Drawing.Point(2, 50);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(580, 550);
+            this.pnlContent.Size = new System.Drawing.Size(580, 506);
             this.pnlContent.TabIndex = 0;
             // 
             // lblCropLbl
@@ -536,38 +530,10 @@ namespace YieldFlo.Forms
             this.lblTempScaleUnit.TabIndex = 31;
             this.lblTempScaleUnit.Text = Lang.lgDegCPerCount;
             // 
-            // pnlSep4
-            // 
-            this.pnlSep4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
-            this.pnlSep4.Location = new System.Drawing.Point(4, 440);
-            this.pnlSep4.Name = "pnlSep4";
-            this.pnlSep4.Size = new System.Drawing.Size(572, 1);
-            this.pnlSep4.TabIndex = 35;
-            // 
-            // lblFlow
-            // 
-            this.lblFlow.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.lblFlow.Location = new System.Drawing.Point(8, 446);
-            this.lblFlow.Name = "lblFlow";
-            this.lblFlow.Size = new System.Drawing.Size(110, 32);
-            this.lblFlow.TabIndex = 36;
-            this.lblFlow.Text = Lang.lgFlowColon;
-            this.lblFlow.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblFlowLive
-            // 
-            this.lblFlowLive.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold);
-            this.lblFlowLive.Location = new System.Drawing.Point(126, 446);
-            this.lblFlowLive.Name = "lblFlowLive";
-            this.lblFlowLive.Size = new System.Drawing.Size(444, 32);
-            this.lblFlowLive.TabIndex = 37;
-            this.lblFlowLive.Text = "—";
-            this.lblFlowLive.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
             // pnlSep3
             // 
             this.pnlSep3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
-            this.pnlSep3.Location = new System.Drawing.Point(4, 484);
+            this.pnlSep3.Location = new System.Drawing.Point(4, 440);
             this.pnlSep3.Name = "pnlSep3";
             this.pnlSep3.Size = new System.Drawing.Size(572, 1);
             this.pnlSep3.TabIndex = 32;
@@ -576,7 +542,7 @@ namespace YieldFlo.Forms
             // 
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.btnSave.Location = new System.Drawing.Point(8, 494);
+            this.btnSave.Location = new System.Drawing.Point(8, 450);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(130, 44);
             this.btnSave.TabIndex = 33;
@@ -587,7 +553,7 @@ namespace YieldFlo.Forms
             // 
             this.btnSCClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSCClose.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Bold);
-            this.btnSCClose.Location = new System.Drawing.Point(440, 494);
+            this.btnSCClose.Location = new System.Drawing.Point(440, 450);
             this.btnSCClose.Name = "btnSCClose";
             this.btnSCClose.Size = new System.Drawing.Size(130, 44);
             this.btnSCClose.TabIndex = 34;
@@ -602,13 +568,13 @@ namespace YieldFlo.Forms
             // frmMenuSensorCal
             // 
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(584, 602);
+            this.ClientSize = new System.Drawing.Size(584, 558);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTitle);
             this.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
-            this.MaximumSize = new System.Drawing.Size(584, 602);
-            this.MinimumSize = new System.Drawing.Size(584, 602);
+            this.MaximumSize = new System.Drawing.Size(584, 558);
+            this.MinimumSize = new System.Drawing.Size(584, 558);
             this.Name = "frmMenuSensorCal";
             this.Padding = new System.Windows.Forms.Padding(2);
             this.ShowInTaskbar = false;
@@ -664,9 +630,6 @@ namespace YieldFlo.Forms
         private System.Windows.Forms.Label         lblTempScale;
         private System.Windows.Forms.NumericUpDown numTempScale;
         private System.Windows.Forms.Label         lblTempScaleUnit;
-        private System.Windows.Forms.Panel         pnlSep4;
-        private System.Windows.Forms.Label         lblFlow;
-        private System.Windows.Forms.Label         lblFlowLive;
         private System.Windows.Forms.Panel         pnlSep3;
         private System.Windows.Forms.Button        btnSave;
         private System.Windows.Forms.Button        btnSCClose;

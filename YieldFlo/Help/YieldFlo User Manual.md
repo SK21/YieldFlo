@@ -165,7 +165,7 @@ If a job was not changed at the next field, its last acres belong to another fie
 
 1. In **Menu → Jobs**, select the job and press **Split Job**
 2. The parts of the job are listed, oldest first. A new part starts after a stop of 30 minutes or more, or on ground that is not connected. **Separate** means it is not connected to the first part
-3. Tick the parts to move. They turn orange on the map
+3. Tick the parts to move. The map zooms to the part and shows it in orange. **All** shows the whole job
 4. Enter the name, field and crop of the new job, press **Split** and confirm
 
 The first part always stays. The two jobs add up to the area and total of the original. A scale weight of the original job is removed, because it was for the whole job.
@@ -206,7 +206,7 @@ The map draws all jobs of the group on one colour scale. The Job Report gives on
 
 In the lists on the map and the Job Report, a group comes after the jobs of its first day and shows the number of jobs instead of the combine. **Recalculate** works on one job at a time.
 
-To change a group, choose it, change the ticks or the name and press **Group**. **Ungroup** removes the group and keeps the jobs. A job can be in one group. The active job is not listed. If a job also covers another field, split it first.
+To change a group, choose it, change the ticks or the name and press **Group**. **Ungroup** removes the group and keeps the jobs. A job can be in one group. The active job is not listed. If a job also covers another field, split it first. YieldFlo asks before grouping when a job has ground more than 800 m (half a mile) away.
 
 ### Importing jobs from another combine
 
@@ -246,7 +246,7 @@ If cutting starts more than 800 m (half a mile) from the job's earlier ground, Y
 
 The job automatically pauses when AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground).
 
-When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.
+When auto-paused the job name turns orange in the status bar and shows **Sections Off** when it waits for the sections. When it waits for the work switch, the name alternates with **Work switch off**. Recording resumes automatically when sections turn back on.
 
 With a work switch fitted, the sections and the switch must both be on to record. Raising the header then pauses the job.
 
@@ -566,17 +566,6 @@ Same principle as moisture. The default scale of 0.0125 assumes an LM35 sensor (
 
 > **Note:** Temperature calibration is optional. Temperature does not appear directly on the main screen.
 
-### Flow line
-
-The **Flow** line at the bottom shows the flow worked out by the module beside the app's own. In steady flow they should agree within about 1%.
-
-| Flow line | Meaning |
-|-----------|---------|
-| Orange | The module does not have the app's calibration yet. It should take a few seconds |
-| Dash | The module is on CAN, or its firmware is older than 2026.12.27 |
-
-The app records its own values, so yield is not affected.
-
 ---
 
 ## 10. Yield Map
@@ -591,11 +580,11 @@ The yield range is split into five bands:
 
 | Colour | Yield |
 |--------|-------|
-| Dark red | Lowest |
-| Red | Low |
-| Red-orange | Mid |
-| Orange | High |
-| Yellow | Highest |
+| Red | Lowest |
+| Light orange | Low |
+| Pale yellow | Mid |
+| Light blue | High |
+| Blue | Highest |
 
 The legend at the top right of the full-screen map shows the crop, the unit and the range of each colour. The colours match the yield map in Rate Controller.
 
@@ -691,7 +680,7 @@ The export folder is remembered for subsequent exports. The CSV format is compat
 | Longitude | GPS longitude (decimal degrees) |
 | WidthMeters | Header cutting width (metres) |
 | Yield_kgha | Yield rate in kg/ha |
-| ElevationMeters | GPS elevation (metres) |
+| ElevationMeters | Elevation of the GPS antenna (metres above sea level). With AgOpenGPS or AgOpenWeb only with RTK fixed; 0 = none. AgOpenWeb needs **Send corrected position** on, on its Network IO page |
 | Speed_kmh | Ground speed (km/h) |
 | Heading | GPS heading (degrees) |
 | Moisture_pct | Grain moisture (%) |
@@ -887,7 +876,7 @@ The YieldFlo module has a built-in settings page served from its own WiFi hotspo
 
 Press **Save / Restart** to store the settings in the module and restart it.
 
-WiFi settings and calibration are on their own pages — follow the **WiFi Network** and **Calibration** links at the bottom of the portal.
+WiFi settings are on their own page — follow the **WiFi Network** link at the bottom of the portal.
 
 The bottom of the portal also shows whether the app is connected: **YieldFlo connected on** and the network, or **YieldFlo not connected**. It updates by itself. In CAN mode it shows nothing.
 
@@ -913,33 +902,6 @@ To join a network:
 | **Hotspot — Password** | Password for the module's own hotspot. Use 8–10 characters, or leave empty for an open hotspot. |
 
 If the module cannot join, it keeps trying in the background and the page shows the reason. **It refused the password** means the password is wrong — correct it and press **Save / Restart**. Press **Retry Connection Now** to try again straight away after changing something at the router.
-
-### Calibration
-
-The **Calibration** page is for using the module without the app. With the app connected over WiFi or Ethernet you don't need it: the app sends its own calibration, and the page can't change it.
-
-The app's calibration replaces the module's for the same crop. To keep a factor made on this page, enter it in the app under **Menu → Yield Cal**.
-
-| Setting | Description |
-|---------|-------------|
-| **Crop** | Choose a crop and press **Use**, or type a new one and press **Add**. The module keeps 12 crops. After that, a new one replaces the crop not used for the longest time |
-| **Yield factor** | Set by the calibration run, or typed in |
-| **Moisture offset**, **Moisture scale** | As in [Moisture Calibration](#9-moisture-calibration), for this crop |
-| **Delay** | Processing delay in seconds |
-| **Baseline** | What the sensor reads with an empty elevator. The same for all crops |
-
-Press **Save** below the values to keep them.
-
-To set the baseline, run the elevator empty at harvest speed and press **Set Empty**. It takes 10 seconds. **Beam blocked now** shows the sensor's reading.
-
-To calibrate against a scale:
-
-1. Choose the crop and set the baseline
-2. Press **Start Run** and harvest at least one full tank
-3. Press **Stop Run** and weigh the grain
-4. Enter the **Scale weight** and its unit, and press **Save New Factor**
-
-The run goes on if the module is turned off and on again, for example at lunch. Let the elevator run empty for 10 seconds before turning it off. The page then says the module restarted during the run. If grain was flowing when the power went off, stop the run and start a new one. **Clear Run** removes a stopped run you don't want.
 
 ### Firmware update
 

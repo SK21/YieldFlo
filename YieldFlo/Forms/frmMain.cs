@@ -331,6 +331,11 @@ namespace YieldFlo.Forms
                 lblStatusJob.Text = Lang.lgPressStart;
                 lblStatusJob.ForeColor = OkabeIto.Orange;
             }
+            else if (gpsOk && modOk && WaitingForWorkSwitch && SensorAlertPhase())
+            {
+                lblStatusJob.Text = Lang.lgWorkSwitchOff;
+                lblStatusJob.ForeColor = OkabeIto.Orange;
+            }
             else if (Core.Collector.ActiveJobId > 0)
             {
                 bool recording = Core.Collector.IsRecording;
@@ -342,7 +347,8 @@ namespace YieldFlo.Forms
                 }
                 else
                 {
-                    lblStatusJob.Text = recording ? jobName + Lang.lgJobStatusOn : jobName + Lang.lgJobStatusOff;
+                    lblStatusJob.Text = FitJobStatus(jobName, recording ? Lang.lgJobStatusOn : OffStatus(gpsOk, modOk),
+                        lblStatusJob.Font, lblStatusJob.Width);
                     lblStatusJob.ForeColor = recording ? StatusOk : OkabeIto.Orange;
                 }
                 //lblStatusJob.Font      = new System.Drawing.Font("Microsoft Sans Serif", recording ? 9F : 7F, System.Drawing.FontStyle.Bold);
@@ -353,6 +359,36 @@ namespace YieldFlo.Forms
                 lblStatusJob.ForeColor = Color.Silver;
                 //lblStatusJob.Font      = new System.Drawing.Font("Microsoft Sans Serif", 7F, System.Drawing.FontStyle.Bold);
             }
+        }
+
+        /// <summary>Only the work switch keeps the job from recording.</summary>
+        private static bool WaitingForWorkSwitch =>
+            Core.Collector != null
+            && Core.Collector.ActiveJobId > 0
+            && !Core.Collector.IsRecording
+            && !Core.Collector.ManuallyPaused
+            && Core.WorkSwitchFitted && !Core.WorkSwitchOn
+            && (Core.GPS.IsSerial || Core.GPS.SectionsActive);
+
+        /// <summary>
+        /// Why an active job isn't recording: the sections, or just Off. Just
+        /// Off when paused by hand, or when GPS or module data is missing, which has its own label.
+        /// </summary>
+        private static string OffStatus(bool gpsOk, bool modOk)
+        {
+            var col = Core.Collector;
+            if (!gpsOk || !modOk || col.ManuallyPaused || col.HarvestActive) return Lang.lgJobStatusOff;
+            if (!Core.GPS.IsSerial && !Core.GPS.SectionsActive) return Lang.lgJobSectionsOff;
+            return Lang.lgJobStatusOff;
+        }
+
+        // Shortens the job name when needed, so the status after it always shows.
+        private static string FitJobStatus(string name, string status, Font font, int width)
+        {
+            bool Fits(string text) => TextRenderer.MeasureText(text, font).Width <= width;
+            if (Fits(name + status)) return name + status;
+            while (name.Length > 1 && !Fits(name + "..." + status)) name = name.Substring(0, name.Length - 1).TrimEnd();
+            return name + "..." + status;
         }
 
         /// <summary>

@@ -178,7 +178,7 @@ String GetPageMain()
     st += "</form>";
 
     // Everything WiFi lives on its own page — see PgWifi.ino for why.
-    st += "<p><a href='/cal'>Calibration</a></p>";
+    if (ShowCalPage) st += "<p><a href='/cal'>Calibration</a></p>";
     st += "<p><a href='/wifi'>WiFi Network</a></p>";
     // Is the app there? The state of the WiFi network itself is on the WiFi page.
     st += "<p class='status' id='app'></p>";

@@ -152,7 +152,7 @@ void DoSetup()
 
 	server.on("/", HandleRoot);
 	server.on("/wifi", HandleWifiPage);		// all WiFi settings — see PgWifi.ino
-	server.on("/cal", HandleCalPage);		// calibration — see PgCal.ino
+	if (ShowCalPage) server.on("/cal", HandleCalPage);		// calibration — see PgCal.ino
 	server.on("/caldata", HTTP_GET, HandleCalData);
 	server.on("/app", HTTP_GET, []() { server.send(200, "text/plain; charset=utf-8", AppStatus()); });
 	server.onNotFound(HandleRoot);

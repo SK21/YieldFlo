@@ -82,6 +82,8 @@ namespace YieldFlo.Language
         internal static string lgNoActiveJob   => Get("lgNoActiveJob");
         internal static string lgJobStatusOn   => Get("lgJobStatusOn");
         internal static string lgJobStatusOff  => Get("lgJobStatusOff");
+        internal static string lgJobSectionsOff => Get("lgJobSectionsOff");
+        internal static string lgWorkSwitchOff => Get("lgWorkSwitchOff");
         internal static string lgDataWriteError => Get("lgDataWriteError");
         internal static string lgNoSensor       => Get("lgNoSensor");
         internal static string lgNoComp         => Get("lgNoComp");
@@ -381,6 +383,7 @@ namespace YieldFlo.Language
         internal static string lgSplitNewJob            => Get("lgSplitNewJob");
         internal static string lgSplitSeparate          => Get("lgSplitSeparate");
         internal static string lgSplitHint              => Get("lgSplitHint");
+        internal static string lgSplitMapAll           => Get("lgSplitMapAll");
         internal static string lgSplitOnePart           => Get("lgSplitOnePart");
         internal static string lgSplitMoves             => Get("lgSplitMoves");
         internal static string lgSplitActive            => Get("lgSplitActive");
@@ -391,8 +394,6 @@ namespace YieldFlo.Language
         internal static string lgSplitImportWarning     => Get("lgSplitImportWarning");
         internal static string lgNoCalPrompt            => Get("lgNoCalPrompt");
         internal static string lgNoCalActive            => Get("lgNoCalActive");
-        internal static string lgFlowColon              => Get("lgFlowColon");
-        internal static string lgFlowCompare            => Get("lgFlowCompare");
         internal static string lgGroupJobs              => Get("lgGroupJobs");
         internal static string lgGroup                  => Get("lgGroup");
         internal static string lgUngroup                => Get("lgUngroup");
@@ -407,6 +408,8 @@ namespace YieldFlo.Language
         internal static string lgGroupTicked            => Get("lgGroupTicked");
         internal static string lgGroupCount             => Get("lgGroupCount");
         internal static string lgGroupTwice              => Get("lgGroupTwice");
+        internal static string lgGroupFar               => Get("lgGroupFar");
+        internal static string lgGroupFarAsk            => Get("lgGroupFarAsk");
         internal static string lgApply                  => Get("lgApply");
     }
 }

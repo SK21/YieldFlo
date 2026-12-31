@@ -101,7 +101,7 @@ namespace YieldFlo.Classes
                     // Always a decimal point, whatever the app's language: a decimal comma
                     // splits the columns, and RC then reads the wrong positions.
                     sb.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                        "{0:yyyy-MM-dd HH:mm:ss},{1:F7},{2:F7},{3:F3},{4:F1},{5:F1},{6:F2},{7:F1},{8:F1},{9:F4},{10:F4},{11},{12}",
+                        "{0:yyyy-MM-dd HH:mm:ss},{1:F7},{2:F7},{3:F3},{4:F1},{5:F2},{6:F2},{7:F1},{8:F1},{9:F4},{10:F4},{11},{12}",
                         p.Timestamp, p.Latitude, p.Longitude, headerWidthM, p.YieldRate, p.Elevation,
                         p.Speed, p.Heading, p.Moisture, p.HaAccumulated, p.Sensor1Raw, bushelWeight, crop)
                         + (combine == null ? "" : "," + combine));

@@ -127,15 +127,6 @@ namespace YieldFlo.Forms
 
             double t = Core.LastTemperature;
             lblTempLive.Text = Core.LastTemperatureOk ? $"{t:F1}°C" : "—";
-
-            // The module's own flow beside the app's; orange until it has the app's calibration.
-            var mod = Core.ModuleCal;
-            double unit = Props.IsMetric ? 1 : Props.KgPerLb;
-            lblFlowLive.Text = mod.IsConnected
-                ? string.Format(Lang.lgFlowCompare, (mod.FlowKgs / unit).ToString("F2"), (mod.AppFlowKgs / unit).ToString("F2"),
-                    Props.IsMetric ? "kg/s" : "lb/s")
-                : "—";
-            lblFlowLive.ForeColor = mod.IsConnected && !mod.IsSame ? Color.Orange : lblFlow.ForeColor;
         }
 
         private void btnApplyMoist_Click(object sender, EventArgs e)

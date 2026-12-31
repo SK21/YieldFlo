@@ -87,6 +87,80 @@ namespace YieldFlo.Classes
         private static double DaysApart(string a, string b) =>
             DateTime.TryParse(a, out var x) && DateTime.TryParse(b, out var y) ? Math.Abs((x - y).TotalDays) : double.MaxValue;
 
+        // ── Ground in another field ──────────────────────────────────────────
+        // Pieces of ground this far apart are different fields, as in the warning while
+        // recording. Less than SmallestHa can't be split off, so it isn't mentioned.
+        private const double OtherFieldM = 800, FarSquareM = 50, SmallestHa = 0.2;
+
+        /// <summary>What a job cut away from the field most of the jobs' ground is in.</summary>
+        public class FarGround
+        {
+            public GroupJob Job;
+            public double Ha, Metres;           // Metres: to the nearest ground of that field
+            public DateTime From;               // local
+        }
+
+        /// <summary>Ground the jobs cut in another field than the largest one, oldest first.</summary>
+        public static List<FarGround> Far(DB db, List<GroupJob> jobs)
+        {
+            var cells = new Dictionary<(int x, int y), int>();
+            var cuts = new List<(GroupJob job, (int x, int y) cell, double ha, DateTime at)>();
+            double mPerLon = double.NaN;
+            foreach (var j in jobs)
+            {
+                double prev = 0, sum = 0;
+                int first = cuts.Count;
+                foreach (var p in db.YieldData.GetByJob(j.Id))
+                {
+                    double inc = p.HaAccumulated - prev;
+                    prev = p.HaAccumulated;
+                    if (inc <= 0) continue;
+                    if (double.IsNaN(mPerLon)) mPerLon = MPerLat * Math.Cos(p.Latitude * Math.PI / 180);
+                    var cell = ((int)Math.Floor(p.Longitude * mPerLon / FarSquareM), (int)Math.Floor(p.Latitude * MPerLat / FarSquareM));
+                    cells[cell] = -1;
+                    cuts.Add((j, cell, inc, p.Timestamp));
+                    sum += inc;
+                }
+                // As the job's own total, which is counted more often than the points are stored.
+                for (int i = first; i < cuts.Count; i++)
+                    cuts[i] = (j, cuts[i].cell, cuts[i].ha * j.Ha / sum, cuts[i].at);
+            }
+
+            // Numbers the fields: squares within the distance of each other are one.
+            int reach = (int)(OtherFieldM / FarSquareM), fields = 0;
+            var todo = new Stack<(int x, int y)>();
+            foreach (var start in cells.Keys.ToList())
+            {
+                if (cells[start] >= 0) continue;
+                cells[start] = fields;
+                todo.Push(start);
+                while (todo.Count > 0)
+                {
+                    var c = todo.Pop();
+                    for (int x = -reach; x <= reach; x++)
+                        for (int y = -reach; y <= reach; y++)
+                        {
+                            if (x * x + y * y > reach * reach) continue;
+                            var near = (c.x + x, c.y + y);
+                            if (cells.TryGetValue(near, out int f) && f < 0) { cells[near] = fields; todo.Push(near); }
+                        }
+                }
+                fields++;
+            }
+            if (fields < 2) return new List<FarGround>();
+
+            int main = cuts.GroupBy(c => cells[c.cell]).OrderByDescending(g => g.Sum(c => c.ha)).First().Key;
+            var mainCells = cells.Where(c => c.Value == main).Select(c => c.Key).ToList();
+            return cuts.Where(c => cells[c.cell] != main).GroupBy(c => (c.job, field: cells[c.cell]))
+                .Select(g => new FarGround
+                {
+                    Job = g.Key.job, Ha = g.Sum(c => c.ha), From = g.Min(c => c.at),
+                    Metres = g.Select(c => c.cell).Distinct().Min(a => mainCells.Min(b =>
+                        Math.Sqrt(Math.Pow(a.x - b.x, 2) + Math.Pow(a.y - b.y, 2)))) * FarSquareM,
+                })
+                .Where(f => f.Ha >= SmallestHa).OrderBy(f => f.From).ToList();
+        }
+
         // ── Area ─────────────────────────────────────────────────────────────
 
         private static readonly Dictionary<string, double> _shared = new Dictionary<string, double>();

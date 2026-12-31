@@ -227,10 +227,36 @@ namespace YieldFlo.Forms
 
         // ── Buttons ──────────────────────────────────────────────────────────
 
+        // Asks when a ticked job was also cut in another field. Not when only the name changes.
+        private bool GroundOk(List<GroupJob> jobs)
+        {
+            var g = Selected;
+            if (g != null && g.Id > 0 && jobs.All(j => j.GroupId == g.Id)) return true;
+
+            List<GroupGround.FarGround> far;
+            Cursor = Cursors.WaitCursor;
+            try { far = GroupGround.Far(Core.Database, jobs); }
+            catch (Exception ex)
+            {
+                Props.WriteErrorLog("frmGroupJobs/GroundOk: " + ex.Message);
+                return true;
+            }
+            finally { Cursor = Cursors.Default; }
+            if (far.Count == 0) return true;
+
+            var lines = far.Take(5).Select(f => string.Format(Lang.lgGroupFar, f.Job.Name, f.Job.Combine,
+                Props.DisplayArea(f.Ha).ToString("N1") + " " + Props.AreaUnit,
+                Props.IsMetric ? (f.Metres / 1000).ToString("N1") + " km" : (f.Metres / 1609.344).ToString("N1") + " mi",
+                f.From.ToString("g"))).ToList();
+            if (far.Count > 5) lines.Add("...");
+            string nl = Environment.NewLine;
+            return frmMsgBox.Ask(this, string.Join(nl, lines) + nl + nl + Lang.lgGroupFarAsk);
+        }
+
         private void btnGroup_Click(object sender, EventArgs e)
         {
             var t = Ticked();
-            if (t.Count < 2) return;
+            if (t.Count < 2 || !GroundOk(t)) return;
             string name = txtName.Text.Trim();
             if (name == "") name = NameFor(t);
             Change(() => JobGroups.Save(Core.Database, Selected?.Id ?? 0, name, t.Select(j => j.Id)));

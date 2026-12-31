@@ -901,15 +901,15 @@ namespace YieldFlo.Forms
             };
         }
 
-        // Five solid bands, lowest yield first. The same colours as RateController's yield
-        // map, so the two agree. They go from dark to light, which also reads without red/green.
+        // Five solid bands, lowest yield first, red to blue so that red-green colour-blind users can tell them apart. The same colours as
+        // RateController's yield map and its auto zones (Palette.YieldColors), so they agree.
         private static readonly Color[] BandColors =
         {
-            Color.FromArgb(140,   0,   0),  // Dark red
             Color.FromArgb(215,  25,  28),  // Red
-            Color.FromArgb(244, 109,  67),  // Red-orange
-            Color.FromArgb(253, 174,  97),  // Orange
-            Color.FromArgb(255, 220,   0),  // Yellow
+            Color.FromArgb(253, 174,  97),  // Light orange
+            Color.FromArgb(255, 255, 191),  // Pale yellow
+            Color.FromArgb(171, 217, 233),  // Light blue
+            Color.FromArgb( 44, 123, 182),  // Blue
         };
 
         private int YieldBand(double yield)

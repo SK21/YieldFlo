@@ -288,7 +288,7 @@ namespace YieldFlo.Forms
 
         private void btnExportCsv_Click(object sender, EventArgs e)
         {
-            if (_selectedJobId < 0)
+            if (_selectedJobId == -1)
             {
                 Props.ShowMessage(Lang.lgSelectJobFirst, "", 3000, true);
                 return;
@@ -323,7 +323,7 @@ namespace YieldFlo.Forms
 
         private void btnPrint_Click(object sender, EventArgs e)
         {
-            if (_selectedJobId < 0)
+            if (_selectedJobId == -1)
             {
                 Props.ShowMessage(Lang.lgSelectJobFirst, "", 3000, true);
                 return;

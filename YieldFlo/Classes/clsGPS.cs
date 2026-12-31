@@ -14,8 +14,17 @@ namespace YieldFlo.Classes
         public double Longitude { get; set; }
         public float Heading { get; set; }      // degrees
         public float Speed { get; set; }        // km/h
-        public float Altitude { get; set; }     // meters
+        // Metres above sea level, of the antenna. 0 when there is none or it is old.
+        public float Altitude => (System.DateTime.UtcNow - _altitudeAtUtc).TotalSeconds < 2.0 ? _altitude : 0;
         public byte FixQuality { get; set; }    // 0=none 1=GPS 2=DGPS 4=RTK
+
+        private float _altitude;
+        private System.DateTime _altitudeAtUtc, _twolAltitudeAtUtc;
+        private void SetAltitude(float metres)
+        {
+            _altitude = metres;
+            _altitudeAtUtc = System.DateTime.UtcNow;
+        }
 
         // Connected = a position packet within the last 4 s. Same staleness
         // window RateController uses (PGN208.TWOLconnected) — a plain latch
@@ -45,7 +54,7 @@ namespace YieldFlo.Classes
         {
             Latitude = latitude;
             Longitude = longitude;
-            Altitude = altitude;
+            SetAltitude(altitude);
             FixQuality = fixQuality;
             Speed = speedKmh;
             if (course.HasValue && speedKmh >= MinCourseSpeedKmh) Heading = course.Value;
@@ -86,6 +95,24 @@ namespace YieldFlo.Classes
             Speed = (float)((System.BitConverter.ToUInt16(data, 5)) / 10.0);
         }
 
+        /// <summary>
+        /// PGN 214, the receiver's data from AgIO, or AgOpenWeb with Send corrected position on.
+        /// Only the elevation is used, as PGN 100 has none, and only with RTK fixed: other heights
+        /// wander by metres. The same checks as RateController.
+        /// </summary>
+        public void ParsePgn214(byte[] data)
+        {
+            // Bytes 37-40 : altitude (float, MaxValue when the receiver gives none)
+            // Byte  43    : fix quality, 4 = RTK fixed
+            // Byte  56    : CRC
+            if (IsSerial || data.Length != 57 || data[0] != 0x80 || data[1] != 0x81 || data[3] != 214
+                || !Core.Tls.GoodCRC(data, 2) || data[43] != 4) return;
+            if ((System.DateTime.UtcNow - _twolAltitudeAtUtc).TotalSeconds < 4.0) return;    // TwoL gives its own
+
+            float metres = System.BitConverter.ToSingle(data, 37);
+            if (System.Math.Abs(metres) < 10000) SetAltitude(metres);      // false for NaN too
+        }
+
         private void ParsePgn208(byte[] data)
         {
             // AOG PGN 33152, sub-type 208 (TwoL dual-GPS)
@@ -101,7 +128,10 @@ namespace YieldFlo.Classes
             Speed = (float)((newSpeed * 0.1) + (Speed * 0.9));
 
             if (data.Length > 36)
-                Altitude = (float)System.BitConverter.ToDouble(data, 29);
+            {
+                SetAltitude((float)System.BitConverter.ToDouble(data, 29));
+                _twolAltitudeAtUtc = System.DateTime.UtcNow;
+            }
 
             _lastFixUtc = System.DateTime.UtcNow;
         }
