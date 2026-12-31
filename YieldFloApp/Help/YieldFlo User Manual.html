@@ -199,6 +199,103 @@ li { margin: 2px 0; }
 
 <p>Only one job can be active at a time.</p>
 
+<h3>Choosing a year</h3>
+
+<p>With jobs of more than one year, a year list appears above the Jobs list. The year chosen on one page is used on the Jobs page, the map, the Job Report, Scale Weights and Group Jobs until it is changed, also after a restart. The small map always shows the current job.</p>
+
+<p>A job you start or change is always shown. If the chosen year would hide it, the lists go back to all years.</p>
+
+<h3>Correcting the crop of a job</h3>
+
+<ol>
+<li>In <strong>Menu &rarr; Jobs</strong>, select the job, change <strong>Crop</strong> and press <strong>Save</strong></li>
+<li>Choose the job on the full-screen map and press <strong>Recalculate</strong>, or enter its scale weight in <strong>Scale Weights</strong></li>
+</ol>
+
+<p>Step 1 only changes the bushel weight. Step 2 applies the calibration of the right crop. If the combine has no calibration for that crop, Recalculate asks for a Yield Factor, which is kept with this job only.</p>
+
+<h3>Splitting a job</h3>
+
+<p>If a job was not changed at the next field, its last acres belong to another field, and perhaps another crop. Move them to a job of their own. Stop the active job first.</p>
+
+<ol>
+<li>In <strong>Menu &rarr; Jobs</strong>, select the job and press <strong>Split Job</strong></li>
+<li>The parts of the job are listed, oldest first. A new part starts after a stop of 30 minutes or more, or on ground that is not connected. <strong>Separate</strong> means it is not connected to the first part</li>
+<li>Tick the parts to move. The map zooms to the part and shows it in orange. <strong>All</strong> shows the whole job</li>
+<li>Enter the name, field and crop of the new job, press <strong>Split</strong> and confirm</li>
+</ol>
+
+<p>The first part always stays. The two jobs add up to the area and total of the original. A scale weight of the original job is removed, because it was for the whole job.</p>
+
+<p>To undo a split, select the job that was split off, press <strong>Split Job</strong>, then <strong>Join Back</strong>.</p>
+
+<p>If a split job is replaced by a later import, it comes back whole and the parts split off are removed.</p>
+
+<h3>Scale weights</h3>
+
+<p>Press <strong>Scale Weights</strong> on the Jobs page to correct finished jobs to what the scale said, for example in the office after harvest. The active job is not listed; use Whole Field Calibration for that one.</p>
+
+<ol>
+<li>Choose the combine, crop and year</li>
+<li>Touch a job and enter its scale weight. The button at the top right changes between bu and lbs; in metric it is kg</li>
+<li>Check the <strong>Factor</strong> column. A job in orange is more than 15% from the combined factor</li>
+<li>Tick the jobs to correct, press <strong>Apply</strong> and confirm</li>
+</ol>
+
+<p>The weight must be everything hauled off that job and nothing else, as weighed at harvest, before drying or cleaning. Weights are saved as they are entered, so tickets can be added over time.</p>
+
+<p>Each ticked job with a weight is corrected to that weight. A ticked job without one is corrected with the combined factor. Jobs that are not ticked are not changed and don't count in the factor. The map, report and exports follow. Area and sensor readings don't change.</p>
+
+<p>The <strong>Yield Factor</strong> at the bottom comes from all ticked weights together. It can be entered in <strong>Yield Cal</strong> on that combine for next season, if its baseline is close to the one shown. After the sensor is cleaned or zeroed again, check it with a new scale weight.</p>
+
+<p>Leave a job out of the factor if the sensor cut out for long, or if it contains part of another field. Its factor would be wrong.</p>
+
+<p>A corrected job keeps its own factor, so <strong>Recalculate</strong> on the map does not undo it. To remove the correction, enter 0 as its weight. The job is then recalculated with the calibration of its harvest, which is not always what it was recorded with.</p>
+
+<h3>Grouping jobs</h3>
+
+<p>Press <strong>Group Jobs</strong> on the Jobs page to see the jobs of one field as one, for example when two combines cut it. The jobs are not changed.</p>
+
+<ol>
+<li>Choose the crop and year</li>
+<li>Choose a suggestion, shown in orange, or <strong>New group</strong>. Jobs are suggested when they were cut within two weeks of each other on mostly the same ground</li>
+<li>Check the ticks and the group name</li>
+<li>Press <strong>Group</strong></li>
+</ol>
+
+<p>The map draws all jobs of the group on one colour scale. The Job Report gives one total and one average, with ground cut by more than one of the jobs counted once, and a line for each job. <strong>Export CSV</strong> puts them in one file, with the combine in the last column.</p>
+
+<p>In the lists on the map and the Job Report, a group comes after the jobs of its first day and shows the number of jobs instead of the combine. <strong>Recalculate</strong> works on one job at a time.</p>
+
+<p>To change a group, choose it, change the ticks or the name and press <strong>Group</strong>. <strong>Ungroup</strong> removes the group and keeps the jobs. A job can be in one group. The active job is not listed. If a job also covers another field, split it first. YieldFlo asks before grouping when a job has ground more than 800 m (half a mile) away.</p>
+
+<h3>Importing jobs from another combine</h3>
+
+<p>Press <strong>Import Jobs</strong> to copy jobs from another YieldFlo, for example to a computer in the office. Stop the active job first.</p>
+
+<ol>
+<li>Copy the other combine's <strong>YieldFlo.db</strong> to a USB stick. It is in the <strong>YieldFlo</strong> folder in <strong>Documents</strong>. Close YieldFlo on that combine first, so the file is complete</li>
+<li>Press <strong>Import Jobs</strong> and choose the file</li>
+<li>Tick the jobs to accept, and untick the ones to reject. Touch a column heading to sort by it. With more than one year in the file, a year can be chosen</li>
+<li>Press <strong>Import</strong> and confirm</li>
+</ol>
+
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td><strong>New</strong></td><td>Not here yet. Ticked</td></tr>
+<tr><td><strong>Imported</strong></td><td>Imported before. Can't be ticked</td></tr>
+<tr><td><strong>Existing</strong></td><td>Recorded on this computer. Can't be ticked</td></tr>
+<tr><td><strong>Changed</strong></td><td>Changed on the other combine since it was imported. Tick it to replace the copy here; changes made here to that job are lost</td></tr>
+<tr><td><strong>Rejected</strong></td><td>Left out of an earlier import. Tick it to import it after all</td></tr>
+<tr><td><strong>No data</strong></td><td>Nothing was recorded</td></tr>
+</table>
+
+<p>The date is the first day with recorded data. The other file is not changed, and the same file can be imported every year without making copies. A year that is not shown is left as it is.</p>
+
+<p>In the Jobs list, imported jobs show the name of their combine instead of a status. They can be viewed, exported and recalculated, but not loaded or resumed. Each combine keeps its own profile and calibrations. Change its name in <strong>Profiles</strong>. Scale weights entered here are kept when a changed job is replaced, but have to be applied again.</p>
+
+<p>Start the office computer with a new YieldFlo, not with a copy of a combine's database. Jobs in such a copy count as recorded there, and are never replaced.</p>
+
 <h3>Continuing a job the next day</h3>
 
 <p>If YieldFlo was closed with the job still active, the job reloads at the next start (see <strong>Resume Job on Start</strong> in Settings).</p>
@@ -213,7 +310,7 @@ li { margin: 2px 0; }
 
 <p>The job automatically pauses when AOG turns all header sections off (e.g. turning on headland, travelling over harvested ground).</p>
 
-<p>When auto-paused the job name turns orange in the status bar. Recording resumes automatically when sections turn back on.</p>
+<p>When auto-paused the job name turns orange in the status bar and shows <strong>Sections Off</strong> when it waits for the sections. When it waits for the work switch, the name alternates with <strong>Work switch off</strong>. Recording resumes automatically when sections turn back on.</p>
 
 <p>With a work switch fitted, the sections and the switch must both be on to record. Raising the header then pauses the job.</p>
 
@@ -325,13 +422,11 @@ li { margin: 2px 0; }
 <tr><th>Field</th><th>Description</th></tr>
 <tr><td><strong>Name</strong></td><td>Profile name (e.g. JD 9600, Case 2388)</td></tr>
 <tr><td><strong>Combine ID</strong></td><td>Identifier for the module — must match the module configuration</td></tr>
-<tr><td><strong>Moisture offset</strong></td><td>Fixed offset applied to all moisture readings for this profile</td></tr>
-<tr><td><strong>Moisture scale</strong></td><td>%/count scale factor for the moisture sensor</td></tr>
 <tr><td><strong>Temperature offset</strong></td><td>Temperature offset (°C)</td></tr>
 <tr><td><strong>Temperature scale</strong></td><td>°C/count scale factor for the temperature sensor</td></tr>
 </table>
 
-<blockquote><strong>Note:</strong> Moisture and temperature calibration values are set in <strong>Menu &rarr; Moisture Cal</strong> and saved automatically to the active profile.</blockquote>
+<blockquote><strong>Note:</strong> The temperature offset and scale are set in <strong>Menu &rarr; Moisture Cal</strong>. The moisture offset and scale are set there too, but are kept for each crop.</blockquote>
 
 <h3>Adding a profile</h3>
 
@@ -520,11 +615,11 @@ li { margin: 2px 0; }
 
 <pre>Value = raw_count &times; scale  +  offset</pre>
 
-<p>Both support single-point calibration. With offset set to 0, adjust scale until the displayed reading matches a reference instrument:</p>
+<p>Both support single-point calibration. With <strong>Offset</strong> at 0, work out the scale from one reference reading:</p>
 
-<pre>scale = known_value / raw_count</pre>
+<pre>new scale = old scale &times; meter reading &divide; app reading</pre>
 
-<p>For example: if the raw count is 420 and a certified meter reads 18.5%, set scale to 18.5 &divide; 420 &asymp; 0.044. The offset field can then be used for fine trimming against a second reference point if needed.</p>
+<p>For example: the scale is 0.001, the app reads 13.2% and the meter 14.5%. The new scale is 0.001 &times; 14.5 &divide; 13.2 = 0.001098.</p>
 
 <h3>Quick calibration &mdash; Calculate</h3>
 
@@ -541,10 +636,10 @@ li { margin: 2px 0; }
 
 <h3>Full calibration &mdash; scale</h3>
 
-<p>Calculate shifts every reading by the same amount. If the reading is correct at one moisture but wrong at another, set the scale instead:</p>
+<p>Calculate shifts every reading by the same amount. If the reading is correct at one moisture but wrong at another, set the scale instead. Crops respond differently, so each crop has its own:</p>
 
 <ol>
-<li>Set <strong>Offset</strong> to 0</li>
+<li>Choose the <strong>Crop</strong> and set <strong>Offset</strong> to 0</li>
 <li>With grain flowing, adjust <strong>%/count</strong> until the displayed reading matches the meter</li>
 <li>Press <strong>Save</strong></li>
 </ol>
@@ -553,8 +648,8 @@ li { margin: 2px 0; }
 
 <table>
 <tr><th>Field</th><th>Saved to</th><th>Description</th></tr>
-<tr><td><strong>%</strong></td><td>Active crop</td><td>Moisture offset — set to 0 for single-point scale calibration</td></tr>
-<tr><td><strong>%/count</strong></td><td>Active profile</td><td>Scale factor converting raw ADS1115 counts to moisture percent</td></tr>
+<tr><td><strong>%</strong></td><td>Chosen crop</td><td>Moisture offset — set to 0 for single-point scale calibration</td></tr>
+<tr><td><strong>%/count</strong></td><td>Chosen crop</td><td>Scale factor converting raw ADS1115 counts to moisture percent</td></tr>
 </table>
 
 <h3>Temperature calibration</h3>
@@ -584,11 +679,11 @@ li { margin: 2px 0; }
 
 <table>
 <tr><th>Colour</th><th>Yield</th></tr>
-<tr><td>Dark red</td><td>Lowest</td></tr>
-<tr><td>Red</td><td>Low</td></tr>
-<tr><td>Red-orange</td><td>Mid</td></tr>
-<tr><td>Orange</td><td>High</td></tr>
-<tr><td>Yellow</td><td>Highest</td></tr>
+<tr><td>Red</td><td>Lowest</td></tr>
+<tr><td>Light orange</td><td>Low</td></tr>
+<tr><td>Pale yellow</td><td>Mid</td></tr>
+<tr><td>Light blue</td><td>High</td></tr>
+<tr><td>Blue</td><td>Highest</td></tr>
 </table>
 
 <p>The legend at the top right of the full-screen map shows the crop, the unit and the range of each colour. The colours match the yield map in Rate Controller.</p>
@@ -614,10 +709,10 @@ li { margin: 2px 0; }
 
 <table>
 <tr><th>Control</th><th>Action</th></tr>
-<tr><td>Job selector (drop-down)</td><td>Choose which job to display</td></tr>
+<tr><td>Job selector (drop-down)</td><td>Choose which job to display. The map zooms to fit it. With more than one year of jobs, a year list appears beside it</td></tr>
 <tr><td><strong>▲</strong></td><td>Follow the combine: the map stays centred on it and turns with its direction. Press again for north-up. Remembered for next time. Dragging the map turns it off for now</td></tr>
-<tr><td><strong>─</strong> / <strong>+</strong></td><td>Zoom out / in</td></tr>
-<tr><td><strong>Recalculate</strong></td><td>Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's <em>current</em> calibration, then repaints the map and updates the job total — see below</td></tr>
+<tr><td><strong>─</strong> / <strong>+</strong></td><td>Zoom out / in. The mouse wheel zooms in smaller steps</td></tr>
+<tr><td><strong>Recalculate</strong></td><td>Re-derives every point's yield for the selected job from its stored raw sensor reading using the crop's latest calibration for that harvest, then repaints the map and updates the job total — see below</td></tr>
 <tr><td><strong>Print</strong></td><td>Export the map as a PNG image — see below</td></tr>
 <tr><td><strong>Close</strong></td><td>Close the map</td></tr>
 </table>
@@ -630,7 +725,9 @@ li { margin: 2px 0; }
 
 <h3>Recalculating yield</h3>
 
-<p>If you change a crop's calibration (Sensor Baseline or Yield Factor) <em>after</em> a job was recorded, the job's existing points still reflect the old calibration. Press <strong>Recalculate</strong> in the full-screen toolbar, then confirm the prompt, to re-derive every point's yield from its stored raw sensor reading using the crop's current calibration and repaint the map with the corrected values. The job's total in the Job Report is updated to match. This only affects the selected job and does not change the raw sensor data.</p>
+<p>If you change a crop's calibration (Sensor Baseline or Yield Factor) <em>after</em> a job was recorded, the job's existing points still reflect the old calibration. Press <strong>Recalculate</strong> in the full-screen toolbar, then confirm the prompt, to re-derive every point's yield from its stored raw sensor reading and repaint the map with the corrected values. The job's total in the Job Report is updated to match. This only affects the selected job and does not change the raw sensor data.</p>
+
+<p>The calibration used is the last one saved for the crop and profile up to six months after the job, so a later year's calibration does not change an old job. A corrected job (see Scale weights in section 3) keeps the factor of its scale weight.</p>
 
 <h3>Exporting the map as a PNG</h3>
 
@@ -651,7 +748,7 @@ li { margin: 2px 0; }
 
 <p><strong>Menu: Menu &rarr; Reports</strong></p>
 
-<p>The job report shows a summary of a completed or active job. Select a job from the list on the left to view its details.</p>
+<p>The job report shows a summary of a completed or active job. Select a job from the list to view its details. With more than one year of jobs, a year list appears above it.</p>
 
 <h3>Report contents</h3>
 
@@ -690,7 +787,7 @@ li { margin: 2px 0; }
 <tr><td>Longitude</td><td>GPS longitude (decimal degrees)</td></tr>
 <tr><td>WidthMeters</td><td>Header cutting width (metres)</td></tr>
 <tr><td>Yield_kgha</td><td>Yield rate in kg/ha</td></tr>
-<tr><td>ElevationMeters</td><td>GPS elevation (metres)</td></tr>
+<tr><td>ElevationMeters</td><td>Elevation of the GPS antenna (metres above sea level). With AgOpenGPS or AgOpenWeb only with RTK fixed; 0 = none. AgOpenWeb needs <strong>Send corrected position</strong> on, on its Network IO page</td></tr>
 <tr><td>Speed_kmh</td><td>Ground speed (km/h)</td></tr>
 <tr><td>Heading</td><td>GPS heading (degrees)</td></tr>
 <tr><td>Moisture_pct</td><td>Grain moisture (%)</td></tr>
@@ -908,6 +1005,8 @@ li { margin: 2px 0; }
 
 <p>WiFi settings are on their own page &mdash; follow the <strong>WiFi Network</strong> link at the bottom of the portal.</p>
 
+<p>The bottom of the portal also shows whether the app is connected: <strong>YieldFlo connected on</strong> and the network, or <strong>YieldFlo not connected</strong>. It updates by itself. In CAN mode it shows nothing.</p>
+
 <h3>WiFi network</h3>
 
 <p>The <strong>WiFi Network</strong> page joins the module to an existing network and sets the password for the module's own hotspot. The module keeps its hotspot running whether or not it joins a network, so the portal stays reachable either way.</p>
@@ -932,7 +1031,7 @@ li { margin: 2px 0; }
 <tr><td><strong>Hotspot &mdash; Password</strong></td><td>Password for the module's own hotspot. Use 8&ndash;10 characters, or leave empty for an open hotspot.</td></tr>
 </table>
 
-<p>If the module cannot join, it keeps trying in the background and the page shows the reason. <strong>Password refused</strong> means the password is wrong &mdash; correct it and press <strong>Save / Restart</strong>. Press <strong>Retry Connection Now</strong> to try again straight away after changing something at the router.</p>
+<p>If the module cannot join, it keeps trying in the background and the page shows the reason. <strong>It refused the password</strong> means the password is wrong &mdash; correct it and press <strong>Save / Restart</strong>. Press <strong>Retry Connection Now</strong> to try again straight away after changing something at the router.</p>
 
 <h3>Firmware update</h3>
 
@@ -971,7 +1070,7 @@ li { margin: 2px 0; }
 <h3>Module will not join a WiFi network</h3>
 <ul>
 <li>Open the module portal and follow the <strong>WiFi Network</strong> link &mdash; the page shows the current state</li>
-<li><strong>Password refused</strong> means the password is wrong; correct it and press <strong>Save / Restart</strong></li>
+<li><strong>It refused the password</strong> means the password is wrong; correct it and press <strong>Save / Restart</strong></li>
 <li>Press <strong>Scan for Networks</strong> to confirm the network is in range</li>
 <li>Press <strong>Retry Connection Now</strong> after changing anything at the router</li>
 </ul>
@@ -1000,7 +1099,7 @@ li { margin: 2px 0; }
 <h3>Moisture reads incorrectly</h3>
 <ul>
 <li>Verify the moisture sensor is installed and wired correctly</li>
-<li>Check that the moisture calibration (offset and scale) is set in the active profile via <strong>Menu &rarr; Moisture Cal</strong></li>
+<li>Check that the moisture calibration (offset and scale) is set for the crop in <strong>Menu &rarr; Moisture Cal</strong></li>
 <li>Compare against a certified grain moisture meter and adjust the calibration</li>
 </ul>
 
